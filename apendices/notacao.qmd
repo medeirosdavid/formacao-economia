@@ -22,6 +22,39 @@ Este apêndice fixa a notação usada em **todo** o livro. Quando um capítulo p
 
 **Lógica.** Conectivos $\neg$, $\wedge$, $\vee$, $\to$, $\leftrightarrow$ dentro de fórmulas; $\equiv$ para equivalência lógica; $\Rightarrow$ e $\iff$ entre afirmações no texto matemático.
 
+## Alfabeto grego {#sec-notacao-grego}
+
+A tabela dá o nome de cada letra em português (com o nome em inglês entre parênteses, quando difere, para a leitura da literatura), as formas minúscula e maiúscula, os comandos em LaTeX e os usos mais frequentes no livro até aqui (a coluna cresce à medida que novos capítulos fixam convenções). Treze maiúsculas — A, B, E, Z, H, I, K, M, N, O, P, T, X — coincidem com letras latinas e não têm comando próprio: escreve-se a letra latina, em fonte reta ($\mathrm{A}$, $\mathrm{B}$). O ômicron minúsculo também coincide com o $o$ latino e não é usado.
+
+| Nome | Minúscula | Maiúscula | Comandos | Usos frequentes no livro |
+|:-------------|:-----------|:-----------|:--------------------|:------------------------------------|
+| alfa (*alpha*) | $\alpha$ | $\mathrm{A}$ | `\alpha` | nível de significância; expoente da Cobb–Douglas; parâmetros da beta e da gama |
+| beta | $\beta$ | $\mathrm{B}$ | `\beta` | coeficientes de regressão; fator de desconto; função poder de um teste |
+| gama (*gamma*) | $\gamma$ | $\Gamma$ | `\gamma`, `\Gamma` | aversão relativa ao risco; aleatorização num teste; $\Gamma$: função gama |
+| delta | $\delta$ | $\Delta$ | `\delta`, `\Delta` | depreciação; número pequeno nas definições $\varepsilon$–$\delta$; massa de Dirac $\delta_x$; $\Delta$: variação |
+| épsilon (*epsilon*) | $\varepsilon$, $\epsilon$ | $\mathrm{E}$ | `\varepsilon`, `\epsilon` | número pequeno; choques e erros. O livro usa sempre $\varepsilon$ |
+| zeta | $\zeta$ | $\mathrm{Z}$ | `\zeta` | pouco usada |
+| eta | $\eta$ | $\mathrm{H}$ | `\eta` | parâmetro natural da família exponencial; elasticidade da demanda |
+| teta (*theta*) | $\theta$, $\vartheta$ | $\Theta$ | `\theta`, `\vartheta`, `\Theta` | parâmetro genérico de um modelo; $\Theta$: espaço paramétrico |
+| iota | $\iota$ | $\mathrm{I}$ | `\iota` | não usada (o vetor de uns é $\vb 1$) |
+| capa (*kappa*) | $\kappa$ | $\mathrm{K}$ | `\kappa` | núcleo de transição; distribuição condicional regular |
+| lambda | $\lambda$ | $\Lambda$ | `\lambda`, `\Lambda` | multiplicador de Lagrange; autovalor; medida de Lebesgue; intensidade da Poisson; $\Lambda$: estatística da razão de verossimilhança |
+| mi (*mu*) | $\mu$ | $\mathrm{M}$ | `\mu` | média; medida genérica |
+| ni (*nu*) | $\nu$ | $\mathrm{N}$ | `\nu` | graus de liberdade; segunda medida |
+| csi (*xi*) | $\xi$ | $\Xi$ | `\xi`, `\Xi` | pouco usada; ponto intermediário no teorema do valor médio |
+| ômicron (*omicron*) | $o$ | $\mathrm{O}$ | — | não usada |
+| pi | $\pi$, $\varpi$ | $\Pi$ | `\pi`, `\varpi`, `\Pi` | a constante; inflação; densidade a priori; $\Pi$: distribuição a priori (o produtório é `\prod`) |
+| rô (*rho*) | $\rho$, $\varrho$ | $\mathrm{P}$ | `\rho`, `\varrho` | correlação; persistência de um AR(1) |
+| sigma | $\sigma$, $\varsigma$ | $\Sigma$ | `\sigma`, `\varsigma`, `\Sigma` | desvio-padrão; $\sigma$-álgebra; $\vb\Sigma$: matriz de covariâncias (o somatório é `\sum`) |
+| tau | $\tau$ | $\mathrm{T}$ | `\tau` | variância a priori; nível de um quantil |
+| ípsilon (*upsilon*) | $\upsilon$ | $\Upsilon$ | `\upsilon`, `\Upsilon` | pouco usada |
+| fi (*phi*) | $\phi$, $\varphi$ | $\Phi$ | `\phi`, `\varphi`, `\Phi` | $\phi$: densidade da normal padrão; $\varphi$: funções genéricas, função característica, função de teste; $\Phi$: função de distribuição da normal padrão |
+| qui (*chi*) | $\chi$ | $\mathrm{X}$ | `\chi` | distribuição qui-quadrado $\chi^2_k$ |
+| psi | $\psi$ | $\Psi$ | `\psi`, `\Psi` | função digama; parâmetro de interesse (com perturbação $\lambda$) |
+| ômega (*omega*) | $\omega$ | $\Omega$ | `\omega`, `\Omega` | resultado $\omega \in \Omega$; $\Omega$: espaço amostral |
+
+Duas formas de uma mesma letra não são intercambiáveis dentro de um capítulo. Em particular, $\phi$ (traço reto, `\phi`) e $\varphi$ (traço curvo, `\varphi`) têm papéis distintos nos capítulos de probabilidade e estatística — densidade normal e função característica, respectivamente —; nos de matemática, as duas denotam funções genéricas, sempre definidas no texto.
+
 ## Macros
 
 As macros abaixo estão definidas em `tex/macros.tex` e funcionam igualmente no site e no PDF.
