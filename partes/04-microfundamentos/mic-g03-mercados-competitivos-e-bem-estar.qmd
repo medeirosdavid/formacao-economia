@@ -2,25 +2,665 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Graduação]{.nivel .nivel-G} · [planejado]{.status} · `MIC-G03`
+[Graduação]{.nivel .nivel-G} · [rascunho]{.status} · `MIC-G03`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mic-g01 (*Escolha do consumidor e demanda*); @sec-mic-g02 (*Produção, custos e a firma*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Escolha do consumidor e demanda* (MIC-G01); *Produção, custos e a firma* (MIC-G02)
-:::
 
 **Leituras principais:** @varian2014
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mic-g03-motivacao}
 
-1. Equilíbrio parcial
-2. Eficiência e excedentes
-3. Caixa de Edgeworth
-4. Externalidades e bens públicos
+O governo cria um imposto de R$ 1 por litro de gasolina. Quanto sobe o preço na bomba? Quem paga o imposto — os motoristas ou os postos e refinarias? E quanto a sociedade perde, além do que o governo arrecada? As respostas dependem das inclinações da oferta e da demanda, e o instrumento para medi-las é o **excedente**: o ganho que consumidores e produtores obtêm das trocas no mercado.
+
+O ponto de partida é um resultado notável: sob concorrência perfeita, o equilíbrio de mercado **maximiza** o excedente total. É uma versão simples do **primeiro teorema do bem-estar**, que vale também numa economia com muitos bens, onde todos os mercados se ajustam juntos — o que se vê numa **caixa de Edgeworth**, com dois consumidores e dois bens. O teorema tem hipóteses, e o capítulo termina com as situações em que elas falham: externalidades, como a poluição, e bens públicos, como a defesa nacional, em que o mercado, sozinho, produz demais ou de menos.
+
+O capítulo desenvolve:
+
+1. o equilíbrio parcial: existência, unicidade e estática comparativa;
+2. excedentes e a eficiência do equilíbrio competitivo;
+3. a incidência de impostos e o peso morto;
+4. a caixa de Edgeworth, a curva de contrato e o equilíbrio walrasiano;
+5. o primeiro e o segundo teoremas do bem-estar numa economia de trocas;
+6. externalidades, o imposto de Pigou e o teorema de Coase;
+7. bens públicos, a condição de Samuelson e o problema do carona.
+
+## Equilíbrio parcial {#sec-mic-g03-equilibrio}
+
+Na análise de **equilíbrio parcial**, olhamos um mercado de cada vez, tomando como dados os preços dos outros bens e a renda. A **demanda de mercado** $D(p)$ é a soma das demandas individuais ao preço $p$ (@sec-mic-g01), e a **oferta de mercado** $S(p)$, a soma das ofertas das firmas (@sec-mic-g02).
+
+::: {#def-mic-g03-equilibrio}
+## Equilíbrio competitivo
+Um **equilíbrio** é um preço $p^* \geq 0$ em que a quantidade demandada é igual à ofertada: $D(p^*) = S(p^*)$, ou seja, o **excesso de demanda** $z(p) \defeq D(p) - S(p)$ se anula. A quantidade de equilíbrio é $q^* = D(p^*)$.
 :::
+
+::: {#prp-mic-g03-existencia}
+## Existência e unicidade
+Sejam $D$ e $S$ contínuas em $[\underline p, \bar p]$, com $z(\underline p) \geq 0 \geq z(\bar p)$. Então existe equilíbrio em $[\underline p, \bar p]$. Se, além disso, $D$ é não crescente e $S$ é não decrescente, com pelo menos uma delas estritamente monótona, o equilíbrio é único.
+:::
+
+::: {.proof}
+A existência é o teorema do valor intermediário (@thm-mat-g03-tvi) aplicado à função contínua $z$. Para a unicidade, a hipótese torna $z$ estritamente decrescente, e uma função estritamente decrescente se anula no máximo uma vez.
+:::
+
+A condição $z(\underline p) \geq 0 \geq z(\bar p)$ diz que a preços muito baixos falta o bem e a preços muito altos sobra — o que se espera de quase todo mercado. O que acontece quando algo desloca a demanda?
+
+::: {#prp-mic-g03-estatica}
+## Estática comparativa
+Seja $D(p, \alpha)$ uma demanda que depende de um parâmetro $\alpha$ (renda, preço de um substituto, gosto), com $D$ e $S$ de classe $C^1$, $D_p \leq 0 \leq S'$ e $S' - D_p > 0$ no equilíbrio. Então, perto de $\alpha_0$, o equilíbrio $p^*(\alpha)$ é uma função diferenciável, e
+$$
+\frac{\dd p^*}{\dd\alpha} = \frac{D_{\alpha}}{S' - D_p}, \qquad \frac{\dd q^*}{\dd\alpha} = \frac{S'D_{\alpha}}{S' - D_p} .
+$$
+:::
+
+::: {.proof}
+O equilíbrio resolve $g(p, \alpha) \defeq D(p, \alpha) - S(p) = 0$, com $g_p = D_p - S' < 0$. Pelo teorema da função implícita (@lem-mat-g07-implicita), $p^*(\alpha)$ é diferenciável e $\dd p^*/\dd\alpha = -g_{\alpha}/g_p = D_{\alpha}/(S' - D_p)$. A quantidade é $q^* = S(p^*(\alpha))$, e a regra da cadeia dá a segunda fórmula.
+:::
+
+Um aumento da demanda ($D_{\alpha} > 0$) eleva o preço e a quantidade. A divisão entre os dois depende da oferta: com oferta muito elástica ($S'$ grande), quase todo o ajuste é na quantidade; com oferta rígida ($S' = 0$), só no preço.
+
+## Excedentes e eficiência {#sec-mic-g03-eficiencia}
+
+Lida "de lado", a curva de demanda dá, para cada quantidade $q$, o preço $P_d(q)$ a que o mercado compraria $q$ unidades — a **disposição marginal a pagar** dos consumidores. A curva de oferta inversa $P_s(q)$ dá o preço a que as firmas ofertariam $q$: como cada firma produz onde o preço é igual ao seu custo marginal, $P_s(q)$ é o **custo marginal da indústria**.
+
+::: {#def-mic-g03-excedentes}
+## Excedentes
+Ao preço $p$ e quantidade transacionada $q$, o **excedente do consumidor** é $\mathrm{EC} = \int_0^q P_d(t)\,\dd t - pq$, o **excedente do produtor** é $\mathrm{EP} = pq - \int_0^q P_s(t)\,\dd t$, e o **excedente total** é
+$$
+W(q) \defeq \mathrm{EC} + \mathrm{EP} = \int_0^q\big[P_d(t) - P_s(t)\big]\,\dd t .
+$$
+:::
+
+O excedente do consumidor é o que os consumidores estariam dispostos a pagar além do que pagam; quando as utilidades são quase-lineares, ele mede exatamente o bem-estar em reais (@prp-mic-g01-quase-linear). O excedente do produtor é a receita menos os custos variáveis — o lucro mais os custos fixos. O preço não aparece no excedente total: ele só **transfere** excedente entre compradores e vendedores. Por isso $W$ mede o tamanho do "bolo" que o mercado gera.
+
+::: {#thm-mic-g03-eficiencia}
+## O equilíbrio competitivo maximiza o excedente total
+Sejam $P_d$ contínua e não crescente e $P_s$ contínua e não decrescente em $[0, \infty)$, e $q^* > 0$ com $P_d(q^*) = P_s(q^*)$. Então $q^*$ maximiza $W(q)$ em $q \geq 0$.
+:::
+
+::: {.proof}
+Pelo teorema fundamental do cálculo (@thm-mat-g04-tfc1), $W'(q) = P_d(q) - P_s(q)$, que é $\geq 0$ para $q < q^*$ (porque $P_d(q) \geq P_d(q^*) = P_s(q^*) \geq P_s(q)$) e $\leq 0$ para $q > q^*$. Logo $W$ é não decrescente em $[0, q^*]$ e não crescente em $[q^*, \infty)$ (@cor-mat-g03-monotonia), e $q^*$ é máximo global.
+:::
+
+A intuição é que, à esquerda de $q^*$, há uma unidade que algum consumidor valoriza mais do que custa produzi-la, e trocá-la cria excedente; à direita, a última unidade custa mais do que vale. O mercado também aloca a produção da forma mais barata: cada firma produz onde seu custo marginal é igual ao preço, de modo que os custos marginais são iguais entre as firmas, e nenhuma realocação da produção reduz o custo total. A perda de excedente de uma quantidade $q \neq q^*$, $W(q^*) - W(q)$, é o **peso morto**.
+
+## Impostos: incidência e peso morto {#sec-mic-g03-impostos}
+
+Um imposto de $t$ reais por unidade cria uma diferença entre o preço pago pelo comprador, $p_c$, e o recebido pelo vendedor, $p_v = p_c - t$. O equilíbrio com imposto é
+$$
+D(p_c) = S(p_c - t) .
+$$ {#eq-mic-g03-imposto}
+A equação não depende de quem recolhe o imposto: se o comprador recolhe, ele paga $p_v + t$ ao todo; se o vendedor recolhe, cobra $p_c$ e fica com $p_c - t$. A **incidência legal** é irrelevante; o que importa é a **incidência econômica** — como o imposto altera $p_c$ e $p_v$.
+
+::: {#prp-mic-g03-incidencia}
+## Incidência de um imposto
+Sejam $D$ e $S$ de classe $C^1$, com $D' \leq 0 \leq S'$ e $S' - D' > 0$. Então os preços de equilíbrio são funções diferenciáveis de $t$, com
+$$
+\frac{\dd p_c}{\dd t} = \frac{S'}{S' - D'} \in [0, 1], \qquad \frac{\dd p_v}{\dd t} = \frac{D'}{S' - D'} \in [-1, 0] .
+$$
+Em termos das elasticidades $\varepsilon_s = S'p/q \geq 0$ e $\varepsilon_d = D'p/q \leq 0$, calculadas no equilíbrio sem imposto, a fração do imposto paga pelos consumidores é $\varepsilon_s/(\varepsilon_s - \varepsilon_d)$.
+:::
+
+::: {.proof}
+Aplicando o teorema da função implícita a $g(p_c, t) = D(p_c) - S(p_c - t)$, com $g_{p_c} = D' - S' < 0$ e $g_t = S'$: $\dd p_c/\dd t = -g_t/g_{p_c} = S'/(S' - D')$, que está em $[0, 1]$ porque $S' \geq 0$ e $-D' \geq 0$. Então $\dd p_v/\dd t = \dd p_c/\dd t - 1 = D'/(S' - D')$. Multiplicando numerador e denominador por $p/q$ (com $p_c = p_v = p$ em $t = 0$), obtemos a forma com elasticidades.
+:::
+
+**Quem é menos elástico paga mais.** Com demanda rígida ($\varepsilon_d = 0$), os consumidores pagam todo o imposto; com oferta rígida ($\varepsilon_s = 0$) — um bem em quantidade fixa, como a terra —, os vendedores pagam tudo. É por isso que impostos sobre bens de demanda inelástica, como combustíveis, cigarros e energia, recaem sobretudo sobre os consumidores.
+
+::: {#prp-mic-g03-peso-morto}
+## Peso morto de um imposto
+Nas condições da @prp-mic-g03-incidencia, seja $q(t)$ a quantidade transacionada com o imposto e $\mathrm{PM}(t) \defeq W(q(0)) - W(q(t))$ o peso morto. Então
+$$
+\mathrm{PM}(t) = \int_0^t s\,\big(-q'(s)\big)\,\dd s, \qquad -q'(s) = \frac{-D'S'}{S' - D'} \geq 0 .
+$$
+Em particular, com oferta e demanda lineares, $\mathrm{PM}(t) = \tfrac12\,t^2\,\frac{\abs{D'}S'}{S' + \abs{D'}} = \tfrac12\,t\,\big(q(0) - q(t)\big)$: o peso morto cresce com o **quadrado** do imposto.
+:::
+
+::: {.proof}
+Com o imposto, $P_d(q(t)) = p_c$ e $P_s(q(t)) = p_v$, logo $P_d(q(t)) - P_s(q(t)) = t$. Derivando $\mathrm{PM}(t) = W(q(0)) - W(q(t))$ pela regra da cadeia e pelo teorema fundamental do cálculo, $\mathrm{PM}'(t) = -[P_d(q(t)) - P_s(q(t))]\,q'(t) = -t\,q'(t)$. Como $\mathrm{PM}(0) = 0$, integrar dá a fórmula (@thm-mat-g04-tfc2). Pela @prp-mic-g03-incidencia, $q(t) = D(p_c(t))$ tem $q' = D'\,\dd p_c/\dd t = D'S'/(S' - D') \leq 0$. Com curvas lineares, $q'$ é constante, e $\int_0^t s\,(-q')\,\dd s = \frac12 t^2(-q') = \frac12 t\,(q(0) - q(t))$.
+:::
+
+O peso morto é o **triângulo de Harberger**, de base $t$ e altura $q(0) - q(t)$. Ele não é arrecadado por ninguém: são trocas que deixaram de acontecer porque o imposto as tornou desvantajosas. Como cresce com $t^2$ enquanto a arrecadação, $tq(t)$, cresce menos que proporcionalmente, o custo de eficiência de cada real arrecadado aumenta com a alíquota — razão pela qual é melhor tributar muitas bases a alíquotas baixas do que poucas a alíquotas altas. E é menor quando a demanda ou a oferta são inelásticas: há poucas trocas a perder.
+
+## A caixa de Edgeworth {#sec-mic-g03-edgeworth}
+
+O equilíbrio parcial ignora que os mercados se afetam mutuamente: a renda de quem vende trabalho financia a compra de alimentos. O caso mais simples de **equilíbrio geral** é uma economia de trocas com dois consumidores, $A$ e $B$, e dois bens. O consumidor $i$ tem utilidade $u_i$ e uma **dotação** $\vb\omega^i \in \R^2_+$; a dotação total é $\bar{\vb\omega} = \vb\omega^A + \vb\omega^B \gg \vb 0$. Uma **alocação** $(\vb x^A, \vb x^B)$ é **viável** se $\vb x^A + \vb x^B = \bar{\vb\omega}$.
+
+As alocações viáveis cabem num retângulo de lados $\bar\omega_1$ e $\bar\omega_2$, a **caixa de Edgeworth**: o consumo de $A$ é medido a partir do canto inferior esquerdo, e o de $B$, a partir do canto superior direito, de modo que cada ponto da caixa é uma alocação viável. As curvas de indiferença de $A$ são as usuais; as de $B$ aparecem "de cabeça para baixo".
+
+::: {#def-mic-g03-pareto}
+## Eficiência de Pareto
+Uma alocação viável $\vb x$ é **Pareto-eficiente** se não existe outra alocação viável $\vb y$ com $u_i(\vb y^i) \geq u_i(\vb x^i)$ para todo $i$ e $u_j(\vb y^j) > u_j(\vb x^j)$ para algum $j$. O conjunto das alocações Pareto-eficientes é a **curva de contrato**.
+:::
+
+::: {#prp-mic-g03-contrato}
+## Eficiência no interior da caixa
+Sejam $u_A, u_B$ diferenciáveis, com derivadas parciais positivas, e $\vb x$ uma alocação viável com $\vb x^A, \vb x^B \gg \vb 0$. Se $\vb x$ é Pareto-eficiente, então $\mathrm{TMS}_A(\vb x^A) = \mathrm{TMS}_B(\vb x^B)$.
+:::
+
+::: {.proof}
+Suponha $\mathrm{TMS}_A > \mathrm{TMS}_B$ (o outro caso é simétrico) e escolha $m$ estritamente entre as duas. Considere a troca em que $A$ recebe $\varepsilon$ unidades do bem 1 e entrega $m\varepsilon$ unidades do bem 2 a $B$: a nova alocação é viável e, para $\varepsilon$ pequeno, fica no interior da caixa. As derivadas das utilidades em $\varepsilon = 0$ são
+$$
+\frac{\dd}{\dd\varepsilon}u_A(\vb x^A + \varepsilon(1, -m)) = u_{A,2}\,(\mathrm{TMS}_A - m) > 0, \qquad \frac{\dd}{\dd\varepsilon}u_B(\vb x^B + \varepsilon(-1, m)) = u_{B,2}\,(m - \mathrm{TMS}_B) > 0,
+$$
+de modo que, para $\varepsilon > 0$ pequeno, os dois consumidores melhoram estritamente, e $\vb x$ não é Pareto-eficiente.
+:::
+
+Se $A$ valoriza o bem 1, em termos do bem 2, mais do que $B$, há uma troca a uma "taxa intermediária" que beneficia os dois. No interior da caixa, a curva de contrato é o lugar das tangências entre as curvas de indiferença dos dois consumidores.
+
+::: {#def-mic-g03-walras}
+## Equilíbrio walrasiano
+Um **equilíbrio walrasiano** é um vetor de preços $\vb p \gg \vb 0$ e uma alocação viável $\vb x$ tais que, para cada $i$, $\vb x^i$ maximiza $u_i$ no conjunto orçamentário $\{\vb y \in \R^2_+ : \vb p\T\vb y \leq \vb p\T\vb\omega^i\}$.
+:::
+
+Cada consumidor vende sua dotação aos preços de mercado e compra a cesta de que mais gosta; em equilíbrio, os planos são compatíveis. Só os **preços relativos** importam (@prp-mic-g01-demanda), e podemos normalizar $p_2 = 1$. Pela lei de Walras individual, $\vb p\T(\vb x^i(\vb p) - \vb\omega^i) = 0$ para cada $i$; somando, o valor do excesso de demanda agregado é zero: $\vb p\T\vb z(\vb p) = 0$, com $\vb z(\vb p) \defeq \sum_i(\vb x^i(\vb p) - \vb\omega^i)$. Com dois bens, se o mercado do bem 1 está em equilíbrio, $p_2z_2 = -p_1z_1 = 0$, e o do bem 2 também está: basta equilibrar **um** mercado.
+
+::: {#exm-mic-g03-cobb-douglas}
+## Equilíbrio numa economia Cobb–Douglas
+Sejam $u_A = x_1^{\alpha}x_2^{1-\alpha}$ e $u_B = x_1^{\beta}x_2^{1-\beta}$, com $p_2 = 1$ e $p_1 = p$. Pelo @exm-mic-g01-cobb-douglas, $x^A_1 = \alpha(p\omega^A_1 + \omega^A_2)/p$, e analogamente para $B$. O equilíbrio do mercado do bem 1, $x^A_1 + x^B_1 = \bar\omega_1$, dá
+$$
+p^* = \frac{\alpha\,\omega^A_2 + \beta\,\omega^B_2}{(1 - \alpha)\,\omega^A_1 + (1 - \beta)\,\omega^B_1} .
+$$
+O bem 1 é mais caro quando os consumidores gostam mais dele ($\alpha, \beta$ grandes) e quando é escasso em relação ao bem 2.
+:::
+
+::: {#thm-mic-g03-primeiro}
+## Primeiro teorema do bem-estar
+Se as preferências são localmente não saciadas, toda alocação de equilíbrio walrasiano é Pareto-eficiente.
+:::
+
+::: {.proof}
+Seja $(\vb p, \vb x)$ um equilíbrio e suponha que a alocação viável $\vb y$ seja Pareto-superior a $\vb x$. Afirmamos que $\vb p\T\vb y^i \geq \vb p\T\vb\omega^i$ para todo $i$, com desigualdade estrita para algum $j$. Se $u_j(\vb y^j) > u_j(\vb x^j)$, então $\vb p\T\vb y^j > \vb p\T\vb\omega^j$, senão $\vb y^j$ seria viável para $j$ e melhor do que sua escolha. Se $u_i(\vb y^i) \geq u_i(\vb x^i)$ e fosse $\vb p\T\vb y^i < \vb p\T\vb\omega^i$, a não saciedade local daria uma cesta $\vb y'$ perto de $\vb y^i$, ainda dentro do orçamento, com $\vb y' \succ_i \vb y^i \succsim_i \vb x^i$ — de novo contradizendo a otimalidade de $\vb x^i$. Somando as desigualdades, $\vb p\T\sum_i\vb y^i > \vb p\T\sum_i\vb\omega^i$. Mas a viabilidade dá $\sum_i\vb y^i = \bar{\vb\omega} = \sum_i\vb\omega^i$, uma contradição.
+:::
+
+O teorema formaliza a "mão invisível": consumidores que só olham para os próprios preços e orçamentos chegam a uma alocação em que não se pode melhorar ninguém sem piorar alguém. Ele não diz que o equilíbrio é **justo** — uma alocação em que $A$ tem quase tudo pode ser eficiente. A pergunta sobre distribuição é respondida pela recíproca.
+
+::: {#thm-mic-g03-segundo}
+## Segundo teorema do bem-estar (versão diferenciável)
+Sejam $u_A, u_B$ contínuas, quase-côncavas e estritamente crescentes, diferenciáveis com derivadas parciais positivas, e $\hat{\vb x}$ uma alocação Pareto-eficiente com $\hat{\vb x}^A, \hat{\vb x}^B \gg \vb 0$. Então, com as dotações redistribuídas para $\vb\omega^i = \hat{\vb x}^i$, existe $\vb p$ tal que $(\vb p, \hat{\vb x})$ é um equilíbrio walrasiano.
+:::
+
+::: {.proof}
+Pela @prp-mic-g03-contrato, as duas TMS são iguais em $\hat{\vb x}$; seja $q$ o valor comum e $\vb p = (q, 1)$. Então $\nabla u_i(\hat{\vb x}^i) = u_{i,2}\,(q, 1) = \lambda_i\vb p$, com $\lambda_i = u_{i,2} > 0$, porque a razão entre os componentes do gradiente é $q$. Como $\vb p\T\hat{\vb x}^i = \vb p\T\vb\omega^i$, a cesta $\hat{\vb x}^i$ está na reta orçamentária e satisfaz a condição (@eq-mic-g01-kkt) com igualdade; como $u_i$ é quase-côncava, o @thm-mic-g01-otimalidade garante que ela maximiza $u_i$ no orçamento. Os mercados se equilibram porque $\hat{\vb x}$ é viável.
+:::
+
+Toda alocação eficiente pode ser alcançada pelo mercado, desde que as dotações sejam redistribuídas antes. Se a sociedade não gosta da distribuição gerada pelo mercado, a recomendação é redistribuir **riqueza** com transferências que não dependem das escolhas (lump-sum) e deixar os preços funcionarem, em vez de controlar preços. Na prática, transferências que não distorcem nada são raras, e a tensão entre eficiência e equidade reaparece na tributação ótima (@sec-mac-m12). A versão geral do teorema, sem diferenciabilidade e com muitos bens, usa o teorema do hiperplano separador (@sec-mic-m03).
+
+## Externalidades {#sec-mic-g03-externalidades}
+
+Há uma **externalidade** quando a ação de um agente afeta diretamente o bem-estar ou a produção de outro, sem passar pelos preços. Uma fábrica que polui um rio prejudica os pescadores; uma vacina protege também quem não se vacinou. O primeiro teorema do bem-estar falha porque os efeitos externos não têm preço.
+
+Considere um mercado em que a produção de $q$ unidades impõe a terceiros um **custo externo** $E(q)$, com $E' > 0$, medido em reais. O custo marginal social é $P_s(q) + E'(q)$, e o excedente total, contando os terceiros, é
+$$
+W_E(q) = \int_0^q\big[P_d(t) - P_s(t) - E'(t)\big]\,\dd t .
+$$
+O mercado produz $q^*$, com $P_d(q^*) = P_s(q^*)$; o ótimo social $q^{\circ}$ tem $P_d(q^{\circ}) = P_s(q^{\circ}) + E'(q^{\circ})$, e, pelo argumento do @thm-mic-g03-eficiencia, com $P_s + E'$ no lugar de $P_s$, maximiza $W_E$. Como $E' > 0$, o mercado produz **demais**: $q^* > q^{\circ}$ quando as curvas são estritamente monótonas.
+
+::: {#prp-mic-g03-pigou}
+## Imposto de Pigou
+Nas condições acima, com $P_d$ estritamente decrescente e $P_s$ não decrescente, um imposto por unidade igual ao dano marginal no ótimo, $t = E'(q^{\circ})$, faz o equilíbrio de mercado coincidir com o ótimo social.
+:::
+
+::: {.proof}
+Com o imposto, o equilíbrio $q_t$ satisfaz $P_d(q_t) - P_s(q_t) = t$ (como na @prp-mic-g03-peso-morto). Por definição de $q^{\circ}$, $P_d(q^{\circ}) - P_s(q^{\circ}) = E'(q^{\circ}) = t$, logo $q^{\circ}$ é um equilíbrio com imposto. Como $P_d - P_s$ é estritamente decrescente, ele é o único.
+:::
+
+O imposto faz os produtores "internalizarem" o dano que causam. Note que ele exige conhecer o dano marginal **no ótimo**, não no equilíbrio atual. Uma alternativa, que dispensa o governo, foi proposta por Coase: se os direitos de propriedade estão bem definidos e negociar não custa nada, as partes chegam sozinhas ao resultado eficiente.
+
+::: {#prp-mic-g03-coase}
+## Teorema de Coase (versão quase-linear)
+Uma fábrica obtém lucro $\pi(e)$ ao emitir $e \geq 0$ unidades de poluição, e uma pescaria sofre dano $d(e)$. As utilidades são quase-lineares: $U_F = \pi(e) + T$ e $U_P = -d(e) - T$, em que $T$ é uma transferência da pescaria para a fábrica (negativa se a fábrica paga). Seja $e^{\circ}$ o único maximizador de $S(e) \defeq \pi(e) - d(e)$. Então um acordo $(e, T)$ é Pareto-eficiente se e somente se $e = e^{\circ}$, qualquer que seja $T$.
+:::
+
+::: {.proof}
+Para todo acordo, $U_F + U_P = S(e)$. Se $e \neq e^{\circ}$, seja $\delta = [S(e^{\circ}) - S(e)]/2 > 0$ e considere $(e^{\circ}, T')$ com $T' = T + \pi(e) - \pi(e^{\circ}) + \delta$. Então $U'_F = \pi(e) + T + \delta = U_F + \delta$ e $U'_P = -d(e^{\circ}) - T' = U_P + [S(e^{\circ}) - S(e)] - \delta = U_P + \delta$: os dois melhoram, e $(e, T)$ não era eficiente. Reciprocamente, se $(e^{\circ}, T)$ fosse dominado por $(e', T')$, a soma das utilidades em $(e', T')$ seria maior, $S(e') > S(e^{\circ})$, o que é impossível.
+:::
+
+Se a fábrica tem o direito de poluir, a pescaria paga para que ela reduza as emissões até $e^{\circ}$; se a pescaria tem o direito a um rio limpo, a fábrica paga pelo direito de emitir $e^{\circ}$. O nível de poluição é o mesmo; o que muda é quem paga a quem — a **distribuição**. O teorema depende de hipóteses fortes: custos de negociação nulos, poucas partes, informação completa sobre $\pi$ e $d$, e ausência de efeitos renda. Com milhões de afetados pela poluição do ar, nenhuma delas vale, e o imposto de Pigou ou um mercado de licenças de emissão voltam a ser a resposta.
+
+## Bens públicos {#sec-mic-g03-publicos}
+
+Um bem é **não rival** se o consumo de uma pessoa não reduz o que sobra para as outras (a iluminação pública, a defesa nacional, um sinal de rádio) e **não excludente** se não é possível impedir alguém de consumi-lo. Um **bem público** puro tem as duas propriedades. Considere $n$ consumidores com utilidades quase-lineares $v_i(G) + x_i$, em que $G$ é a quantidade do bem público, $x_i$ o consumo privado, e $v_i$ é crescente, côncava e diferenciável; o bem público custa $c > 0$ por unidade, pago com o bem privado.
+
+Com utilidades quase-lineares, as alocações Pareto-eficientes são aquelas que maximizam a soma $\sum_i v_i(G) - cG$ (o argumento é o da @prp-mic-g03-coase: transferências de bem privado redistribuem qualquer ganho de soma).
+
+::: {#prp-mic-g03-samuelson}
+## Condição de Samuelson
+Se $G^{\circ} > 0$ maximiza $\sum_i v_i(G) - cG$, então
+$$
+\sum_{i=1}^n v_i'(G^{\circ}) = c .
+$$
+Reciprocamente, como o objetivo é côncavo, todo $G^{\circ} > 0$ que satisfaz a condição é ótimo.
+:::
+
+::: {.proof}
+A primeira parte é a condição de primeira ordem num máximo interior (@thm-mat-g03-fermat); a segunda, a suficiência das condições de primeira ordem para funções côncavas (@cor-mat-g03-maximo-global).
+:::
+
+Como todos consomem a mesma unidade, o benefício social de uma unidade adicional é a **soma** dos benefícios marginais individuais — as TMS entre o bem público e o privado —, e é ela que deve ser igual ao custo marginal. Num bem privado, ao contrário, cada consumidor iguala a **sua** TMS ao preço. O mercado falha porque ninguém tem incentivo a pagar pelo benefício que dá aos outros.
+
+::: {#prp-mic-g03-carona}
+## O problema do carona
+Suponha que cada consumidor escolha uma contribuição $g_i \geq 0$, com $G = \sum_i g_i$, maximizando $v_i(G) - cg_i$ dadas as contribuições dos outros — um equilíbrio de Nash (@sec-mic-g05). Se $n \geq 2$, $v_i' > 0$ para todo $i$ e $\sum_i v_i'$ é estritamente decrescente, então, num equilíbrio com $G^N > 0$, vale $G^N < G^{\circ}$.
+:::
+
+::: {.proof}
+Num equilíbrio, quem contribui ($g_j > 0$) está num ótimo interior e tem $v_j'(G^N) = c$; quem não contribui tem $v_i'(G^N) \leq c$. Como $G^N > 0$, há pelo menos um contribuinte $j$, e
+$$
+\sum_i v_i'(G^N) = c + \sum_{i \neq j}v_i'(G^N) > c = \sum_i v_i'(G^{\circ}),
+$$
+pois $n \geq 2$ e $v_i' > 0$. Como $\sum_i v_i'$ é estritamente decrescente, $G^N < G^{\circ}$.
+:::
+
+Cada um contribui até que o **seu** benefício marginal iguale o custo, ignorando o que dá aos outros; quem valoriza pouco não contribui e pega carona. Com consumidores idênticos, o problema piora com $n$ (@exr-mic-g03-carona). Daí a provisão pública financiada por impostos, ou mecanismos que tornem a contribuição excludente (assinaturas, pedágios), transformando o bem público num **bem de clube**.
+
+## Pontes {#sec-mic-g03-pontes}
+
+- **Consumidor e firma (@sec-mic-g01, @sec-mic-g02).** As curvas de demanda e oferta de mercado somam as escolhas individuais; o excedente do consumidor vem da utilidade quase-linear, e o do produtor, dos custos.
+- **Equilíbrio geral (@sec-mic-m03).** Existência do equilíbrio walrasiano com muitos bens (pontos fixos), os teoremas do bem-estar em geral (hiperplano separador) e o problema da unicidade e estabilidade.
+- **Jogos (@sec-mic-g05).** O equilíbrio de Nash, usado no problema do carona, e os mercados com poucas firmas, em que o preço deixa de ser dado.
+- **Tempo e incerteza (@sec-mic-m04).** Com bens datados e contingentes, o primeiro teorema do bem-estar vale para economias com mercados completos — e falha quando eles são incompletos.
+- **Política fiscal (@sec-mac-g08, @sec-mac-m12).** Incidência e peso morto são o ponto de partida da tributação ótima.
+- **Informação assimétrica (@sec-mic-m06).** Outra falha de mercado: com seleção adversa ou risco moral, o equilíbrio competitivo deixa de ser eficiente.
+
+## Interativo {#sec-mic-g03-interativo}
+
+::: {.content-visible when-format="html"}
+**Incidência e peso morto.** A demanda é $D(p) = 100 - b\,p$ e a oferta, $S(p) = d\,p$. Um imposto de $t$ por unidade separa o preço pago pelos compradores do recebido pelos vendedores. O retângulo é a arrecadação; o triângulo, o peso morto. Torne a demanda ou a oferta mais inclinada e veja quem paga o imposto.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof bG03 = controle("inclinação da demanda b", [0.5, 10], {valor: 2, passo: 0.5, casas: 1})
+viewof dG03 = controle("inclinação da oferta d", [0.5, 10], {valor: 2, passo: 0.5, casas: 1})
+viewof tG03 = controle("imposto t por unidade", [0, 30], {valor: 10, passo: 0.5, casas: 1})
+```
+
+```{ojs}
+//| echo: false
+fmtG03 = (v, c) => v.toFixed(c).replace(".", ",")
+impostoG03 = {
+  const b = bG03, d = dG03, t = tG03
+  const p0 = 100 / (b + d), q0 = d * p0
+  const pc = Math.min((100 + d * t) / (b + d), 100 / b)
+  const pv = pc - t, qt = Math.max(100 - b * pc, 0)
+  const pts = d3.range(0, 201).map(i => {
+    const q = (100 * i) / 200
+    return {q, pd: (100 - q) / b, ps: q / d}
+  })
+  const tri = d3.range(0, 51).map(i => {
+    const q = qt + (q0 - qt) * i / 50
+    return {q, y1: q / d, y2: (100 - q) / b}
+  })
+  return {p0, q0, pc, pv: Math.max(pv, 0), qt, pts, tri, receita: t * qt,
+          pm: 0.5 * t * (q0 - qt), parcela: (pc - p0) / Math.max(t, 1e-9)}
+}
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 360, grid: true,
+  x: {label: "quantidade", domain: [0, 100]}, y: {label: "preço", domain: [0, Math.min(100 / bG03, 80)]},
+  marks: [
+    Plot.rect([{x1: 0, x2: impostoG03.qt, y1: impostoG03.pv, y2: impostoG03.pc}], {x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "#B7791F", fillOpacity: 0.3}),
+    Plot.areaY(impostoG03.tri, {x: "q", y1: "y1", y2: "y2", fill: "#8C2F39", fillOpacity: 0.35}),
+    Plot.line(impostoG03.pts, {x: "q", y: "pd", stroke: "#2F5D8A", strokeWidth: 2, clip: true}),
+    Plot.line(impostoG03.pts, {x: "q", y: "ps", stroke: "#4A7C59", strokeWidth: 2, clip: true}),
+    Plot.ruleY([impostoG03.pc, impostoG03.pv], {stroke: "#5B6770", strokeDasharray: "4,3"}),
+    Plot.dot([{q: impostoG03.q0, p: impostoG03.p0}], {x: "q", y: "p", fill: "black", r: 4})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+impostoG03.qt <= 1e-9
+  ? md`Sem imposto: preço ${fmtG03(impostoG03.p0, 2)}, quantidade ${fmtG03(impostoG03.q0, 1)}. **Com esse imposto, nenhuma unidade é transacionada**: a arrecadação é zero, e o peso morto é todo o excedente inicial, ${fmtG03(impostoG03.pm, 1)}.`
+  : md`Sem imposto: preço ${fmtG03(impostoG03.p0, 2)}, quantidade ${fmtG03(impostoG03.q0, 1)}. Com imposto: compradores pagam ${fmtG03(impostoG03.pc, 2)}, vendedores recebem ${fmtG03(impostoG03.pv, 2)}, quantidade ${fmtG03(impostoG03.qt, 1)}. **Parcela paga pelos compradores: ${fmtG03(100 * impostoG03.parcela, 1)}%**. Arrecadação ${fmtG03(impostoG03.receita, 1)}; peso morto ${fmtG03(impostoG03.pm, 1)} (${fmtG03(100 * impostoG03.pm / impostoG03.receita, 1)}% da arrecadação).`
+```
+:::
+
+**A caixa de Edgeworth.** Dois consumidores Cobb–Douglas dividem 10 unidades de cada bem. O ponto cinza é a dotação; a curva tracejada, a curva de contrato; a reta, o orçamento de equilíbrio, que passa pela dotação; o ponto preto, a alocação de equilíbrio, onde as curvas de indiferença dos dois (azul para $A$, vinho para $B$) se tangenciam.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof alfaG03 = controle("α (peso de A no bem 1)", [0.1, 0.9], {valor: 0.5, passo: 0.05, casas: 2})
+viewof betaG03 = controle("β (peso de B no bem 1)", [0.1, 0.9], {valor: 0.3, passo: 0.05, casas: 2})
+viewof w1G03 = controle("dotação de A do bem 1", [0.5, 9.5], {valor: 8, passo: 0.5, casas: 1})
+viewof w2G03 = controle("dotação de A do bem 2", [0.5, 9.5], {valor: 2, passo: 0.5, casas: 1})
+```
+
+```{ojs}
+//| echo: false
+caixaG03 = {
+  const a = alfaG03, b = betaG03, wA = [w1G03, w2G03], wB = [10 - w1G03, 10 - w2G03]
+  const p = (a * wA[1] + b * wB[1]) / ((1 - a) * wA[0] + (1 - b) * wB[0])
+  const rA = p * wA[0] + wA[1]
+  const xA = [a * rA / p, (1 - a) * rA]
+  const uA = Math.pow(xA[0], a) * Math.pow(xA[1], 1 - a)
+  const xB = [10 - xA[0], 10 - xA[1]]
+  const uB = Math.pow(xB[0], b) * Math.pow(xB[1], 1 - b)
+  const ra = a / (1 - a), rb = b / (1 - b)
+  const grade = d3.range(1, 400).map(i => i * 10 / 400)
+  const contrato = grade.map(x => ({x, y: 10 * rb * x / (ra * (10 - x) + rb * x)}))
+  const indA = grade.map(x => ({x, y: Math.pow(uA / Math.pow(x, a), 1 / (1 - a))}))
+  const indB = grade.map(x => ({x, y: 10 - Math.pow(uB / Math.pow(10 - x, b), 1 / (1 - b))}))
+  const reta = [{x: 0, y: wA[1] + p * wA[0]}, {x: wA[0] + wA[1] / p, y: 0}]
+  return {p, xA, contrato, indA, indB, reta}
+}
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 460, height: 460, grid: true,
+  x: {label: "bem 1 de A →", domain: [0, 10]}, y: {label: "bem 2 de A ↑", domain: [0, 10]},
+  marks: [
+    Plot.frame(),
+    Plot.line(caixaG03.contrato, {x: "x", y: "y", stroke: "#5B6770", strokeDasharray: "5,3"}),
+    Plot.line(caixaG03.indA, {x: "x", y: "y", stroke: "#2F5D8A", strokeWidth: 1.5, clip: true}),
+    Plot.line(caixaG03.indB, {x: "x", y: "y", stroke: "#8C2F39", strokeWidth: 1.5, clip: true}),
+    Plot.line(caixaG03.reta, {x: "x", y: "y", stroke: "#B7791F", strokeWidth: 2, clip: true}),
+    Plot.dot([{x: w1G03, y: w2G03}], {x: "x", y: "y", fill: "#5B6770", r: 5}),
+    Plot.dot([{x: caixaG03.xA[0], y: caixaG03.xA[1]}], {x: "x", y: "y", fill: "black", r: 5})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+md`Preço relativo de equilíbrio p₁/p₂ = **${fmtG03(caixaG03.p, 3)}**. A recebe (${fmtG03(caixaG03.xA[0], 2)}; ${fmtG03(caixaG03.xA[1], 2)}) e B recebe (${fmtG03(10 - caixaG03.xA[0], 2)}; ${fmtG03(10 - caixaG03.xA[1], 2)}).`
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+::: {.callout-note}
+A versão on-line deste capítulo traz dois painéis interativos: a incidência e o peso morto de um imposto com oferta e demanda lineares, e uma caixa de Edgeworth com consumidores Cobb–Douglas, com a curva de contrato e o equilíbrio walrasiano.
+:::
+:::
+
+## Laboratório computacional {#sec-mic-g03-laboratorio}
+
+### Incidência e peso morto com curvas não lineares
+
+Com demanda e oferta de elasticidade constante, $D(p) = Ap^{\varepsilon_d}$ e $S(p) = Bp^{\varepsilon_s}$, resolvemos o equilíbrio com imposto e comparamos a fração paga pelos consumidores com a fórmula da @prp-mic-g03-incidencia e o peso morto com a aproximação $\frac12 t^2\abs{q'(0)}$.
+
+```{python}
+import numpy as np
+from scipy import optimize, integrate
+
+A, B, ed, es = 100.0, 50.0, -0.5, 1.0
+D = lambda p: A * p**ed
+S = lambda p: B * p**es
+Pd = lambda q: (q / A) ** (1 / ed)          # demanda inversa
+Ps = lambda q: (q / B) ** (1 / es)          # oferta inversa
+
+def equilibrio(t):
+    pc = optimize.brentq(lambda p: D(p) - S(p - t), t + 1e-9, 1e3)
+    return pc, pc - t, D(pc)
+
+p0, _, q0 = equilibrio(0.0)
+print(f"sem imposto: p = {p0:.4f}, q = {q0:.4f}")
+print(f"parcela dos consumidores pela formula: {es / (es - ed):.4f}")
+for t in [0.01, 0.1, 0.5]:
+    pc, pv, q = equilibrio(t)
+    pm = integrate.quad(lambda x: Pd(x) - Ps(x), q, q0)[0]
+    dqdt = ed * es * q0 / (p0 * (es - ed))  # q'(0) = D'S'/(S'-D')
+    print(f"t = {t}: parcela {(pc - p0) / t:.4f}, "
+          f"peso morto {pm:.5f}, aprox. {0.5 * t**2 * abs(dqdt):.5f}")
+```
+
+Para impostos pequenos, a fração paga pelos consumidores é a da fórmula — com $\varepsilon_d = -0{,}5$ e $\varepsilon_s = 1$, dois terços — e o peso morto é bem aproximado pelo triângulo; para impostos grandes, a curvatura das curvas importa.
+
+### Equilíbrio numa economia de trocas
+
+Calculamos o equilíbrio walrasiano de uma economia Cobb–Douglas pelo zero do excesso de demanda do bem 1, conferimos a lei de Walras e a igualdade das TMS.
+
+```{python}
+alfa, beta = 0.5, 0.3
+wA, wB = np.array([8.0, 2.0]), np.array([2.0, 8.0])
+
+def demanda(p, w, a):
+    renda = p @ w
+    return np.array([a * renda / p[0], (1 - a) * renda / p[1]])
+
+def excesso(p1):
+    p = np.array([p1, 1.0])
+    return demanda(p, wA, alfa) + demanda(p, wB, beta) - wA - wB
+
+p1 = optimize.brentq(lambda x: excesso(x)[0], 1e-6, 1e6)
+p = np.array([p1, 1.0])
+xA, xB = demanda(p, wA, alfa), demanda(p, wB, beta)
+formula = ((alfa * wA[1] + beta * wB[1])
+           / ((1 - alfa) * wA[0] + (1 - beta) * wB[0]))
+print(f"p1/p2 = {p1:.6f} (formula {formula:.6f})")
+print("excesso de demanda:", np.round(excesso(p1), 10) + 0.0)
+print("valor do excesso, p.z:", round(p @ excesso(p1), 10) + 0.0)
+tms = lambda x, a: a * x[1] / ((1 - a) * x[0])
+print(f"TMS_A = {tms(xA, alfa):.6f}, TMS_B = {tms(xB, beta):.6f}")
+```
+
+### O primeiro teorema na prática: ninguém melhora sem alguém piorar
+
+Sorteamos 100 mil alocações viáveis e verificamos que nenhuma é Pareto-superior à de equilíbrio.
+
+```{python}
+rng = np.random.default_rng(3)
+uA = lambda x: x[..., 0]**alfa * x[..., 1]**(1 - alfa)
+uB = lambda x: x[..., 0]**beta * x[..., 1]**(1 - beta)
+total = wA + wB
+yA = rng.uniform(0, 1, size=(100_000, 2)) * total
+yB = total - yA
+melhora_A = uA(yA) >= uA(xA)
+melhora_B = uB(yB) >= uB(xB)
+nenhum_piora = np.sum(melhora_A & melhora_B)
+print("alocacoes que nao pioram ninguem:", nenhum_piora)
+print("melhoram A (e pioram B):", np.sum(melhora_A & ~melhora_B))
+print("melhoram B (e pioram A):", np.sum(~melhora_A & melhora_B))
+```
+
+### Bens públicos: o carona
+
+Com $n$ consumidores idênticos, $v_i(G) = a\log G$ e custo unitário $c$, o ótimo é $G^{\circ} = na/c$ e o equilíbrio de contribuições voluntárias tem $G^N = a/c$: a provisão privada não cresce com o número de beneficiários.
+
+```{python}
+a_pub, c = 2.0, 1.0
+for n in [1, 2, 5, 20, 100]:
+    G_otimo = optimize.minimize_scalar(
+        lambda G: -(n * a_pub * np.log(G) - c * G),
+        bounds=(1e-6, 1e4), method="bounded").x
+    # equilibrio simetrico: g e a melhor resposta a (n - 1) g
+    melhor_resp = lambda g: max(a_pub / c - (n - 1) * g, 0)
+    g = optimize.brentq(lambda g: g - melhor_resp(g), 0, a_pub / c)
+    print(f"n = {n:>3}: otimo {G_otimo:8.2f}, voluntario {n * g:6.2f}")
+```
+
+## Aplicação ilustrativa: quem paga o imposto? {#sec-mic-g03-aplicacao}
+
+Os valores desta seção são **ilustrativos**. Linearizamos oferta e demanda em torno de um equilíbrio normalizado ($p = 1$, $q = 1$) e calculamos, para várias combinações de elasticidades, a fração de um imposto de 10% paga pelos consumidores e o peso morto (PM) como porcentagem da arrecadação. As elasticidades da demanda vão de $-0{,}2$, como a de um bem com poucos substitutos no curto prazo, a $-2$, como a de um bem com muitos substitutos; servem só para mostrar a forma das respostas.
+
+```{python}
+import pandas as pd
+from IPython.display import Markdown
+
+def imposto_linear(ed, es, t=0.10):
+    Dl, Sl = ed, es                     # inclinacoes em p = q = 1
+    dpc = Sl / (Sl - Dl)
+    dq = Dl * Sl / (Sl - Dl) * t        # q(t) - q(0), exato no linear
+    receita = t * (1 + dq)
+    pm = 0.5 * t * (-dq)
+    return dpc, pm / receita
+
+linhas = []
+for ed in [-0.2, -0.5, -1.0, -2.0]:
+    for es in [0.2, 1.0, 5.0]:
+        parcela, pm_rel = imposto_linear(ed, es)
+        linhas.append({"elast. demanda": ed, "elast. oferta": es,
+                       "consumidores (%)": 100 * parcela,
+                       "PM/arrecadacao (%)": 100 * pm_rel})
+tab = pd.DataFrame(linhas)
+print(tab.round(1).to_string(index=False))
+```
+
+```{python}
+br = lambda v, c=1: f"{v:.{c}f}".replace(".", ",")
+r_in = imposto_linear(-0.2, 1.0)
+r_el = imposto_linear(-2.0, 1.0)
+Markdown(
+    f"Com demanda inelástica ($\\varepsilon_d = -0{{,}}2$) e oferta de "
+    f"elasticidade unitária, os consumidores pagam "
+    f"{br(100 * r_in[0])}% do imposto, e o peso morto é de "
+    f"{br(100 * r_in[1], 2)} centavos por real arrecadado. Com demanda "
+    f"elástica ($\\varepsilon_d = -2$), a parcela dos consumidores cai "
+    f"para {br(100 * r_el[0])}%, e o peso morto sobe para "
+    f"{br(100 * r_el[1], 2)} centavos por real.")
+```
+
+A tabela resume os dois resultados do capítulo: a incidência é decidida pelas elasticidades relativas, e o custo de eficiência, pelas elasticidades absolutas. É a base da **regra de Ramsey** (@sec-mac-m12): para arrecadar com o menor peso morto, tributa-se mais os bens de demanda inelástica — o que, em geral, conflita com a equidade, porque esses bens pesam mais no orçamento dos mais pobres.
+
+## Exercícios resolvidos {#sec-mic-g03-exercicios}
+
+::: {#exr-mic-g03-linear}
+Com $D(p) = 120 - 2p$ e $S(p) = 2p$, calcule o equilíbrio, os excedentes e o efeito de um imposto de $t = 10$ por unidade: preços, arrecadação e peso morto.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Sem imposto, $120 - 2p = 2p$ dá $p^* = 30$ e $q^* = 60$. A demanda inversa é $P_d = 60 - q/2$ e a oferta inversa, $P_s = q/2$; $\mathrm{EC} = \frac12 \cdot 60 \cdot 30 = 900$ e $\mathrm{EP} = \frac12 \cdot 60 \cdot 30 = 900$. Com imposto, $120 - 2p_c = 2(p_c - 10)$ dá $p_c = 35$, $p_v = 25$ e $q = 50$: como as inclinações são iguais, cada lado paga metade. A arrecadação é $10 \cdot 50 = 500$, e o peso morto, $\frac12 \cdot 10 \cdot (60 - 50) = 50$. Confere com a @prp-mic-g03-peso-morto: $\frac12 t^2\abs{D'}S'/(S' + \abs{D'}) = \frac12 \cdot 100 \cdot 4/4 = 50$.
+:::
+
+::: {#exr-mic-g03-teto}
+No mercado do @exr-mic-g03-linear, o governo fixa um preço máximo de 20. Calcule a escassez e o peso morto, supondo que as unidades disponíveis vão para os consumidores de maior disposição a pagar.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Ao preço 20, os vendedores ofertam $S(20) = 40$ e os compradores querem $D(20) = 80$: a escassez é 40. Transacionam-se 40 unidades. O peso morto é o excedente total perdido entre $q = 40$ e $q = 60$: $\int_{40}^{60}(P_d - P_s)\,\dd q = \int_{40}^{60}(60 - q)\,\dd q = [60q - q^2/2]_{40}^{60} = 200$. Se as unidades fossem racionadas aleatoriamente, e não para quem as valoriza mais, a perda seria ainda maior. O excedente do consumidor pode até aumentar — os que conseguem comprar pagam menos —, mas o total cai.
+:::
+
+::: {#exr-mic-g03-edgeworth}
+Numa economia de trocas, $u_A = \log x_1 + \log x_2$, $u_B = \log x_1 + 3\log x_2$, $\vb\omega^A = (4, 0)$ e $\vb\omega^B = (0, 4)$. Encontre o equilíbrio walrasiano e verifique que ele está na curva de contrato.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+As utilidades são transformações de Cobb–Douglas com $\alpha = 1/2$ e $\beta = 1/4$. Pelo @exm-mic-g03-cobb-douglas, $p^* = (\frac12 \cdot 0 + \frac14 \cdot 4)/(\frac12 \cdot 4 + \frac34 \cdot 0) = 1/2$. A renda de $A$ é $p^* \cdot 4 = 2$, e ele consome $\vb x^A = (\frac12 \cdot 2/\frac12, \frac12 \cdot 2) = (2, 1)$; $B$ tem renda 4 e consome $(\frac14 \cdot 4/\frac12, \frac34 \cdot 4) = (2, 3)$. Viável: $(2 + 2, 1 + 3) = (4, 4)$. As TMS: $\mathrm{TMS}_A = x_2/x_1 = 1/2$ e $\mathrm{TMS}_B = \frac13 x_2/x_1 = \frac13 \cdot \frac32 = \frac12$. Iguais entre si e ao preço relativo.
+:::
+
+::: {#exr-mic-g03-pigou}
+A demanda por um bem é $P_d = 100 - q$, o custo marginal privado é $P_s = q$ e cada unidade produzida causa um dano de 20 a terceiros. Encontre o equilíbrio de mercado, o ótimo social, o imposto de Pigou e o peso morto do mercado sem regulação.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Mercado: $100 - q = q$, $q^* = 50$. Ótimo: $100 - q = q + 20$, $q^{\circ} = 40$. O imposto de Pigou é o dano marginal, $t = 20$; com ele, $P_d - P_s = 20$ dá $q = 40$. O peso morto do mercado não regulado é o excedente social perdido entre 40 e 50: $\int_{40}^{50}[(q + 20) - (100 - q)]\,\dd q = \int_{40}^{50}(2q - 80)\,\dd q = [q^2 - 80q]_{40}^{50} = 100$.
+:::
+
+::: {#exr-mic-g03-coase}
+Na @prp-mic-g03-coase, sejam $\pi(e) = 12e - e^2$ e $d(e) = e^2$. Encontre $e^{\circ}$ e os acordos que resultam quando a fábrica tem o direito de poluir e quando a pescaria tem direito ao rio limpo, supondo que o ganho da negociação é dividido ao meio.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$S(e) = 12e - 2e^2$ é máximo em $e^{\circ} = 3$, com $S = 18$. **Fábrica com o direito:** sem acordo, ela emite onde $\pi' = 0$, $e = 6$, com $U_F = 36$ e $U_P = -36$, soma 0. O acordo leva a soma a 18; dividindo o ganho, cada um fica com 9 a mais: $U_F = 45$, $U_P = -27$. Como $\pi(3) = 27$ e $d(3) = 9$, a transferência da pescaria para a fábrica é $T = 18$. **Pescaria com o direito:** sem acordo, $e = 0$ e $U_F = U_P = 0$; com o acordo, $U_F = U_P = 9$, e a fábrica paga $T = -18$ — exatamente $d(3) + 9$. O nível de poluição é o mesmo nos dois casos; só a direção do pagamento muda.
+:::
+
+::: {#exr-mic-g03-carona}
+Com $n$ consumidores idênticos, $v(G) = a\log G$ e custo unitário $c$, calcule $G^{\circ}$ e o equilíbrio simétrico de contribuições voluntárias. Como a razão $G^N/G^{\circ}$ varia com $n$?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Samuelson: $na/G = c$, $G^{\circ} = na/c$. No equilíbrio, cada contribuinte iguala $v'(G) = a/G = c$, logo $G^N = a/c$, qualquer que seja $n$; no equilíbrio simétrico, cada um contribui $a/(nc)$. A razão $G^N/G^{\circ} = 1/n$ vai a zero: quanto mais beneficiários, mais cada um conta com os outros.
+:::
+
+::: {#exr-mic-g03-lei-walras}
+Mostre que, se as preferências são localmente não saciadas e $\vb p \gg \vb 0$ equilibra o mercado do bem 1 numa economia de trocas com dois bens, então $\vb p$ é um equilíbrio walrasiano.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pela lei de Walras (@prp-mic-g01-demanda), cada consumidor gasta toda a renda: $p_1(x^i_1 - \omega^i_1) + p_2(x^i_2 - \omega^i_2) = 0$. Somando em $i$, $p_1z_1 + p_2z_2 = 0$. Se $z_1 = 0$, então $p_2z_2 = 0$, e, como $p_2 > 0$, $z_2 = 0$. Os planos de consumo são ótimos por construção e a alocação é viável: é um equilíbrio. Com $L$ bens, basta equilibrar $L - 1$ mercados.
+:::
+
+## Flashcards {#sec-mic-g03-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando existe e quando é único o equilíbrio parcial?
+Existe se $z = D - S$ é contínua e muda de sinal (valor intermediário); é único se $z$ é estritamente decrescente.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como um aumento da demanda afeta preço e quantidade?
+$\dd p^*/\dd\alpha = D_{\alpha}/(S' - D_p)$, $\dd q^*/\dd\alpha = S'D_{\alpha}/(S' - D_p)$: com oferta elástica, o ajuste é na quantidade; com oferta rígida, no preço.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que o equilíbrio competitivo maximiza o excedente total?
+$W'(q) = P_d(q) - P_s(q)$, positivo antes de $q^*$ e negativo depois: cada unidade trocada vale mais do que custa, e nenhuma outra valeria.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quem paga um imposto por unidade?
+Não importa quem recolhe. Os consumidores pagam a fração $\varepsilon_s/(\varepsilon_s - \varepsilon_d)$: o lado menos elástico paga mais.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como o peso morto depende do imposto?
+$\mathrm{PM}(t) = \int_0^t s(-q'(s))\,\dd s \approx \frac12 t^2\abs{q'}$: cresce com o quadrado da alíquota e com as elasticidades.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que caracteriza as alocações eficientes no interior da caixa de Edgeworth?
+A igualdade das TMS dos dois consumidores: se diferirem, uma troca a uma taxa intermediária melhora ambos.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a lei de Walras numa economia de trocas?
+$\vb p\T\vb z(\vb p) = 0$: o valor do excesso de demanda agregado é nulo. Com $L$ bens, equilibrar $L - 1$ mercados basta.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o primeiro teorema do bem-estar, e qual hipótese ele usa?
+Todo equilíbrio walrasiano é Pareto-eficiente, se as preferências são localmente não saciadas. Nada diz sobre justiça.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o segundo teorema do bem-estar?
+Com preferências convexas (quase-côncavas), toda alocação eficiente é um equilíbrio após redistribuir as dotações; os preços são dados pela TMS comum.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que um mercado com externalidade negativa produz demais, e como corrigir?
+O produtor ignora o dano $E'(q)$. Um imposto de Pigou igual ao dano marginal no ótimo, $t = E'(q^{\circ})$, alinha o equilíbrio ao ótimo.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Coase, e quais são suas hipóteses?
+Com direitos bem definidos, negociação sem custo e utilidades quase-lineares, o nível de poluição negociado é eficiente, qualquer que seja o dono do direito; só a transferência muda.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a condição de Samuelson, e por que o mercado a viola?
+$\sum_iv_i'(G) = c$: soma das TMS igual ao custo marginal. Contribuições voluntárias igualam a TMS **individual** ao custo, e $G^N < G^{\circ}$ (carona).
+:::
+
+## Ficha-resumo {#sec-mic-g03-ficha}
+
+::: {.ficha-resumo}
+**Equilíbrio parcial.** $D(p^*) = S(p^*)$; existe ($z$ contínua muda de sinal), único ($z$ estritamente decrescente). $\dd p^*/\dd\alpha = D_{\alpha}/(S' - D_p)$, $\dd q^*/\dd\alpha = S'D_{\alpha}/(S' - D_p)$.
+
+**Excedentes.** $\mathrm{EC} = \int_0^qP_d - pq$; $\mathrm{EP} = pq - \int_0^qP_s$; $W(q) = \int_0^q(P_d - P_s)$, máximo em $q^*$. Peso morto $W(q^*) - W(q)$.
+
+**Impostos.** $D(p_c) = S(p_c - t)$; incidência legal irrelevante. $\dd p_c/\dd t = S'/(S' - D') = \varepsilon_s/(\varepsilon_s - \varepsilon_d)$. $\mathrm{PM}(t) = \int_0^ts(-q')\,\dd s$; linear: $\frac12 t^2\abs{D'}S'/(S' + \abs{D'})$.
+
+**Edgeworth.** Alocações viáveis $\vb x^A + \vb x^B = \bar{\vb\omega}$. Pareto-eficiente interior $\Rightarrow$ $\mathrm{TMS}_A = \mathrm{TMS}_B$ (curva de contrato). Walras: $\vb p\T\vb z(\vb p) = 0$. Cobb–Douglas: $p^* = (\alpha\omega^A_2 + \beta\omega^B_2)/((1 - \alpha)\omega^A_1 + (1 - \beta)\omega^B_1)$.
+
+**Teoremas do bem-estar.** 1º: não saciedade local $\Rightarrow$ equilíbrio é eficiente (somar orçamentos). 2º: quase-concavidade $\Rightarrow$ toda alocação eficiente interior é equilíbrio com $\vb\omega^i = \hat{\vb x}^i$ e $\vb p = (\mathrm{TMS}, 1)$.
+
+**Externalidades.** Custo social $P_s + E'$; mercado produz demais; Pigou $t = E'(q^{\circ})$. Coase: com negociação sem custo e quase-linearidade, $e = \arg\max(\pi - d)$ qualquer que seja o direito.
+
+**Bens públicos.** Não rivais e não excludentes. Samuelson $\sum_iv_i'(G^{\circ}) = c$; contribuições voluntárias: $v_j'(G^N) = c$, $G^N < G^{\circ}$; com $a\log G$: $G^N/G^{\circ} = 1/n$.
+:::
+
+## Notas bibliográficas {#sec-mic-g03-notas}
+
+@varian2014 cobre o capítulo nos capítulos sobre equilíbrio, trocas, bem-estar, externalidades e bens públicos, sempre com a caixa de Edgeworth como ferramenta gráfica. O tratamento formal do equilíbrio parcial, dos excedentes e da incidência está em @mwg1995 [cap. 10], o de externalidades e bens públicos em @mwg1995 [cap. 11], e o das economias de trocas e dos teoremas do bem-estar em @mwg1995 [cap. 15–16] e @jehle2011 [cap. 4–5]. O imposto corretivo é de Pigou (*The Economics of Welfare*, 1920), o teorema de Coase vem de "The Problem of Social Cost" (1960), e a condição de Samuelson, de "The Pure Theory of Public Expenditure" (1954).

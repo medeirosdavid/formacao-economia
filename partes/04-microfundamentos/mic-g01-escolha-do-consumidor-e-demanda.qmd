@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Graduação]{.nivel .nivel-G} · [planejado]{.status} · `MIC-G01`
+[Graduação]{.nivel .nivel-G} · [rascunho]{.status} · `MIC-G01`
 
 **Pré-requisitos:** @sec-mat-g07 (*Otimização: sem restrições e com restrições de igualdade*)
 
@@ -10,12 +10,819 @@
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mic-g01-motivacao}
 
-1. Preferências e utilidade
-2. Restrição orçamentária
-3. Demanda marshalliana
-4. Efeitos renda e substituição
-5. Excedente do consumidor
+Quando o preço dos alimentos sobe mais do que o dos outros bens, as famílias compram menos comida? Quanto menos, e por quê? Parte da resposta é que a comida ficou relativamente mais cara, e vale a pena trocar parte dela por outros bens; parte é que a família ficou mais pobre, porque a mesma renda compra menos de tudo. Separar esses dois canais — o **efeito substituição** e o **efeito renda** — é o primeiro grande resultado da teoria do consumidor, e está por trás de perguntas práticas: quanto uma família precisa de reajuste para manter o padrão de vida? O IPCA mede bem o custo de vida? Quem perde mais com um imposto sobre combustíveis?
+
+A teoria parte de um consumidor que escolhe a melhor cesta de bens que pode comprar. "Melhor" é descrito por uma relação de preferência, resumida por uma função utilidade; "pode comprar" é descrito pela restrição orçamentária. A escolha ótima, como função dos preços e da renda, é a **função demanda**. O capítulo desenvolve:
+
+1. preferências, curvas de indiferença, utilidade e taxa marginal de substituição;
+2. a restrição orçamentária;
+3. o problema do consumidor, a demanda marshalliana e as condições de otimalidade, inclusive em soluções de canto;
+4. elasticidades e as restrições que a restrição orçamentária impõe a elas;
+5. a decomposição de Slutsky em efeitos substituição e renda, a lei da demanda compensada e os bens de Giffen;
+6. o excedente do consumidor como medida de bem-estar.
+
+A versão rigorosa de tudo isso — representação de preferências por utilidades, dualidade, a matriz de Slutsky e a agregação — está na @sec-mic-m01.
+
+## Preferências e utilidade {#sec-mic-g01-preferencias}
+
+O consumidor escolhe **cestas** $\vb x = (x_1, \dots, x_n)$ no **conjunto de consumo** $\R^n_+ = \{\vb x \in \R^n : x_i \geq 0 \text{ para todo } i\}$; $x_i$ é a quantidade do bem $i$. Entre vetores, escrevemos $\vb x \geq \vb y$ se $x_i \geq y_i$ para todo $i$, e $\vb x \gg \vb y$ se $x_i > y_i$ para todo $i$; $\R^n_{++} = \{\vb x : \vb x \gg \vb 0\}$.
+
+Os gostos do consumidor são uma relação de preferência racional $\succsim$ em $\R^n_+$ — completa e transitiva (@def-mat-g01-preferencia) —, com as relações induzidas de preferência estrita $\succ$ e de indiferença $\sim$. A **curva** (ou conjunto) **de indiferença** de $\vb x$ é $\{\vb y : \vb y \sim \vb x\}$, e o **conjunto de contorno superior** é $\{\vb y : \vb y \succsim \vb x\}$, as cestas pelo menos tão boas quanto $\vb x$. Uma função $u: \R^n_+ \to \R$ **representa** $\succsim$ se $\vb x \succsim \vb y \iff u(\vb x) \geq u(\vb y)$; ela é única a menos de transformações estritamente crescentes (@prp-mat-g01-utilidade), o que exprime o caráter **ordinal** da utilidade. Toda preferência representada por uma utilidade é racional, e a @sec-mic-m01 mostra quando vale a recíproca. Daqui em diante trabalhamos com preferências representadas por utilidades contínuas.
+
+::: {#def-mic-g01-hipoteses}
+## Monotonicidade, não saciedade e convexidade
+Seja $\succsim$ uma preferência em $\R^n_+$, representada por $u$.
+
+(a) $\succsim$ é **monótona** se $\vb x \gg \vb y$ implica $\vb x \succ \vb y$, e **estritamente monótona** se $\vb x \geq \vb y$ e $\vb x \neq \vb y$ implicam $\vb x \succ \vb y$ — isto é, se $u$ é estritamente crescente.
+
+(b) $\succsim$ é **localmente não saciada** se para todo $\vb x \in \R^n_+$ e todo $\varepsilon > 0$ existe $\vb y \in \R^n_+$ com $\norm{\vb y - \vb x} < \varepsilon$ e $\vb y \succ \vb x$.
+
+(c) $\succsim$ é **convexa** se todo conjunto de contorno superior é convexo: $\vb y \succsim \vb x$ e $\vb z \succsim \vb x$ implicam $t\vb y + (1 - t)\vb z \succsim \vb x$ para $t \in [0, 1]$. É **estritamente convexa** se, além disso, $t\vb y + (1 - t)\vb z \succ \vb x$ sempre que $\vb y \neq \vb z$ e $t \in (0, 1)$.
 :::
+
+A monotonicidade diz que mais é melhor; a não saciedade local, mais fraca, diz apenas que perto de qualquer cesta há uma melhor — ela vale para preferências monótonas, pois $\vb x + (\varepsilon/(2\sqrt n))\vb 1 \gg \vb x$ está a distância $\varepsilon/2$ de $\vb x$. A convexidade exprime o **gosto pela diversificação**: se duas cestas são aceitáveis, uma mistura delas também é. Com preferências estritamente monótonas, as curvas de indiferença em $\R^2_+$ são decrescentes — se $\vb y \sim \vb x$ e $y_1 > x_1$, então $y_2 < x_2$, pois $y_2 \geq x_2$ daria $\vb y \geq \vb x$ com $\vb y \neq \vb x$, logo $\vb y \succ \vb x$ —, e curvas de indiferença distintas não se cruzam, pela transitividade de $\sim$ (@prp-mat-g01-preferencias).
+
+Na linguagem das utilidades, a convexidade corresponde a uma propriedade mais fraca do que a concavidade.
+
+::: {#def-mic-g01-quase-concava}
+## Quase-concavidade
+Seja $C \subseteq \R^n$ convexo. Uma função $u: C \to \R$ é **quase-côncava** se
+$$
+u\big(t\vb x + (1 - t)\vb y\big) \geq \min\{u(\vb x), u(\vb y)\} \quad \text{para todos } \vb x, \vb y \in C,\ t \in [0, 1],
+$$
+e **estritamente quase-côncava** se a desigualdade é estrita sempre que $\vb x \neq \vb y$ e $t \in (0, 1)$.
+:::
+
+Toda função côncava é quase-côncava, pois $u(t\vb x + (1 - t)\vb y) \geq tu(\vb x) + (1 - t)u(\vb y) \geq \min\{u(\vb x), u(\vb y)\}$. A recíproca é falsa: toda função crescente de uma variável é quase-côncava, inclusive $x^3$ e $e^x$. Diferentemente da concavidade, a quase-concavidade sobrevive a transformações crescentes: se $u$ é quase-côncava e $\varphi$ é crescente, $\varphi \circ u$ também é — e é por isso que ela, e não a concavidade, é a propriedade ordinal certa.
+
+::: {#prp-mic-g01-convexidade}
+## Preferências convexas e utilidades quase-côncavas
+Se $u$ representa $\succsim$, então $\succsim$ é convexa se e somente se $u$ é quase-côncava, e estritamente convexa se e somente se $u$ é estritamente quase-côncava.
+:::
+
+::: {.proof}
+Suponha $\succsim$ convexa e sejam $\vb x, \vb y \in \R^n_+$, digamos com $u(\vb x) \leq u(\vb y)$. Então $\vb y \succsim \vb x$ e $\vb x \succsim \vb x$: as duas cestas estão no contorno superior de $\vb x$, que é convexo. Logo $t\vb x + (1 - t)\vb y \succsim \vb x$, isto é, $u(t\vb x + (1 - t)\vb y) \geq u(\vb x) = \min\{u(\vb x), u(\vb y)\}$. Reciprocamente, se $u$ é quase-côncava, $\vb y \succsim \vb x$ e $\vb z \succsim \vb x$, então $u(t\vb y + (1 - t)\vb z) \geq \min\{u(\vb y), u(\vb z)\} \geq u(\vb x)$. As versões estritas têm a mesma prova, com desigualdades estritas para $\vb y \neq \vb z$ e $t \in (0, 1)$.
+:::
+
+Com dois bens e $u$ diferenciável, a inclinação da curva de indiferença mede a taxa a que o consumidor troca um bem pelo outro.
+
+::: {#def-mic-g01-tms}
+## Taxa marginal de substituição
+Sejam $n = 2$ e $u$ diferenciável em $\vb x$, com $u_2(\vb x) \defeq \partial u/\partial x_2(\vb x) > 0$. A **taxa marginal de substituição** do bem 2 pelo bem 1 em $\vb x$ é
+$$
+\mathrm{TMS}(\vb x) \defeq \frac{u_1(\vb x)}{u_2(\vb x)} .
+$$
+:::
+
+::: {#prp-mic-g01-tms}
+## A TMS é a inclinação da curva de indiferença
+Seja $u$ de classe $C^1$ perto de $\vb x^0 \in \R^2_{++}$, com $u_2(\vb x^0) > 0$. Então, perto de $\vb x^0$, a curva de indiferença de $\vb x^0$ é o gráfico de uma função $x_2 = \phi(x_1)$ de classe $C^1$ com $\phi'(x_1^0) = -\mathrm{TMS}(\vb x^0)$. Além disso, se $\varphi$ é diferenciável com $\varphi' > 0$, a utilidade $\varphi \circ u$ tem a mesma TMS.
+:::
+
+::: {.proof}
+A primeira parte é o @lem-mat-g07-implicita aplicado a $g = u$ no nível $u(\vb x^0)$: $\phi'(x_1^0) = -u_1(\vb x^0)/u_2(\vb x^0)$. Para a segunda, pela regra da cadeia, $\partial(\varphi \circ u)/\partial x_i = \varphi'(u)\,u_i$, e o fator $\varphi'(u) > 0$ se cancela na razão.
+:::
+
+A TMS é a quantidade do bem 2 de que o consumidor aceita abrir mão por uma unidade adicional (marginal) do bem 1. Ela não depende da escala da utilidade, como deve ser uma grandeza observável. Para preferências convexas e monótonas, a TMS é **não crescente** ao longo da curva de indiferença: a curva $x_2 = \phi(x_1)$ é a fronteira inferior do contorno superior, que é convexo, de modo que $\phi$ é convexa e $-\phi'$ não cresce. Quanto mais do bem 1 o consumidor tem, menos do bem 2 aceita ceder por uma unidade adicional dele.
+
+::: {#exm-mic-g01-utilidades}
+## Cinco famílias de preferências
+(a) **Cobb–Douglas:** $u(\vb x) = x_1^{\alpha}x_2^{1-\alpha}$, $\alpha \in (0, 1)$, ou, de forma equivalente, $\alpha\log x_1 + (1 - \alpha)\log x_2$ em $\R^2_{++}$. A TMS é $\frac{\alpha}{1 - \alpha}\frac{x_2}{x_1}$, decrescente em $x_1$ ao longo da curva de indiferença. Com $n$ bens, $u = \prod_i x_i^{\alpha_i}$, $\alpha_i > 0$, $\sum_i\alpha_i = 1$.
+
+(b) **Substitutos perfeitos:** $u(\vb x) = a_1x_1 + a_2x_2$, $a_i > 0$. Curvas de indiferença retas, TMS constante $a_1/a_2$: o consumidor só se importa com o total "em unidades equivalentes".
+
+(c) **Complementos perfeitos (Leontief):** $u(\vb x) = \min\{x_1/a_1, x_2/a_2\}$. Curvas de indiferença em L, com vértices na semirreta $x_2/x_1 = a_2/a_1$: os bens só têm valor em proporções fixas (pé esquerdo e pé direito do sapato).
+
+(d) **Quase-linear:** $u(\vb x) = \psi(x_1) + x_2$, com $\psi' > 0$ e $\psi'' < 0$. A TMS é $\psi'(x_1)$, que não depende de $x_2$: as curvas de indiferença são translações verticais umas das outras.
+
+(e) **CES** (elasticidade de substituição constante): $u(\vb x) = (a_1x_1^{\rho} + a_2x_2^{\rho})^{1/\rho}$, com $\rho < 1$, $\rho \neq 0$. A TMS é $\frac{a_1}{a_2}\left(\frac{x_2}{x_1}\right)^{1-\rho}$, e $\sigma \defeq 1/(1 - \rho)$ é a elasticidade de substituição: a variação percentual da razão $x_2/x_1$ quando a TMS varia 1%. A família contém as anteriores como casos-limite: substitutos perfeitos ($\rho = 1$), Cobb–Douglas ($\rho \to 0$) e Leontief ($\rho \to -\infty$) (@exr-mic-g01-ces).
+
+As cinco utilidades são quase-côncavas; Cobb–Douglas e CES com $\rho < 1$ são estritamente quase-côncavas em $\R^2_{++}$, e as de substitutos e complementos perfeitos não são.
+:::
+
+## Restrição orçamentária {#sec-mic-g01-orcamento}
+
+O consumidor tem renda $w > 0$ e enfrenta preços $\vb p \gg \vb 0$, que toma como dados.
+
+::: {#def-mic-g01-orcamento}
+## Conjunto orçamentário
+O **conjunto orçamentário** é $B(\vb p, w) \defeq \{\vb x \in \R^n_+ : \vb p\T\vb x \leq w\}$, e a **reta** (ou hiperplano) **orçamentária** é $\{\vb x \in \R^n_+ : \vb p\T\vb x = w\}$.
+:::
+
+Com dois bens, a reta orçamentária $p_1x_1 + p_2x_2 = w$ corta os eixos em $w/p_1$ e $w/p_2$ e tem inclinação $-p_1/p_2$: o **preço relativo** é a taxa a que o **mercado** troca o bem 2 pelo bem 1. Um aumento da renda desloca a reta paralelamente para fora; um aumento de $p_1$ a gira em torno do intercepto vertical $w/p_1$, que se aproxima da origem.
+
+::: {#prp-mic-g01-orcamento}
+## Propriedades do conjunto orçamentário
+Para $\vb p \gg \vb 0$ e $w \geq 0$:
+
+(a) $B(t\vb p, tw) = B(\vb p, w)$ para todo $t > 0$;
+
+(b) $B(\vb p, w)$ é convexo, fechado e limitado.
+:::
+
+::: {.proof}
+Para (a), $t\vb p\T\vb x \leq tw \iff \vb p\T\vb x \leq w$, pois $t > 0$. Para (b), se $\vb x, \vb y \in B$ e $t \in [0, 1]$, então $t\vb x + (1 - t)\vb y \geq \vb 0$ e $\vb p\T(t\vb x + (1 - t)\vb y) \leq tw + (1 - t)w = w$. O fechamento e a limitação ($0 \leq x_i \leq w/p_i$) estão no @exm-mat-m01-orcamento.
+:::
+
+A parte (a) diz que só preços relativos e renda real importam: dobrar todos os preços e a renda não muda nada. Uma inflação que reajusta tudo na mesma proporção não altera as possibilidades de consumo.
+
+## Demanda marshalliana {#sec-mic-g01-demanda}
+
+::: {#def-mic-g01-demanda}
+## Problema do consumidor e demanda
+O **problema de maximização da utilidade** é
+$$
+\max_{\vb x \in B(\vb p, w)} u(\vb x) .
+$$ {#eq-mic-g01-pmu}
+O conjunto das soluções, $x(\vb p, w)$, é a **demanda marshalliana** (ou walrasiana); quando há uma única solução, $x(\vb p, w)$ é uma função. O valor ótimo $v(\vb p, w) \defeq \max_{\vb x \in B(\vb p, w)} u(\vb x)$ é a **função utilidade indireta**.
+:::
+
+::: {#prp-mic-g01-demanda}
+## Propriedades da demanda
+Sejam $u$ contínua, $\vb p \gg \vb 0$ e $w \geq 0$.
+
+(a) O problema (@eq-mic-g01-pmu) tem solução.
+
+(b) **Homogeneidade de grau zero:** $x(t\vb p, tw) = x(\vb p, w)$ e $v(t\vb p, tw) = v(\vb p, w)$ para $t > 0$.
+
+(c) **Lei de Walras:** se a preferência é localmente não saciada, toda solução esgota a renda: $\vb p\T\vb x = w$ para todo $\vb x \in x(\vb p, w)$.
+
+(d) Se $u$ é quase-côncava, $x(\vb p, w)$ é um conjunto convexo; se $u$ é estritamente quase-côncava, a solução é única.
+:::
+
+::: {.proof}
+A parte (a) é o @exm-mat-m01-orcamento: $B(\vb p, w)$ é compacto e não vazio, e $u$ é contínua. A parte (b) segue da @prp-mic-g01-orcamento: o problema é o mesmo. Para (c), suponha $\vb x^* \in x(\vb p, w)$ com $\vb p\T\vb x^* < w$ e tome $\varepsilon = (w - \vb p\T\vb x^*)/\norm{\vb p} > 0$. Para todo $\vb y \in \R^n_+$ com $\norm{\vb y - \vb x^*} < \varepsilon$, a desigualdade de Cauchy–Schwarz dá $\vb p\T\vb y \leq \vb p\T\vb x^* + \norm{\vb p}\norm{\vb y - \vb x^*} < w$, de modo que $\vb y \in B(\vb p, w)$. A não saciedade local fornece um tal $\vb y$ com $\vb y \succ \vb x^*$, contradizendo a otimalidade de $\vb x^*$. Para (d), se $\vb x, \vb y$ são soluções, $u(\vb x) = u(\vb y) = v$, e $t\vb x + (1 - t)\vb y \in B$ (que é convexo) tem utilidade pelo menos $\min\{u(\vb x), u(\vb y)\} = v$; logo também é solução. Com quase-concavidade estrita e $\vb x \neq \vb y$, o ponto médio teria utilidade **maior** do que $v$, o que é impossível.
+:::
+
+Para caracterizar a solução, precisamos de uma propriedade das funções quase-côncavas diferenciáveis: subir na utilidade exige andar numa direção que não forma ângulo obtuso com o gradiente.
+
+::: {#lem-mic-g01-gradiente}
+## Gradiente de uma função quase-côncava
+Seja $u$ quase-côncava num convexo $C$ e diferenciável em $\vb x \in C$. Se $\vb z \in C$ e $u(\vb z) \geq u(\vb x)$, então $\nabla u(\vb x)\T(\vb z - \vb x) \geq 0$.
+:::
+
+::: {.proof}
+Seja $g(t) = u(\vb x + t(\vb z - \vb x))$, $t \in [0, 1]$. Pela quase-concavidade, $g(t) \geq \min\{u(\vb x), u(\vb z)\} = u(\vb x) = g(0)$. Logo os quocientes $(g(t) - g(0))/t$, $t \in (0, 1]$, são não negativos, e seu limite quando $t \downarrow 0$, que pela regra da cadeia é $\nabla u(\vb x)\T(\vb z - \vb x)$, também é.
+:::
+
+::: {#thm-mic-g01-otimalidade}
+## Condições de otimalidade
+Sejam $u$ contínua e estritamente crescente em $\R^n_+$, $\vb p \gg \vb 0$, $w > 0$ e $\vb x^* \in \R^n_+$ com $\vb p\T\vb x^* = w$. Suponha $u$ diferenciável em $\vb x^*$ — se $\vb x^*$ tem coordenadas nulas, $u$ definida e diferenciável numa vizinhança de $\vb x^*$ —, com $\nabla u(\vb x^*) \neq \vb 0$, e escreva $u_i = \partial u/\partial x_i(\vb x^*)$.
+
+(a) Se $\vb x^*$ resolve (@eq-mic-g01-pmu), existe $\lambda > 0$ tal que
+$$
+u_i \leq \lambda p_i \ \text{ para todo } i, \quad \text{com igualdade se } x^*_i > 0 .
+$$ {#eq-mic-g01-kkt}
+
+(b) Se $u$ é quase-côncava e (@eq-mic-g01-kkt) vale para algum $\lambda > 0$, então $\vb x^*$ resolve (@eq-mic-g01-pmu).
+:::
+
+::: {.proof}
+Como $u$ é crescente, $u_i \geq 0$ para todo $i$. Para (a), como $w > 0$, existe $j$ com $x^*_j > 0$. Para $i \neq j$, a direção $\vb d = \vb e_i/p_i - \vb e_j/p_j$ satisfaz $\vb p\T\vb d = 0$: andar nela transfere renda do bem $j$ para o bem $i$, e $\vb x^* + t\vb d$ continua na reta orçamentária e em $\R^n_+$ para $0 \leq t \leq p_jx^*_j$. A função $g(t) = u(\vb x^* + t\vb d)$ tem, portanto, máximo em $t = 0$ nesse intervalo, e $g'(0) = u_i/p_i - u_j/p_j \leq 0$. Se além disso $x^*_i > 0$, o mesmo vale para $t$ negativo pequeno, e $g'(0) = 0$. Assim, todos os bens consumidos têm a mesma razão $u_j/p_j$, que chamamos de $\lambda$, e os demais têm $u_i/p_i \leq \lambda$. Como $\nabla u(\vb x^*) \neq \vb 0$, algum $u_k > 0$, e $\lambda \geq u_k/p_k > 0$.
+
+Para (b), suponha que exista $\vb y \in B(\vb p, w)$ com $u(\vb y) > u(\vb x^*)$. Então $\vb y \neq \vb 0$, pois $u(\vb x^*) \geq u(\vb 0)$, logo $\vb p\T\vb y > 0$; pela continuidade de $u$, $\vb z = s\vb y$ com $s < 1$ próximo de 1 ainda tem $u(\vb z) > u(\vb x^*)$, e $\vb p\T\vb z = s\,\vb p\T\vb y < w$. Pelo @lem-mic-g01-gradiente, $\nabla u(\vb x^*)\T(\vb z - \vb x^*) \geq 0$. Mas, usando $u_iz_i \leq \lambda p_iz_i$ (pois $z_i \geq 0$) e $u_ix^*_i = \lambda p_ix^*_i$ (pois a igualdade vale onde $x^*_i > 0$),
+$$
+\nabla u(\vb x^*)\T(\vb z - \vb x^*) = \sum_i u_iz_i - \sum_i u_ix^*_i \leq \lambda\,\vb p\T\vb z - \lambda\,\vb p\T\vb x^* = \lambda(\vb p\T\vb z - w) < 0,
+$$
+uma contradição.
+:::
+
+Numa **solução interior** ($\vb x^* \gg \vb 0$), a condição (@eq-mic-g01-kkt) é $\nabla u(\vb x^*) = \lambda\vb p$ — a condição de Lagrange (@thm-mat-g07-lagrange) com multiplicador $\lambda$ —, e, com dois bens, equivale à **tangência**
+$$
+\mathrm{TMS}(\vb x^*) = \frac{u_1}{u_2} = \frac{p_1}{p_2} :
+$$
+a taxa a que o consumidor **aceita** trocar os bens é igual à taxa a que o mercado **permite** trocá-los. Se fossem diferentes — digamos $u_1/p_1 > u_2/p_2 $ —, o último real gasto no bem 1 renderia mais utilidade do que o gasto no bem 2, e transferir renda do bem 2 para o bem 1 melhoraria o consumidor. Num **canto** com $x^*_1 = 0$, a condição diz que $u_1/p_1 \leq u_2/p_2$: mesmo na primeira unidade, o bem 1 não vale o que custa. Pelo @thm-mat-g07-multiplicador, $\lambda = \partial v/\partial w$ é a **utilidade marginal da renda**. A parte (b) é essencial: sem quase-concavidade, a tangência pode ser um mínimo ao longo da reta orçamentária.
+
+::: {#exm-mic-g01-cobb-douglas}
+## Demanda Cobb–Douglas
+Seja $u(\vb x) = \prod_{i=1}^n x_i^{\alpha_i}$, $\alpha_i > 0$, $\sum_i\alpha_i = 1$, e $w > 0$. Toda cesta com algum $x_i = 0$ tem utilidade zero, e $(w/(np_1), \dots, w/(np_n))$ tem utilidade positiva; logo a solução é interior. Em $\R^n_{++}$, maximizamos a transformação crescente $\log u = \sum_i\alpha_i\log x_i$, que é côncava. A condição $\alpha_i/x_i = \lambda p_i$ dá $p_ix_i = \alpha_i/\lambda$; somando em $i$ e usando a lei de Walras, $w = 1/\lambda$. Portanto
+$$
+x_i(\vb p, w) = \frac{\alpha_i w}{p_i}, \qquad v(\vb p, w) = w\prod_i\left(\frac{\alpha_i}{p_i}\right)^{\alpha_i} .
+$$
+O consumidor gasta uma **fração fixa** $\alpha_i$ da renda em cada bem, quaisquer que sejam os preços. A demanda de cada bem só depende do próprio preço e da renda.
+:::
+
+::: {#exm-mic-g01-outras}
+## Complementos, substitutos e quase-linear
+(a) Com $u = \min\{x_1/a_1, x_2/a_2\}$, toda solução tem $x_1/a_1 = x_2/a_2$: se, digamos, $x_1/a_1 > x_2/a_2$, reduzir $x_1$ não muda a utilidade e libera renda para aumentar os dois bens. Na reta orçamentária, $x_i = a_iw/(a_1p_1 + a_2p_2)$: os bens são comprados como um único bem composto, de preço $a_1p_1 + a_2p_2$.
+
+(b) Com $u = a_1x_1 + a_2x_2$, a condição (@eq-mic-g01-kkt) diz que só se compra o bem de maior utilidade marginal por real, $a_i/p_i$: se $a_1/p_1 > a_2/p_2$, $\vb x^* = (w/p_1, 0)$; se as razões são iguais, toda a reta orçamentária é solução. A demanda "salta" de um canto para o outro quando $p_1/p_2$ cruza $a_1/a_2$.
+
+(c) Com $u = a\log x_1 + x_2$, $a > 0$, e $p_2 = 1$ por simplicidade, a tangência $a/x_1 = p_1$ dá $x_1 = a/p_1$, que é viável com $x_2 = w - a \geq 0$ se $w \geq a$. Se $w < a$, a condição de canto $u_1/p_1 = a/(p_1x_1) \geq 1 = u_2/p_2$ vale em $x_1 = w/p_1$, e o consumidor gasta tudo no bem 1. Acima do limiar, **toda renda adicional vai para o bem 2**: a demanda do bem 1 não depende da renda.
+:::
+
+A sensibilidade da demanda é medida por elasticidades, que não dependem de unidades. Com $x_i(\vb p, w)$ diferenciável e positiva, definimos a **elasticidade-preço** $\varepsilon_{ij} \defeq \frac{\partial x_i}{\partial p_j}\frac{p_j}{x_i}$ (própria se $i = j$, cruzada se $i \neq j$), a **elasticidade-renda** $\eta_i \defeq \frac{\partial x_i}{\partial w}\frac{w}{x_i}$ e a **participação no orçamento** $s_i \defeq p_ix_i/w$. O bem $i$ é **normal** se $\partial x_i/\partial w \geq 0$ e **inferior** se $\partial x_i/\partial w < 0$; entre os normais, é de **necessidade** se $\eta_i < 1$ (sua participação no orçamento cai com a renda) e de **luxo** se $\eta_i > 1$. A curva $w \mapsto x_i(\vb p, w)$ é a **curva de Engel**. O bem $i$ é **substituto bruto** de $j$ se $\partial x_i/\partial p_j > 0$ e **complemento bruto** se $\partial x_i/\partial p_j < 0$.
+
+::: {#prp-mic-g01-agregacao}
+## Restrições sobre as elasticidades
+Se $x(\vb p, w)$ é diferenciável, satisfaz a lei de Walras e é homogênea de grau zero, então:
+
+(a) **agregação de Engel:** $\sum_i s_i\eta_i = 1$;
+
+(b) **agregação de Cournot:** $\sum_i s_i\varepsilon_{ij} = -s_j$ para todo $j$;
+
+(c) **homogeneidade:** $\sum_j\varepsilon_{ij} + \eta_i = 0$ para todo $i$.
+:::
+
+::: {.proof}
+Para (a), derivamos a identidade de Walras $\sum_i p_ix_i(\vb p, w) = w$ em relação a $w$: $\sum_i p_i\,\partial x_i/\partial w = 1$, e escrevemos $p_i\,\partial x_i/\partial w = s_i\eta_i$. Para (b), derivando em relação a $p_j$: $x_j + \sum_i p_i\,\partial x_i/\partial p_j = 0$; multiplicando por $p_j/w$, obtemos $s_j + \sum_i s_i\varepsilon_{ij} = 0$. Para (c), o teorema de Euler (@thm-mat-g06-euler) aplicado a $x_i$, homogênea de grau zero em $(\vb p, w)$, dá $\sum_j p_j\,\partial x_i/\partial p_j + w\,\partial x_i/\partial w = 0$; basta dividir por $x_i$.
+:::
+
+A agregação de Engel diz que a média das elasticidades-renda, ponderada pelas participações, é 1: **nem todos os bens podem ser inferiores**, nem todos de luxo. A homogeneidade diz que, se todos os preços e a renda sobem 1%, a demanda não muda. Na Cobb–Douglas, $\varepsilon_{ii} = -1$, $\varepsilon_{ij} = 0$ ($i \neq j$) e $\eta_i = 1$, e as três identidades são imediatas.
+
+## Efeitos renda e substituição {#sec-mic-g01-slutsky}
+
+Quando $p_1$ sobe, duas coisas mudam ao mesmo tempo: o bem 1 fica relativamente mais caro, e o poder de compra cai. Para separá-las, **compensamos** o consumidor: damos a ele renda suficiente para comprar a cesta antiga aos novos preços. A variação da demanda com essa compensação é o efeito substituição; o resto é o efeito renda.
+
+::: {#def-mic-g01-slutsky}
+## Decomposição de Slutsky
+Suponha a demanda $x(\vb p, w)$ única. Sejam $\vb x = x(\vb p, w)$ e um novo vetor de preços $\vb p'$. A **renda compensada de Slutsky** é $w' \defeq (\vb p')\T\vb x$, o custo da cesta antiga aos preços novos. A variação total da demanda se decompõe em
+$$
+\underbrace{x(\vb p', w) - x(\vb p, w)}_{\text{efeito total}} = \underbrace{x(\vb p', w') - x(\vb p, w)}_{\text{efeito substituição}} + \underbrace{x(\vb p', w) - x(\vb p', w')}_{\text{efeito renda}} .
+$$
+:::
+
+O efeito substituição compara cestas escolhidas com o **mesmo** poder de compra da cesta antiga; o efeito renda, cestas escolhidas aos mesmos preços com rendas diferentes. A decomposição é uma identidade; o conteúdo econômico está no sinal do efeito substituição.
+
+::: {#thm-mic-g01-compensada}
+## Lei da demanda compensada
+Suponha a preferência localmente não saciada e a demanda única em $(\vb p, w)$ e em $(\vb p', w')$, com $w' = (\vb p')\T x(\vb p, w)$. Então
+$$
+(\vb p' - \vb p)\T\big(x(\vb p', w') - x(\vb p, w)\big) \leq 0 .
+$$
+Em particular, se só o preço do bem $i$ muda, $(p'_i - p_i)\big(x_i(\vb p', w') - x_i(\vb p, w)\big) \leq 0$: o efeito substituição tem sinal oposto ao da variação do preço.
+:::
+
+::: {.proof}
+Sejam $\vb x = x(\vb p, w)$ e $\vb x' = x(\vb p', w')$. Pela lei de Walras, $\vb p\T\vb x = w$ e $(\vb p')\T\vb x' = w' = (\vb p')\T\vb x$. Afirmamos que $\vb p\T\vb x' \geq w$. De fato, como $\vb x$ é viável em $(\vb p', w')$ e $\vb x'$ é a escolha ótima ali, $u(\vb x') \geq u(\vb x)$; se fosse $\vb p\T\vb x' \leq w$, a cesta $\vb x'$ seria viável em $(\vb p, w)$ e pelo menos tão boa quanto $\vb x$, logo também ótima — e, pela unicidade, $\vb x' = \vb x$, caso em que $\vb p\T\vb x' = w$. Em qualquer caso $\vb p\T\vb x' \geq w = \vb p\T\vb x$. Então
+$$
+(\vb p' - \vb p)\T(\vb x' - \vb x) = \underbrace{(\vb p')\T\vb x' - (\vb p')\T\vb x}_{= 0} - \underbrace{(\vb p\T\vb x' - \vb p\T\vb x)}_{\geq 0} \leq 0 .
+$$
+:::
+
+O argumento é de **preferência revelada**: a nova escolha $\vb x'$ é pelo menos tão boa quanto $\vb x$, que continuava viável; se $\vb x'$ fosse viável aos preços antigos, teria sido escolhida no lugar de $\vb x$. Logo, aos preços antigos, $\vb x'$ custa pelo menos o que custava $\vb x$. A @sec-mic-m01 transforma a observação num axioma, o axioma fraco da preferência revelada.
+
+Para variações pequenas de preço, a decomposição vira uma equação diferencial. Fixada $\bar{\vb x} = x(\vb p, w)$, a **demanda compensada de Slutsky** é $x^s(\vb q) \defeq x(\vb q, \vb q\T\bar{\vb x})$; note que $x^s(\vb p) = \bar{\vb x}$.
+
+::: {#cor-mic-g01-equacao-slutsky}
+## Equação de Slutsky
+Nas condições do @thm-mic-g01-compensada, suponha $x(\vb p, w)$ diferenciável. Então, em $(\vb p, w)$,
+$$
+\frac{\partial x_i}{\partial p_j} = \underbrace{\frac{\partial x^s_i}{\partial p_j}}_{\text{substituição}} - \underbrace{x_j\frac{\partial x_i}{\partial w}}_{\text{renda}}, \qquad \text{com } \frac{\partial x^s_i}{\partial p_i} \leq 0 .
+$$
+:::
+
+::: {.proof}
+Pela regra da cadeia, $\partial x^s_i/\partial p_j = \partial x_i/\partial p_j + (\partial x_i/\partial w)\,\bar x_j$, que é a equação. Para o sinal, o @thm-mic-g01-compensada com $\vb p' = \vb p + t\vb e_i$ dá $t\big(x^s_i(\vb p + t\vb e_i) - x^s_i(\vb p)\big) \leq 0$ para todo $t \neq 0$ pequeno; dividindo por $t^2 > 0$, os quocientes de Newton de $x^s_i$ em relação a $p_i$ são $\leq 0$, e o limite também.
+:::
+
+A equação diz que a resposta da demanda ao próprio preço tem duas partes: a substituição, sempre não positiva, e a renda, de sinal $-x_i\,\partial x_i/\partial w$. Para um bem normal, as duas jogam na mesma direção, e a **lei da demanda** — a demanda cai quando o preço sobe — vale. Para um bem inferior, o efeito renda empurra para o lado oposto.
+
+::: {#cor-mic-g01-giffen}
+## Bens de Giffen são inferiores
+Se $\partial x_i/\partial p_i > 0$ — o bem $i$ é um **bem de Giffen** —, então $\partial x_i/\partial w < 0$.
+:::
+
+::: {.proof}
+Pela equação de Slutsky, $x_i\,\partial x_i/\partial w = \partial x^s_i/\partial p_i - \partial x_i/\partial p_i < 0$, pois o primeiro termo é $\leq 0$ e o segundo é $> 0$. Como o produto é negativo e $x_i \geq 0$, temos $x_i > 0$ e $\partial x_i/\partial w < 0$.
+:::
+
+Ser inferior é necessário, mas não suficiente: o efeito renda precisa superar o de substituição, o que exige um bem inferior com peso grande no orçamento — o exemplo clássico são alimentos básicos de famílias muito pobres. Em vez de compensar o poder de compra (manter a cesta antiga viável), Hicks compensa o **bem-estar** (manter a utilidade antiga). As duas compensações diferem para variações finitas de preço, mas têm a mesma derivada: a @sec-mic-m01 mostra que $\partial x^s_i/\partial p_j$ coincide com a derivada da demanda hicksiana, e que a matriz desses termos é simétrica e negativa semidefinida.
+
+## Excedente do consumidor {#sec-mic-g01-excedente}
+
+Quanto o consumidor perde quando um preço sobe? Uma medida em reais é a área à esquerda da curva de demanda.
+
+::: {#def-mic-g01-excedente}
+## Excedente do consumidor
+Fixados os demais preços e a renda, seja $x_1(t)$ a demanda do bem 1 ao preço $t$. O **excedente do consumidor** ao preço $p_1$ é $\mathrm{EC}(p_1) \defeq \int_{p_1}^{\infty}x_1(t)\,\dd t$, quando a integral converge. Quando o preço passa de $p_1$ para $p'_1$,
+$$
+\Delta\mathrm{EC} = \mathrm{EC}(p'_1) - \mathrm{EC}(p_1) = -\int_{p_1}^{p'_1}x_1(t)\,\dd t .
+$$
+:::
+
+Lendo a curva de demanda "de lado", o preço $P(q)$ a que se compram $q$ unidades é a disposição a pagar pela $q$-ésima unidade, e $\mathrm{EC}$ é a soma das disposições a pagar menos o que se paga: $\int_0^{x_1(p_1)}[P(q) - p_1]\,\dd q$, a mesma área calculada na outra direção. Com uma demanda linear, é um triângulo. A interpretação é exata quando não há efeitos renda.
+
+::: {#prp-mic-g01-quase-linear}
+## O excedente mede o bem-estar sob utilidade quase-linear
+Seja $u = \psi(x_1) + x_2$, com $\psi$ de classe $C^2$, $\psi' > 0$, $\psi'' < 0$, $p_2 = 1$, e suponha que, para preços $t$ entre $p_1$ e $p'_1$, a solução seja interior. Então $x_1(t) = (\psi')^{-1}(t)$ não depende da renda, e
+$$
+v(p'_1, w) - v(p_1, w) = -\int_{p_1}^{p'_1}x_1(t)\,\dd t = \Delta\mathrm{EC} .
+$$
+Além disso, a **variação compensadora** — a renda $\mathrm{VC}$ que, dada ao consumidor depois da mudança, restaura a utilidade inicial, $v(p'_1, w + \mathrm{VC}) = v(p_1, w)$ — é $\mathrm{VC} = -\Delta\mathrm{EC}$.
+:::
+
+::: {.proof}
+Na solução interior, a tangência dá $\psi'(x_1) = t$, e $x_1(t) = (\psi')^{-1}(t)$, diferenciável pelo teorema da função inversa (@thm-mat-g03-inversa), pois $\psi'' < 0$. A utilidade indireta é $v(t, w) = \psi(x_1(t)) + w - t\,x_1(t)$, e
+$$
+\frac{\partial v}{\partial t}(t, w) = \psi'(x_1(t))\,x_1'(t) - x_1(t) - t\,x_1'(t) = -x_1(t),
+$$
+pois $\psi'(x_1(t)) = t$. Integrando de $p_1$ a $p'_1$ (@thm-mat-g04-tfc2), obtemos a igualdade. Como $v(t, w) = \text{(função de } t) + w$, a renda entra aditivamente, e $v(p'_1, w + \mathrm{VC}) = v(p'_1, w) + \mathrm{VC} = v(p_1, w)$ dá $\mathrm{VC} = v(p_1, w) - v(p'_1, w) = -\Delta\mathrm{EC}$.
+:::
+
+A conta da derivada é um caso do teorema do envelope (@sec-mat-m04): o efeito indireto, via a mudança de $x_1$, se anula no ótimo, e sobra o efeito direto, $-x_1$. Com efeitos renda, a área sob a demanda marshalliana deixa de ser uma medida exata; ela fica entre as variações compensadora e equivalente, definidas com a função dispêndio na @sec-mic-m01, e é uma boa aproximação quando o bem tem participação pequena no orçamento.
+
+## Pontes {#sec-mic-g01-pontes}
+
+- **Teoria do consumidor (@sec-mic-m01).** Representação de preferências, continuidade da demanda, dualidade entre maximizar utilidade e minimizar gasto, a matriz de Slutsky, variações compensadora e equivalente, índices de custo de vida e agregação.
+- **Firmas (@sec-mic-g02).** Minimizar custos dada a produção é o problema "dual" do consumidor: isoquantas no lugar das curvas de indiferença, preços dos fatores no lugar dos preços dos bens.
+- **Mercados e bem-estar (@sec-mic-g03).** A demanda de mercado é a soma das demandas individuais, e o excedente do consumidor entra na avaliação de impostos, externalidades e políticas.
+- **Escolha intertemporal e sob incerteza (@sec-mic-g04, @sec-mic-m02).** O mesmo problema, com "bens" que são consumo em datas ou estados da natureza diferentes; o preço relativo vira a taxa de juros ou um preço de Arrow.
+- **Macroeconomia (@sec-mac-g09, @sec-mac-m04).** A função consumo e a equação de Euler nascem da maximização da utilidade.
+- **Índices de preços (@sec-mac-g01).** O IPCA é um índice de Laspeyres; o efeito substituição é a razão pela qual ele superestima o aumento do custo de vida.
+
+## Interativo {#sec-mic-g01-interativo}
+
+::: {.content-visible when-format="html"}
+**Escolha ótima e decomposição de Slutsky.** O consumidor escolhe a cesta $A$ com preços $(p_1, p_2)$ e renda $w$. Quando o preço do bem 1 passa para $p'_1$, escolhe $C$. A reta tracejada é a reta orçamentária compensada de Slutsky — que passa por $A$ com a nova inclinação —, e $B$ é a escolha nela. De $A$ a $B$, efeito substituição; de $B$ a $C$, efeito renda. Compare os tipos de preferência: com complementos perfeitos, não há efeito substituição; com a quase-linear interior, não há efeito renda no bem 1.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof tipoG01 = seletor("preferência", ["Cobb–Douglas", "complementos perfeitos", "substitutos perfeitos", "quase-linear"], {valor: "Cobb–Douglas"})
+viewof alfaG01 = controle("α (peso do bem 1)", [0.1, 0.9], {valor: 0.5, passo: 0.05, casas: 2})
+viewof wG01 = controle("renda w", [10, 100], {valor: 60, passo: 1, casas: 0})
+viewof p1G01 = controle("preço inicial p₁", [0.5, 5], {valor: 1, passo: 0.1, casas: 1})
+viewof p1nG01 = controle("preço novo p′₁", [0.5, 5], {valor: 2, passo: 0.1, casas: 1})
+viewof p2G01 = controle("preço p₂", [0.5, 5], {valor: 1, passo: 0.1, casas: 1})
+```
+
+```{ojs}
+//| echo: false
+fmtG01 = (v, c) => v.toFixed(c).replace(".", ",")
+modeloG01 = {
+  const a = alfaG01, k = 40 * a
+  const tipos = {
+    "Cobb–Douglas": {
+      u: (x1, x2) => Math.pow(x1, a) * Math.pow(x2, 1 - a),
+      dem: (p1, p2, w) => [a * w / p1, (1 - a) * w / p2],
+      curva: (U, xm) => d3.range(1, 401).map(i => {
+        const x1 = xm * i / 400
+        return [x1, Math.pow(U / Math.pow(x1, a), 1 / (1 - a))]
+      })
+    },
+    "complementos perfeitos": {
+      u: (x1, x2) => Math.min(x1, x2),
+      dem: (p1, p2, w) => [w / (p1 + p2), w / (p1 + p2)],
+      curva: (U, xm) => [[U, 1e4], [U, U], [1e4, U]]
+    },
+    "substitutos perfeitos": {
+      u: (x1, x2) => a * x1 + (1 - a) * x2,
+      dem: (p1, p2, w) => a / p1 > (1 - a) / p2 ? [w / p1, 0]
+        : a / p1 < (1 - a) / p2 ? [0, w / p2] : [w / (2 * p1), w / (2 * p2)],
+      curva: (U, xm) => [[0, U / (1 - a)], [U / a, 0]]
+    },
+    "quase-linear": {
+      u: (x1, x2) => k * Math.log(x1) + x2,
+      dem: (p1, p2, w) => k * p2 / p1 <= w / p1 ? [k * p2 / p1, (w - k * p2) / p2]
+        : [w / p1, 0],
+      curva: (U, xm) => d3.range(1, 401).map(i => {
+        const x1 = xm * i / 400
+        return [x1, (U - k * Math.log(x1))]
+      })
+    }
+  }
+  return tipos[tipoG01]
+}
+slutskyG01 = {
+  const m = modeloG01, w = wG01, p1 = p1G01, q1 = p1nG01, p2 = p2G01
+  const A = m.dem(p1, p2, w)
+  const wc = q1 * A[0] + p2 * A[1]
+  const B = m.dem(q1, p2, wc)
+  const C = m.dem(q1, p2, w)
+  return {A, B, C, wc}
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const s = slutskyG01, m = modeloG01, w = wG01, p2 = p2G01
+  const xm = 1.15 * Math.max(w / p1G01, w / p1nG01, s.wc / p1nG01, s.A[0], s.C[0])
+  const ym = 1.15 * Math.max(w / p2, s.wc / p2)
+  const reta = (p, r) => [[0, r / p2], [r / p, 0]]
+  const linhas = [
+    {nome: "inicial", pts: reta(p1G01, w), cor: "#2F5D8A", tr: null},
+    {nome: "nova", pts: reta(p1nG01, w), cor: "#8C2F39", tr: null},
+    {nome: "compensada", pts: reta(p1nG01, s.wc), cor: "#5B6770", tr: "5,3"}
+  ]
+  const curvas = [["A", s.A, "#2F5D8A"], ["B", s.B, "#5B6770"], ["C", s.C, "#8C2F39"]]
+    .map(([n, x, cor]) => ({n, cor, pts: m.curva(m.u(x[0], x[1]), xm)}))
+  return Plot.plot({
+    width: 640, height: 420, grid: true,
+    x: {label: "x₁", domain: [0, xm]}, y: {label: "x₂", domain: [0, ym]},
+    marks: [
+      ...linhas.map(l => Plot.line(l.pts, {stroke: l.cor, strokeWidth: 2, strokeDasharray: l.tr, clip: true})),
+      ...curvas.map(c => Plot.line(c.pts, {stroke: c.cor, strokeWidth: 1, strokeOpacity: 0.6, clip: true})),
+      Plot.dot(curvas.map(c => ({x: s[c.n][0], y: s[c.n][1], n: c.n})), {x: "x", y: "y", fill: "black", r: 4}),
+      Plot.text(curvas.map(c => ({x: s[c.n][0], y: s[c.n][1], n: c.n})), {x: "x", y: "y", text: "n", dx: 9, dy: -9, fontSize: 13})
+    ]
+  })
+}
+```
+
+```{ojs}
+//| echo: false
+md`Demanda do bem 1: A = ${fmtG01(slutskyG01.A[0], 2)}, B = ${fmtG01(slutskyG01.B[0], 2)}, C = ${fmtG01(slutskyG01.C[0], 2)}. **Efeito substituição** ${fmtG01(slutskyG01.B[0] - slutskyG01.A[0], 2)}; **efeito renda** ${fmtG01(slutskyG01.C[0] - slutskyG01.B[0], 2)}; **efeito total** ${fmtG01(slutskyG01.C[0] - slutskyG01.A[0], 2)}. Renda compensada de Slutsky: ${fmtG01(slutskyG01.wc, 2)}.`
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+::: {.callout-note}
+A versão on-line deste capítulo traz um painel interativo com a escolha ótima e a decomposição de Slutsky para quatro tipos de preferência (Cobb–Douglas, complementos e substitutos perfeitos, quase-linear).
+:::
+:::
+
+## Laboratório computacional {#sec-mic-g01-laboratorio}
+
+### Demandas simbólicas
+
+O SymPy resolve as condições de primeira ordem da Cobb–Douglas e da CES com dois bens.
+
+```{python}
+import sympy as sp
+
+x1, x2, p1, p2, w, lam = sp.symbols("x1 x2 p1 p2 w lambda",
+                                    positive=True)
+a = sp.symbols("alpha", positive=True)
+lagr = (a * sp.log(x1) + (1 - a) * sp.log(x2)
+        - lam * (p1*x1 + p2*x2 - w))
+sol = sp.solve([sp.diff(lagr, v) for v in (x1, x2, lam)],
+               [x1, x2, lam], dict=True)[0]
+print("Cobb-Douglas:", sol[x1], "|", sol[x2])
+
+r = sp.Rational(1, 2)                      # CES com rho = 1/2
+u_ces = (x1**r + x2**r)**(1 / r)
+tms = sp.simplify(sp.diff(u_ces, x1) / sp.diff(u_ces, x2))
+print("TMS da CES (rho = 1/2):", tms)
+x2_de_x1 = sp.solve(sp.Eq(tms, p1 / p2), x2)[0]
+x1_ces = sp.solve(sp.Eq(p1*x1 + p2*x2_de_x1, w), x1)[0]
+print("x1 da CES:", sp.simplify(x1_ces))
+```
+
+### Maximização numérica e a fórmula fechada
+
+Para a CES com $\sigma = 1/(1 - \rho)$, a demanda é $x_i = a_i^{\sigma}p_i^{-\sigma}w/\sum_j a_j^{\sigma}p_j^{1-\sigma}$ (@exr-mic-g01-ces). Conferimos com um otimizador numérico.
+
+```{python}
+import numpy as np
+from scipy import optimize
+
+def ces(x, a, rho):
+    return (a @ np.maximum(x, 1e-12) ** rho) ** (1 / rho)
+
+def demanda_ces(p, w, a, rho):
+    s = 1 / (1 - rho)
+    return a**s * p**(-s) * w / np.sum(a**s * p**(1 - s))
+
+def demanda_numerica(p, w, u):
+    restr = {"type": "eq", "fun": lambda x: w - p @ x}
+    x0 = np.full(len(p), w / p.sum())
+    res = optimize.minimize(lambda x: -u(x), x0, constraints=restr,
+                            bounds=[(0, None)] * len(p), method="SLSQP")
+    return res.x
+
+a, rho = np.array([0.5, 0.3, 0.2]), -1.0
+p, w = np.array([1.0, 2.0, 4.0]), 100.0
+print("formula :", np.round(demanda_ces(p, w, a, rho), 4))
+u_ces3 = lambda x: ces(x, a, rho)
+print("numerica:", np.round(demanda_numerica(p, w, u_ces3), 4))
+```
+
+### Agregação de Engel, de Cournot e homogeneidade
+
+Calculamos as elasticidades da CES por diferenças finitas e conferimos as identidades da @prp-mic-g01-agregacao.
+
+```{python}
+def elasticidades(dem, p, w, h=1e-6):
+    x = dem(p, w)
+    n = len(p)
+    eps = np.zeros((n, n))
+    for j in range(n):
+        dp = np.zeros(n)
+        dp[j] = h * p[j]
+        eps[:, j] = (dem(p + dp, w) - dem(p - dp, w)) / (2 * h * x)
+    eta = (dem(p, w * (1 + h)) - dem(p, w * (1 - h))) / (2 * h * x)
+    return x, eps, eta
+
+dem = lambda p, w: demanda_ces(p, w, a, rho)
+x, eps, eta = elasticidades(dem, p, w)
+s = p * x / w
+print("elasticidades-preco:\n", np.round(eps, 4))
+print("elasticidades-renda:", np.round(eta, 4))
+limpo = lambda v: np.round(v, 6) + 0.0    # evita "-0."
+print("Engel   sum s_i eta_i          =", limpo(s @ eta))
+print("Cournot sum_i s_i eps_ij + s_j =", limpo(s @ eps + s))
+print("homog.  sum_j eps_ij + eta_i   =", limpo(eps.sum(1) + eta))
+```
+
+### A decomposição de Slutsky
+
+Com a CES, o preço do bem 1 dobra. Decompomos a variação da demanda e conferimos a equação de Slutsky com derivadas numéricas.
+
+```{python}
+p_novo = p.copy()
+p_novo[0] *= 2
+x_a = dem(p, w)
+w_comp = p_novo @ x_a                      # renda compensada de Slutsky
+x_b, x_c = dem(p_novo, w_comp), dem(p_novo, w)
+print(f"x1: A = {x_a[0]:.3f}, B = {x_b[0]:.3f}, C = {x_c[0]:.3f}")
+print(f"substituicao {x_b[0] - x_a[0]:.3f}, "
+      f"renda {x_c[0] - x_b[0]:.3f}, total {x_c[0] - x_a[0]:.3f}")
+
+h = 1e-6
+dx_dp = (dem(p + [h, 0, 0], w)[0] - dem(p - [h, 0, 0], w)[0]) / (2 * h)
+dx_dw = (dem(p, w + h)[0] - dem(p, w - h)[0]) / (2 * h)
+xs = lambda q: dem(q, q @ x_a)             # demanda compensada
+ds = (xs(p + [h, 0, 0])[0] - xs(p - [h, 0, 0])[0]) / (2 * h)
+print(f"dx1/dp1                      = {dx_dp:.5f}")
+print(f"substituicao - x1 * dx1/dw   = {ds - x_a[0] * dx_dw:.5f}")
+print(f"  (substituicao = {ds:.5f})")
+```
+
+### Excedente do consumidor e variação compensadora
+
+Com $u = 10\log x_1 + x_2$, a variação compensadora coincide com a perda de excedente; com uma Cobb–Douglas, que tem efeito renda, só se aproxima dela.
+
+```{python}
+from scipy import integrate
+
+w0, pa, pb = 50.0, 1.0, 2.0
+x_ql = lambda t: 10 / t
+v_ql = lambda t, w: 10 * np.log(x_ql(t)) + w - t * x_ql(t)
+perda_ec = integrate.quad(x_ql, pa, pb)[0]
+vc = optimize.brentq(lambda c: v_ql(pb, w0 + c) - v_ql(pa, w0), 0, 50)
+print(f"quase-linear: perda de EC = {perda_ec:.4f}, VC = {vc:.4f}")
+
+alfa = 0.3
+x_cd = lambda t: alfa * w0 / t
+perda_ec = integrate.quad(x_cd, pa, pb)[0]
+vc = w0 * ((pb / pa) ** alfa - 1)       # restaura a utilidade
+print(f"Cobb-Douglas: perda de EC = {perda_ec:.4f}, VC = {vc:.4f}")
+```
+
+Na Cobb–Douglas, a utilidade indireta é proporcional a $w\,p_1^{-\alpha}$, de modo que restaurar a utilidade exige multiplicar a renda por $(p'_1/p_1)^{\alpha}$; a perda de excedente, $\alpha w\log(p'_1/p_1)$, fica um pouco abaixo da variação compensadora.
+
+## Aplicação: o preço relativo dos alimentos no IPCA {#sec-mic-g01-aplicacao}
+
+Desde a atualização da estrutura de pesos em janeiro de 2020, o IBGE divulga, na tabela 7060 do SIDRA, a variação mensal e o peso de cada um dos nove grupos do IPCA. Agregamos a cesta em dois bens — **alimentação e bebidas** e **o resto** — e acompanhamos o preço relativo dos alimentos. O preço do "resto" sai da identidade $\pi_t = \omega_{A,t}\pi_{A,t} + (1 - \omega_{A,t})\pi_{R,t}$, em que $\pi_t$ é a variação do índice geral e $\omega_{A,t}$ o peso dos alimentos no mês.
+
+Depois, perguntamos o que a teoria diz a uma família **hipotética** com preferências Cobb–Douglas entre os dois bens, calibradas para gastar com alimentos a fração da cesta do IPCA de janeiro de 2020, e com renda fixa em reais. Os preços de dezembro de 2019 são normalizados para 1.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+CAMINHO = ("t/7060/n1/all/v/63,66/p/all/c315/"
+           "7169,7170,7445,7486,7558,7625,7660,7712,7766,7786")
+try:
+    tab = dados.sidra(CAMINHO)
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    col_g = [c for c in tab if c.startswith("Geral, grupo")
+             and c.endswith("(Código)")][0]
+    tab["mes"] = pd.to_datetime(tab["Mês (Código)"], format="%Y%m")
+
+    def painel(v):
+        sel = tab[tab["Variável (Código)"] == v]
+        return sel.pivot(index="mes", columns=col_g,
+                         values="Valor") / 100
+
+    var, peso = painel("63"), painel("66")
+    var, peso = var.dropna(), peso.loc[var.dropna().index]
+    om = peso["7170"]                       # peso dos alimentos
+    pi_a = var["7170"]
+    pi_r = (var["7169"] - om * pi_a) / (1 - om)
+    P_a, P_r = (1 + pi_a).cumprod(), (1 + pi_r).cumprod()
+    ipca_acum = (1 + var["7169"]).cumprod()
+    alfa = om.iloc[0]
+    nomes = ["janeiro", "fevereiro", "março", "abril", "maio",
+             "junho", "julho", "agosto", "setembro", "outubro",
+             "novembro", "dezembro"]
+    ult = var.index[-1]
+    fim = f"{nomes[ult.month - 1]} de {ult.year}"
+    print(f"periodo: 01/2020 a {ult:%m/%Y} ({len(var)} meses)")
+    print(f"peso dos alimentos em 01/2020: {100 * alfa:.2f}%")
+    print(f"precos acumulados: alimentos {P_a.iloc[-1]:.4f}, "
+          f"resto {P_r.iloc[-1]:.4f}, IPCA {ipca_acum.iloc[-1]:.4f}")
+```
+
+```{python}
+if disponivel:
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+    axs[0].plot(100 * P_a / P_r, color=graficos.PALETA["vinho"])
+    axs[0].axhline(100, color=graficos.PALETA["cinza"], lw=0.8)
+    axs[0].set_title("preço relativo dos alimentos (dez/2019 = 100)")
+    axs[1].plot(100 * om, color=graficos.PALETA["azul"],
+                label="peso no IPCA")
+    axs[1].axhline(100 * alfa, color=graficos.PALETA["ambar"], ls="--",
+                   label="Cobb-Douglas (fixo)")
+    axs[1].set_title("participação dos alimentos (%)")
+    axs[1].legend(frameon=False)
+    graficos.fonte(axs[0], "IBGE, SIDRA, tabela 7060.")
+    fig.tight_layout()
+    plt.show()
+```
+
+```{python}
+if disponivel:
+    pa1, pr1 = P_a.iloc[-1], P_r.iloc[-1]
+    x_a0 = alfa                             # renda 1, precos 1
+    w_slutsky = alfa * pa1 + (1 - alfa) * pr1    # custo da cesta antiga
+    w_hicks = pa1 ** alfa * pr1 ** (1 - alfa)    # restaura a utilidade
+    x_b = alfa * w_slutsky / pa1            # escolha compensada
+    x_c = alfa / pa1                        # renda nominal fixa
+    pct = lambda v: 100 * (v / x_a0)
+    print(f"renda compensada de Slutsky: {w_slutsky:.4f}")
+    print(f"renda que mantem a utilidade (Cobb-Douglas): {w_hicks:.4f}")
+    print(f"alimentos: substituicao {pct(x_b - x_a0):6.2f}%, "
+          f"renda {pct(x_c - x_b):6.2f}%, "
+          f"total {pct(x_c - x_a0):6.2f}%")
+    br = lambda v, c=1: f"{v:.{c}f}".replace(".", ",")
+    rel = 100 * (pa1 / pr1 - 1)
+    resumo = (
+        f"Entre janeiro de 2020 e {fim}, os preços dos alimentos "
+        f"subiram {br(100 * (pa1 - 1))}%, e os do resto da cesta, "
+        f"{br(100 * (pr1 - 1))}%: o preço relativo dos alimentos "
+        f"{'subiu' if rel > 0 else 'caiu'} {br(abs(rel))}%. Para a "
+        f"família hipotética, com renda nominal fixa, o consumo de "
+        f"alimentos varia {br(pct(x_c - x_a0))}%, dos quais "
+        f"{br(pct(x_b - x_a0))} pontos são efeito substituição e "
+        f"{br(pct(x_c - x_b))} pontos, efeito renda. Para comprar "
+        f"a cesta antiga, ela precisaria de uma renda "
+        f"{br(100 * (w_slutsky - 1))}% maior — praticamente a "
+        f"inflação acumulada pelo IPCA, de "
+        f"{br(100 * (ipca_acum.iloc[-1] - 1))}% —, mas bastaria "
+        f"{br(100 * (w_hicks - 1))}% para manter o bem-estar: a "
+        f"diferença, {br(100 * (w_slutsky / w_hicks - 1), 2)}%, é o "
+        "valor, para ela, de poder substituir.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+Duas observações sobre o exercício. Primeira: o peso dos alimentos no IPCA **não** é uma escolha observada. O IBGE fixa as quantidades da Pesquisa de Orçamentos Familiares e atualiza os pesos pela variação dos preços, de modo que o peso de um grupo sobe quando seu preço relativo sobe — o comportamento de um consumidor com complementos perfeitos, cuja participação no orçamento acompanha os preços. Um consumidor Cobb–Douglas manteria a participação fixa. Segunda: como o IPCA mantém fixas as quantidades, ele mede o custo da **cesta antiga**, isto é, a compensação de Slutsky; ela supera o necessário para manter o bem-estar sempre que o consumidor pode substituir. A @sec-mic-m01 transforma essa observação no limite de Konüs e mede o viés com os nove grupos.
+
+## Exercícios resolvidos {#sec-mic-g01-exercicios}
+
+::: {#exr-mic-g01-ces}
+Para a CES $u = (a_1x_1^{\rho} + a_2x_2^{\rho})^{1/\rho}$, com $\rho < 1$, $\rho \neq 0$, e $\sigma = 1/(1 - \rho)$: (a) mostre que $\frac{\dd\log(x_2/x_1)}{\dd\log\mathrm{TMS}} = \sigma$ ao longo da curva de indiferença; (b) derive a demanda; (c) mostre que, quando $\rho \to 0$, as participações no orçamento tendem às da Cobb–Douglas com $\alpha = a_1/(a_1 + a_2)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+(a) A TMS é $\frac{a_1}{a_2}(x_2/x_1)^{1-\rho}$, logo $\log\mathrm{TMS} = \log(a_1/a_2) + (1 - \rho)\log(x_2/x_1)$ e $\dd\log(x_2/x_1)/\dd\log\mathrm{TMS} = 1/(1 - \rho) = \sigma$.
+
+(b) A tangência $\frac{a_1}{a_2}(x_2/x_1)^{1-\rho} = p_1/p_2$ dá $x_2/x_1 = (a_2p_1/(a_1p_2))^{\sigma}$, isto é, $x_i \propto a_i^{\sigma}p_i^{-\sigma}$. Impondo $p_1x_1 + p_2x_2 = w$: $x_i = a_i^{\sigma}p_i^{-\sigma}w/(a_1^{\sigma}p_1^{1-\sigma} + a_2^{\sigma}p_2^{1-\sigma})$. A solução é interior e, como a CES é estritamente quase-côncava, o @thm-mic-g01-otimalidade garante que é o máximo.
+
+(c) A participação do bem 1 é $s_1 = a_1^{\sigma}p_1^{1-\sigma}/(a_1^{\sigma}p_1^{1-\sigma} + a_2^{\sigma}p_2^{1-\sigma})$. Quando $\rho \to 0$, $\sigma \to 1$ e $s_1 \to a_1/(a_1 + a_2)$, a participação constante da Cobb–Douglas. Com $\sigma > 1$, a participação de um bem cai quando seu preço sobe (os bens são bons substitutos); com $\sigma < 1$, sobe.
+:::
+
+::: {#exr-mic-g01-complementos}
+Com $u = \min\{x_1, x_2\}$, $w = 120$, $p_2 = 1$, o preço do bem 1 sobe de 1 para 2. Faça a decomposição de Slutsky.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+A demanda é $x_1 = x_2 = w/(p_1 + p_2)$. Inicialmente, $A = (60, 60)$. A renda compensada é $w' = 2 \cdot 60 + 60 = 180$, e $B = (180/3, 180/3) = (60, 60) = A$: o efeito substituição é **zero**, como deve ser quando não há substituição possível. Com $w = 120$, $C = (40, 40)$: todo o efeito total, $-20$, é efeito renda.
+:::
+
+::: {#exr-mic-g01-quase-linear}
+Com $u = 10\log x_1 + x_2$ e $p_2 = 1$, encontre a demanda e a curva de Engel do bem 1 para $p_1 = 2$. Qual é a elasticidade-renda do bem 1?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pelo @exm-mic-g01-outras com $a = 10$: se $w \geq 10$, $x_1 = 10/p_1 = 5$ e $x_2 = w - 10$; se $w < 10$, $x_1 = w/2$ e $x_2 = 0$. A curva de Engel do bem 1 é $x_1 = w/2$ até $w = 10$ e constante igual a 5 depois. A elasticidade-renda é 1 no trecho de canto e 0 no trecho interior: acima do limiar, a renda adicional vai toda para o bem 2. Isso é o que torna a quase-linear útil para análise de equilíbrio parcial: o mercado do bem 1 pode ser estudado sem olhar para a renda.
+:::
+
+::: {#exr-mic-g01-luxo}
+Com dois bens, mostre que, se um deles é de necessidade ($\eta_1 < 1$), o outro é de luxo. Pode haver dois bens inferiores?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pela agregação de Engel, $s_1\eta_1 + s_2\eta_2 = 1$ com $s_1 + s_2 = 1$. Se $\eta_1 < 1$, então $s_2\eta_2 = 1 - s_1\eta_1 > 1 - s_1 = s_2$, logo $\eta_2 > 1$ (supondo $s_2 > 0$). Dois bens inferiores dariam $s_1\eta_1 + s_2\eta_2 < 0 \neq 1$: impossível. A renda adicional tem de ser gasta em alguma coisa.
+:::
+
+::: {#exr-mic-g01-imposto}
+Um imposto $t$ por unidade sobre o bem 1 arrecada $R = tx_1^*$, em que $\vb x^*$ é a escolha do consumidor com o imposto. Mostre que um imposto sobre a renda que arrecadasse o mesmo $R$ deixaria o consumidor pelo menos tão bem.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Com o imposto por unidade, $\vb x^*$ satisfaz $(p_1 + t)x^*_1 + p_2x^*_2 = w$, isto é, $p_1x^*_1 + p_2x^*_2 = w - tx^*_1 = w - R$. Logo $\vb x^*$ é viável com o imposto sobre a renda (preços $\vb p$, renda $w - R$), e a escolha ótima nessa situação é pelo menos tão boa quanto ela. Em geral, é estritamente melhor: o imposto sobre a renda não distorce o preço relativo, e o consumidor pode substituir. A diferença é o **peso morto** do imposto por unidade, assunto da @sec-mic-g03.
+:::
+
+::: {#exr-mic-g01-cd-numerico}
+Com $u = \sqrt{x_1x_2}$, $w = 100$ e $\vb p = (1, 1)$, o preço do bem 1 sobe para 4. Calcule os efeitos substituição e renda sobre $x_1$, a renda compensada de Slutsky e a renda que mantém a utilidade.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+A demanda é $x_1 = w/(2p_1)$, $x_2 = w/(2p_2)$. $A = (50, 50)$. Renda de Slutsky: $w' = 4 \cdot 50 + 50 = 250$; $B$: $x_1 = 250/8 = 31{,}25$. $C$: $x_1 = 100/8 = 12{,}5$. Efeito substituição $-18{,}75$, efeito renda $-18{,}75$, total $-37{,}5$. A utilidade indireta é $w/(2\sqrt{p_1p_2})$, e manter a utilidade inicial, 50, exige $w = 100\sqrt{4} = 200 < 250$: a compensação de Slutsky dá ao consumidor mais do que o necessário, porque ele pode trocar o bem caro pelo barato.
+:::
+
+::: {#exr-mic-g01-excedente-linear}
+A demanda de um bem é $x(p) = 100 - 10p$ e a utilidade é quase-linear. O preço sobe de 4 para 6. Calcule a variação do excedente e a variação compensadora.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\Delta\mathrm{EC} = -\int_4^6(100 - 10t)\,\dd t = -[100t - 5t^2]_4^6 = -(420 - 320) = -100$. É a área do trapézio entre os preços 4 e 6, à esquerda da demanda, com bases $x(4) = 60$ e $x(6) = 40$: $2 \cdot (60 + 40)/2 = 100$. Pela @prp-mic-g01-quase-linear, a variação compensadora é exatamente 100: o consumidor precisaria receber R$ 100 para ficar tão bem quanto antes.
+:::
+
+## Flashcards {#sec-mic-g01-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que significa dizer que a utilidade é ordinal?
+Só a ordem importa: se $u$ representa $\succsim$, toda transformação estritamente crescente de $u$ também representa. A TMS e a demanda não mudam.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é a taxa marginal de substituição, e o que ela mede geometricamente?
+$\mathrm{TMS} = u_1/u_2$: quanto do bem 2 o consumidor aceita ceder por uma unidade marginal do bem 1. É menos a inclinação da curva de indiferença.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual propriedade da utilidade corresponde a preferências convexas?
+A quase-concavidade: $u(t\vb x + (1 - t)\vb y) \geq \min\{u(\vb x), u(\vb y)\}$. Toda côncava é quase-côncava; não vale a recíproca.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais propriedades gerais tem a demanda marshalliana?
+Existe se $u$ é contínua e $\vb p \gg \vb 0$; é homogênea de grau zero em $(\vb p, w)$; esgota a renda (lei de Walras) sob não saciedade local; é única sob quase-concavidade estrita.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as condições de otimalidade do problema do consumidor, inclusive no canto?
+$u_i \leq \lambda p_i$ para todo $i$, com igualdade se $x_i > 0$, e $\vb p\T\vb x = w$. Necessárias; suficientes com $u$ quase-côncava. No interior: $\mathrm{TMS} = p_1/p_2$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a demanda Cobb–Douglas?
+$x_i = \alpha_iw/p_i$: participações constantes no orçamento, elasticidade-preço própria $-1$, cruzada 0, elasticidade-renda 1.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que dizem as agregações de Engel e de Cournot?
+Engel: $\sum_i s_i\eta_i = 1$ (nem todos os bens podem ser inferiores). Cournot: $\sum_i s_i\varepsilon_{ij} = -s_j$. Ambas vêm de derivar a lei de Walras.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se decompõe o efeito de uma variação de preço à Slutsky?
+Compensa-se a renda para que a cesta antiga continue viável, $w' = (\vb p')\T\vb x$. Substituição: $x(\vb p', w') - x(\vb p, w)$; renda: $x(\vb p', w) - x(\vb p', w')$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a lei da demanda compensada, e por que vale?
+$(\vb p' - \vb p)\T(\vb x' - \vb x) \leq 0$ com compensação de Slutsky: preferência revelada — a nova escolha não pode ser mais barata do que a antiga aos preços antigos.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a equação de Slutsky?
+$\partial x_i/\partial p_j = \partial x^s_i/\partial p_j - x_j\,\partial x_i/\partial w$, com $\partial x^s_i/\partial p_i \leq 0$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um bem de Giffen, e o que se pode dizer dele?
+Um bem cuja demanda sobe com o próprio preço. Precisa ser inferior, com efeito renda maior que o de substituição.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando o excedente do consumidor mede exatamente a perda de bem-estar?
+Com utilidade quase-linear (sem efeito renda): a variação compensadora é igual à variação do excedente, $\int_{p_1}^{p'_1}x_1(t)\,\dd t$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que o IPCA tende a superestimar o aumento do custo de vida?
+Mantém fixas as quantidades (compensação de Slutsky); quem pode substituir precisa de menos renda para manter o bem-estar.
+:::
+
+## Ficha-resumo {#sec-mic-g01-ficha}
+
+::: {.ficha-resumo}
+**Preferências.** $\succsim$ completa e transitiva em $\R^n_+$; $u$ representa ($\vb x \succsim \vb y \iff u(\vb x) \geq u(\vb y)$), única a menos de transformações crescentes. Monótona, localmente não saciada, convexa $\iff$ $u$ quase-côncava. $\mathrm{TMS} = u_1/u_2 = -$inclinação da curva de indiferença.
+
+**Exemplos.** Cobb–Douglas $x_1^{\alpha}x_2^{1-\alpha}$; substitutos $a_1x_1 + a_2x_2$; Leontief $\min\{x_1/a_1, x_2/a_2\}$; quase-linear $\psi(x_1) + x_2$; CES com $\sigma = 1/(1 - \rho)$.
+
+**Orçamento.** $B(\vb p, w) = \{\vb x \geq \vb 0 : \vb p\T\vb x \leq w\}$, compacto e convexo; inclinação $-p_1/p_2$; $B(t\vb p, tw) = B(\vb p, w)$.
+
+**Demanda.** $x(\vb p, w) = \arg\max_B u$, $v(\vb p, w) = \max_B u$. Existe ($u$ contínua); homogênea de grau 0; Walras $\vb p\T\vb x = w$ (não saciedade); única se $u$ estritamente quase-côncava. Ótimo: $u_i \leq \lambda p_i$, igualdade se $x_i > 0$ (suficiente com quase-concavidade); interior: $\mathrm{TMS} = p_1/p_2$; $\lambda = \partial v/\partial w$. Cobb–Douglas: $x_i = \alpha_iw/p_i$.
+
+**Elasticidades.** $\varepsilon_{ij}$, $\eta_i$, $s_i = p_ix_i/w$. Engel $\sum s_i\eta_i = 1$; Cournot $\sum_i s_i\varepsilon_{ij} = -s_j$; homogeneidade $\sum_j\varepsilon_{ij} + \eta_i = 0$. Normal/inferior; necessidade/luxo.
+
+**Slutsky.** $w' = (\vb p')\T\vb x$; total = substituição $[x(\vb p', w') - x(\vb p, w)]$ + renda $[x(\vb p', w) - x(\vb p', w')]$. $(\vb p' - \vb p)\T(\vb x' - \vb x) \leq 0$. $\partial x_i/\partial p_j = \partial x^s_i/\partial p_j - x_j\,\partial x_i/\partial w$, $\partial x^s_i/\partial p_i \leq 0$. Giffen $\Rightarrow$ inferior.
+
+**Excedente.** $\Delta\mathrm{EC} = -\int_{p_1}^{p'_1}x_1(t)\,\dd t$; exato (igual a $-\mathrm{VC}$) com utilidade quase-linear.
+:::
+
+## Notas bibliográficas {#sec-mic-g01-notas}
+
+@varian2014 cobre o capítulo nos capítulos sobre restrição orçamentária, preferências, utilidade, escolha, demanda, preferência revelada, equação de Slutsky e excedente do consumidor, com muitos exemplos gráficos; é a referência de graduação. Para a versão formal — preferências, a demanda walrasiana como correspondência, a lei da demanda compensada via preferência revelada e as condições de Kuhn–Tucker —, veja @mwg1995 [cap. 2–3] e @jehle2011 [cap. 1], que são a base da @sec-mic-m01. A decomposição em efeitos renda e substituição é de Slutsky (1915) e foi redescoberta por Hicks e Allen nos anos 1930, que preferiram compensar a utilidade em vez do poder de compra.

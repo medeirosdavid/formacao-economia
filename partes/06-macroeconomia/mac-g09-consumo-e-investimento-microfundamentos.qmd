@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Escolha intertemporal* (MIC-G04); *Demanda agregada: IS-LM e IS-MP* (MAC-G05)
+**Pré-requisitos:** @sec-mic-g04 (*Escolha intertemporal*); *Demanda agregada: IS-LM e IS-MP* (MAC-G05)
 :::
 
 **Leituras principais:** @mankiw2019, @romer2019

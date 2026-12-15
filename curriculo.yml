@@ -407,37 +407,43 @@ partes:
         nivel: G
         prereq: [MAT-G07]
         leituras: [varian2014]
-        topicos: ["Preferências e utilidade", "Restrição orçamentária", "Demanda marshalliana", "Efeitos renda e substituição", "Excedente do consumidor"]
+        status: rascunho
+        topicos: ["Preferências, curvas de indiferença e utilidade", "Taxa marginal de substituição e convexidade", "Restrição orçamentária", "Demanda marshalliana e condições de otimalidade", "Elasticidades e agregação de Engel e Cournot", "Efeitos renda e substituição: equação de Slutsky", "Bens de Giffen", "Excedente do consumidor", "Aplicação: o preço relativo dos alimentos no IPCA"]
       - id: MIC-G02
         titulo: "Produção, custos e a firma"
         nivel: G
         prereq: [MAT-G07]
         leituras: [varian2014]
-        topicos: ["Tecnologia e funções de produção", "Minimização de custos", "Maximização de lucro", "Curto e longo prazo"]
+        status: rascunho
+        topicos: ["Tecnologia, funções de produção e retornos de escala", "Taxa técnica de substituição e elasticidade de substituição", "Minimização de custos e função custo", "Lema de Shephard", "Custo médio e custo marginal", "Maximização de lucro, oferta e lema de Hotelling", "Curto e longo prazo: envoltória e princípio de Le Chatelier", "Entrada livre e oferta da indústria"]
       - id: MIC-G03
         titulo: "Mercados competitivos e bem-estar"
         nivel: G
         prereq: [MIC-G01, MIC-G02]
         leituras: [varian2014]
-        topicos: ["Equilíbrio parcial", "Eficiência e excedentes", "Caixa de Edgeworth", "Externalidades e bens públicos"]
+        status: rascunho
+        topicos: ["Equilíbrio parcial: existência e estática comparativa", "Excedentes e eficiência do equilíbrio competitivo", "Incidência de impostos e peso morto", "Caixa de Edgeworth e curva de contrato", "Equilíbrio walrasiano e teoremas do bem-estar numa economia de trocas", "Externalidades, impostos de Pigou e o teorema de Coase", "Bens públicos: condição de Samuelson e o problema do carona"]
       - id: MIC-G04
         titulo: "Escolha intertemporal"
         nivel: G
         prereq: [MIC-G01]
         leituras: [varian2014]
-        topicos: ["Restrição orçamentária intertemporal", "Taxa de juros e poupança", "Modelo de Fisher", "Valor presente e decisões de investimento"]
+        status: rascunho
+        topicos: ["Restrição orçamentária intertemporal e valor presente", "Preferências intertemporais e equação de Euler", "Elasticidade de substituição intertemporal", "Taxa de juros e poupança: efeitos substituição, renda e riqueza", "Modelo de Fisher e teorema da separação", "VPL, TIR e decisões de investimento", "Muitos períodos e suavização do consumo", "Aplicação: o juro real no Brasil e a equação de Euler"]
       - id: MIC-G05
         titulo: "Introdução à teoria dos jogos"
         nivel: G
         prereq: [MIC-G01]
         leituras: [varian2014, osborne2020]
-        topicos: ["Jogos na forma normal", "Equilíbrio de Nash", "Estratégias mistas", "Jogos sequenciais", "Oligopólio"]
+        status: rascunho
+        topicos: ["Jogos na forma normal e dominância", "Eliminação iterada de estratégias dominadas", "Equilíbrio de Nash", "Estratégias mistas e o princípio da indiferença", "Jogos sequenciais, indução retroativa e perfeição em subjogos", "Oligopólio: Cournot, Bertrand e Stackelberg", "Concentração, HHI e índice de Lerner"]
       - id: MIC-M01
         titulo: "Teoria do consumidor"
         nivel: M
         prereq: [MIC-G01, MAT-M04]
         leituras: [mwg1995, jehle2011]
-        topicos: ["Preferências e representação", "Utilidade indireta e função dispêndio", "Dualidade, Roy e Shephard", "Equação de Slutsky", "Agregação"]
+        status: rascunho
+        topicos: ["Preferências racionais e representação por utilidade", "Continuidade e o teorema de representação", "Maximização da utilidade e demanda walrasiana", "Continuidade da demanda e preferência revelada", "Utilidade indireta, função dispêndio e demanda hicksiana", "Dualidade, lema de Shephard e identidade de Roy", "Equação de Slutsky e matriz de substituição", "Variações compensadora e equivalente", "Índices de custo de vida e limites de Konüs", "Agregação: forma de Gorman e consumidor representativo", "Aplicação: viés de substituição no IPCA"]
       - id: MIC-M02
         titulo: "Escolha sob incerteza"
         nivel: M

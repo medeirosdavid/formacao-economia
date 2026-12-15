@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Introdução à teoria dos jogos* (MIC-G05); *Correspondências e teoremas de ponto fixo* (MAT-M05)
+**Pré-requisitos:** @sec-mic-g05 (*Introdução à teoria dos jogos*); *Correspondências e teoremas de ponto fixo* (MAT-M05)
 :::
 
 **Leituras principais:** @fudenberg1991, @osborne2020

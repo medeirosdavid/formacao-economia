@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Teoria do consumidor* (MIC-M01); *Correspondências e teoremas de ponto fixo* (MAT-M05)
+**Pré-requisitos:** @sec-mic-m01 (*Teoria do consumidor*); *Correspondências e teoremas de ponto fixo* (MAT-M05)
 :::
 
 **Leituras principais:** @mwg1995, @jehle2011

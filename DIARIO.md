@@ -2,6 +2,49 @@
 
 Registro curto de cada sessão: o que foi feito, decisões e pendências. Entradas mais recentes no topo.
 
+## 15/12/2026 — MIC-G01 a MIC-G05 e MIC-M01 (microeconomia até a teoria do consumidor)
+
+**Feito** (seis capítulos, status rascunho; leituras padrão: Varian, Osborne–Rubinstein, MWG e Jehle–Reny)
+
+- **MIC-G01** *Escolha do consumidor e demanda*:
+  - preferências, monotonicidade, não saciedade local, convexidade $\iff$ quase-concavidade; TMS como inclinação da curva de indiferença; cinco famílias (Cobb–Douglas, substitutos, Leontief, quase-linear, CES);
+  - demanda: existência, homogeneidade, lei de Walras, unicidade; condições de otimalidade com cantos (necessárias por direções viáveis, suficientes com quase-concavidade, via lema do gradiente);
+  - elasticidades e agregações de Engel e Cournot; decomposição de Slutsky, lei da demanda compensada (preferência revelada), equação de Slutsky, Giffen $\Rightarrow$ inferior; excedente do consumidor exato sob quase-linearidade.
+  - Aplicação: preço relativo dos alimentos no IPCA (SIDRA 7060) e uma família Cobb–Douglas hipotética (compensação de Slutsky × hicksiana). Interativo: escolha ótima e decomposição de Slutsky para quatro preferências.
+- **MIC-G02** *Produção, custos e a firma*:
+  - tecnologias homogêneas (Euler), elasticidade de substituição; minimização de custos (Lagrange e suficiência com quase-concavidade); propriedades da função custo, Shephard, simetria das demandas condicionadas; custo de tecnologia homogênea;
+  - CMe × CMg; oferta de curto prazo e decisão de fechar; função lucro, Hotelling, lei da oferta; envoltória curto/longo prazo e Le Chatelier; entrada livre e oferta horizontal.
+  - Aplicação ilustrativa: choque de demanda no curto e no longo prazo. Interativo: custos de curto e longo prazo com tangência e elasticidades de oferta.
+- **MIC-G03** *Mercados competitivos e bem-estar*:
+  - equilíbrio parcial (existência, unicidade, estática comparativa); o equilíbrio maximiza o excedente total; incidência e peso morto (fórmula integral exata, triângulo de Harberger);
+  - caixa de Edgeworth, TMS iguais, lei de Walras, equilíbrio Cobb–Douglas; primeiro e segundo teoremas do bem-estar (versão diferenciável 2×2);
+  - externalidades e Pigou; Coase em versão quase-linear (com prova); Samuelson e carona.
+  - Aplicação ilustrativa: incidência e peso morto por elasticidades. Interativos: incidência e caixa de Edgeworth.
+- **MIC-G04** *Escolha intertemporal*:
+  - restrição intertemporal e equação de Fisher; Euler (com cantos excluídos por Inada), perfil do consumo, CRRA e EIS; credores e devedores (preferência revelada); poupança × juros com CRRA;
+  - Fisher e o teorema da separação; VPL × TIR (unicidade em projetos convencionais, TIR múltipla, ordenação errada); suavização e renda permanente.
+  - Aplicação: juro real ex post (meta Selic 432 e IPCA 433) e crescimento do consumo implícito pela equação de Euler. Interativo: consumidor de dois períodos CRRA.
+- **MIC-G05** *Introdução à teoria dos jogos*:
+  - forma normal, dominância, Nash; eliminação iterada (equilíbrios sobrevivem; sobrevivente único é o único equilíbrio); mistas e princípio da indiferença; teorema de Nash admitido;
+  - forma extensiva, EPS e indução retroativa (Kuhn, com prova por indução na profundidade); Cournot com $n$ firmas, Bertrand (com prova), Stackelberg; Lerner = $s_i/|\varepsilon|$ e HHI.
+  - Aplicação ilustrativa: fusões no Cournot (paradoxo das fusões e eficiência exigida = margem pré-fusão). Interativos: melhores respostas em cinco jogos 2 × 2 e Cournot com $n$ firmas.
+- **MIC-M01** *Teoria do consumidor*:
+  - representáveis são racionais; lexicográfica sem representação (injeção em $\Q$); teorema de representação contínua (com monotonicidade, via conexidade);
+  - continuidade de $v$ e da demanda (Berge para o PMU, com prova); propriedades de $v$; AFrPR;
+  - função dispêndio e demanda hicksiana; dualidade (com prova); Shephard e Roy; Slutsky, matriz simétrica, NSD e $Sp = 0$; integrabilidade (enunciada);
+  - VC, VE e excedente (ordem para bens normais); Konüs; índice exato CES como média de potência e viés entre geométrico e Laspeyres (Jensen); Gorman (com prova da necessidade), consumidor representativo, SMD (enunciado).
+  - Aplicação: viés de substituição entre os nove grupos do IPCA (Laspeyres × CES × geométrico). Interativo: VC, VE e excedente com CES.
+- Cada capítulo tem laboratório, 7 a 8 exercícios resolvidos e 12 a 14 flashcards (75 cartões no total).
+- Admitidos: teorema de Nash (prova em MIC-M05/MAT-M05); representação contínua sem monotonicidade (Debreu); diferenciabilidade de $e$ quando $h$ é única; integrabilidade (Hurwicz–Uzawa); Sonnenschein–Mantel–Debreu.
+- Infraestrutura: `sympy` entrou em `requirements.txt` (laboratórios simbólicos de MIC-G01 e MIC-G02); primeira tabela do SIDRA no livro (7060), documentada no apêndice de dados; apêndice A ganhou o alfabeto grego (sessão anterior) e a notação de ortantes e desigualdades entre vetores.
+
+**Pendências**
+
+- [ ] David conferir no site as três aplicações com dados reais: MIC-G01 e MIC-M01 usam a tabela 7060 do SIDRA (primeira vez que a CI baixa do SIDRA — verificar se a API respondeu ao runner do GitHub); MIC-G04 usa Selic 432 e IPCA 433. Testadas aqui só com dados sintéticos.
+- [ ] David revisar os seis capítulos de micro; em particular, decidir se a graduação deve trazer KKT formal (hoje as condições de canto são provadas por direções viáveis) e se a aplicação de MIC-G03 e MIC-G05 deveria ter dados reais.
+- [ ] Pendências anteriores continuam (revisão de EST-G/EST-M, MAT-M01, MAT-M10; aplicações do IPCA em MAT-G03/MAT-G08; trilha "Base quantitativa"; fonte dos sumários).
+- [ ] Próximos capítulos naturais: MAT-M04 *Estática comparativa* (pré-requisito de MIC-M01, que provou só o caso necessário de Berge e usou Shephard/Roy sem o envelope geral) e MIC-M02 *Escolha sob incerteza*.
+
 ## 26/11/2026 — EST-M01 a EST-M06 (mestrado de Probabilidade e Estatística)
 
 **Feito** (seis capítulos, status rascunho; leituras padrão mais sete referências novas: Williams, van der Vaart, Lehmann–Casella, Lehmann–Romano, Robert, Benjamini–Hochberg e White)

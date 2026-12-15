@@ -2,26 +2,709 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Graduação]{.nivel .nivel-G} · [planejado]{.status} · `MIC-G05`
+[Graduação]{.nivel .nivel-G} · [rascunho]{.status} · `MIC-G05`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mic-g01 (*Escolha do consumidor e demanda*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Escolha do consumidor e demanda* (MIC-G01)
-:::
 
 **Leituras principais:** @varian2014, @osborne2020
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mic-g05-motivacao}
 
-1. Jogos na forma normal
-2. Equilíbrio de Nash
-3. Estratégias mistas
-4. Jogos sequenciais
-5. Oligopólio
+Nos capítulos anteriores, cada agente reagia a preços que ninguém controlava. Muitas situações não são assim. Duas empresas aéreas que dividem uma rota sabem que o preço de uma afeta as vendas da outra; um banco central e o mercado tentam antecipar os passos um do outro; países negociam tarifas; um entrante decide se vale a pena enfrentar a empresa estabelecida. Nessas **interações estratégicas**, o melhor que cada um pode fazer depende do que os outros fazem — e todos sabem disso.
+
+A **teoria dos jogos** é a linguagem dessas situações. Seu conceito central, o **equilíbrio de Nash**, é um perfil de estratégias em que ninguém ganha mudando sozinho de estratégia. Ele explica por que dois prisioneiros racionais se delatam mesmo que calar fosse melhor para ambos, por que duas empresas podem cobrar o preço competitivo mesmo sendo só duas, e por que ameaças que não seriam cumpridas não deveriam assustar ninguém.
+
+O capítulo desenvolve:
+
+1. jogos na forma normal e dominância;
+2. a eliminação iterada de estratégias dominadas;
+3. o equilíbrio de Nash;
+4. estratégias mistas, o princípio da indiferença e o teorema de existência de Nash;
+5. jogos sequenciais, indução retroativa e perfeição em subjogos;
+6. oligopólio: Cournot, Bertrand e Stackelberg;
+7. concentração, o índice HHI e o índice de Lerner.
+
+## Jogos na forma normal {#sec-mic-g05-forma-normal}
+
+::: {#def-mic-g05-jogo}
+## Jogo na forma normal
+Um **jogo na forma normal** (ou estratégico) é composto por um conjunto de jogadores $N = \{1, \dots, n\}$; para cada jogador $i$, um conjunto de **estratégias** $S_i$; e, para cada $i$, uma função de **payoff** $u_i: S \to \R$, definida nos **perfis** $s = (s_1, \dots, s_n) \in S \defeq S_1 \times \dots \times S_n$. Escrevemos $s = (s_i, s_{-i})$, em que $s_{-i}$ reúne as estratégias dos outros jogadores. O jogo é **finito** se $N$ e cada $S_i$ são finitos.
 :::
+
+Os jogadores escolhem simultaneamente — ou, o que dá no mesmo, sem observar a escolha dos outros —, e cada um conhece o jogo todo. Com dois jogadores e poucas estratégias, o jogo cabe numa matriz: o jogador 1 escolhe a linha, o 2 a coluna, e cada célula traz os payoffs $(u_1, u_2)$.
+
+::: {#exm-mic-g05-classicos}
+## Quatro jogos clássicos
+(a) **Dilema dos prisioneiros.** Dois suspeitos, interrogados em salas separadas, podem calar ($C$) ou delatar ($D$):
+$$
+\begin{array}{c|cc}
+ & C & D \\ \hline
+C & 3, 3 & 0, 5 \\
+D & 5, 0 & 1, 1
+\end{array}
+$$
+
+(b) **Batalha dos sexos** (coordenação com conflito). Dois amigos querem sair juntos, mas um prefere o cinema ($F$) e o outro o futebol ($B$):
+$$
+\begin{array}{c|cc}
+ & F & B \\ \hline
+F & 2, 1 & 0, 0 \\
+B & 0, 0 & 1, 2
+\end{array}
+$$
+
+(c) **Caça ao cervo** (coordenação com risco). Caçar o cervo ($S$) só dá certo se os dois cooperam; a lebre ($H$) se caça sozinho:
+$$
+\begin{array}{c|cc}
+ & S & H \\ \hline
+S & 4, 4 & 0, 3 \\
+H & 3, 0 & 3, 3
+\end{array}
+$$
+
+(d) **Par ou ímpar.** O jogador 1 ganha se a soma dos dedos for par; o 2, se for ímpar. Com cada um escolhendo 1 ou 2 dedos:
+$$
+\begin{array}{c|cc}
+ & 1 & 2 \\ \hline
+1 & 1, -1 & -1, 1 \\
+2 & -1, 1 & 1, -1
+\end{array}
+$$
+:::
+
+::: {#def-mic-g05-dominancia}
+## Dominância
+A estratégia $s_i$ é **estritamente dominada** por $s'_i$ se $u_i(s'_i, s_{-i}) > u_i(s_i, s_{-i})$ para todo $s_{-i}$; é **fracamente dominada** se $u_i(s'_i, s_{-i}) \geq u_i(s_i, s_{-i})$ para todo $s_{-i}$, com desigualdade estrita para algum. Uma estratégia é **estritamente dominante** se domina estritamente todas as outras.
+:::
+
+No dilema dos prisioneiros, delatar é estritamente dominante para os dois: dá 5 em vez de 3 se o outro cala, e 1 em vez de 0 se o outro delata. Um jogador racional nunca usa uma estratégia estritamente dominada, e, por isso, o resultado é $(D, D)$, com payoffs $(1, 1)$, embora $(C, C)$ fosse melhor para ambos. O dilema é o protótipo de toda situação em que a racionalidade individual leva a um resultado coletivamente ruim: corridas armamentistas, guerras de preços, sobrepesca, o problema do carona (@prp-mic-g03-carona).
+
+## O equilíbrio de Nash {#sec-mic-g05-nash}
+
+Nos outros três jogos não há estratégias dominantes: o que é melhor para um depende do que o outro faz. A ideia de Nash é procurar perfis em que cada estratégia é a melhor resposta às demais.
+
+::: {#def-mic-g05-nash}
+## Equilíbrio de Nash
+A **melhor resposta** do jogador $i$ a $s_{-i}$ é o conjunto $\mathrm{MR}_i(s_{-i}) \defeq \arg\max_{s_i \in S_i}u_i(s_i, s_{-i})$. Um perfil $s^*$ é um **equilíbrio de Nash** se $s^*_i \in \mathrm{MR}_i(s^*_{-i})$ para todo $i$, isto é,
+$$
+u_i(s^*_i, s^*_{-i}) \geq u_i(s_i, s^*_{-i}) \quad \text{para todo } s_i \in S_i \text{ e todo } i .
+$$
+:::
+
+Num equilíbrio de Nash, ninguém se arrepende da própria escolha, dada a escolha dos outros. Há duas leituras: um acordo **autossustentável** — se os jogadores combinassem $s^*$, ninguém teria incentivo a descumprir —, ou o ponto de repouso de um processo de aprendizado em que cada um ajusta sua estratégia ao que os outros vêm fazendo. Nos exemplos: o dilema tem um único equilíbrio, $(D, D)$; a batalha dos sexos tem dois em estratégias puras, $(F, F)$ e $(B, B)$; a caça ao cervo também, $(S, S)$ e $(H, H)$, sendo o primeiro melhor para ambos e o segundo mais seguro; e o par ou ímpar não tem nenhum: em cada célula, alguém quer mudar.
+
+A relação entre dominância e equilíbrio é estreita.
+
+::: {#def-mic-g05-eliminacao}
+## Eliminação iterada de estratégias estritamente dominadas
+Num jogo finito, a **eliminação iterada** começa com $S^0_i = S_i$ e, a cada rodada $k$, remove de $S^k_i$ as estratégias estritamente dominadas no jogo restrito a $S^k = S^k_1 \times \dots \times S^k_n$ (dominadas por uma estratégia de $S^k_i$, contra todos os perfis de $S^k_{-i}$). O processo para quando nenhuma estratégia é removida; as que restam **sobrevivem**.
+:::
+
+::: {#prp-mic-g05-eliminacao}
+## Eliminação iterada e equilíbrio de Nash
+Num jogo finito:
+
+(a) nenhuma estratégia usada num equilíbrio de Nash é eliminada;
+
+(b) se sobra um único perfil $s^*$, ele é o único equilíbrio de Nash.
+:::
+
+::: {.proof}
+Para (a), seja $s^*$ um equilíbrio. Por indução em $k$, mostramos que $s^* \in S^k$ para todo $k$. Vale para $k = 0$. Se $s^* \in S^k$ e $s^*_i$ fosse eliminada na rodada $k + 1$, haveria $s'_i \in S^k_i$ com $u_i(s'_i, s_{-i}) > u_i(s^*_i, s_{-i})$ para todo $s_{-i} \in S^k_{-i}$, em particular para $s^*_{-i}$, e $s^*$ não seria equilíbrio.
+
+Para (b), mostramos primeiro que $s^*$ é equilíbrio. Seja $s'_i \neq s^*_i$; ela foi eliminada em alguma rodada, dominada por uma estratégia $s''_i$ que sobrevivia naquela rodada, e $u_i(s''_i, s^*_{-i}) > u_i(s'_i, s^*_{-i})$, porque $s^*_{-i}$ sobrevive a todas as rodadas. Se $s''_i \neq s^*_i$, ela também foi eliminada, por uma $s'''_i$ com payoff ainda maior contra $s^*_{-i}$, e assim por diante. Como os payoffs contra $s^*_{-i}$ crescem estritamente ao longo da cadeia, nenhuma estratégia se repete; como $S_i$ é finito, a cadeia termina numa estratégia que nunca é eliminada, isto é, em $s^*_i$, e $u_i(s^*_i, s^*_{-i}) > u_i(s'_i, s^*_{-i})$. Logo $s^*$ é equilíbrio, e, por (a), todo equilíbrio sobrevive, isto é, é igual a $s^*$.
+:::
+
+A eliminação iterada usa só a racionalidade dos jogadores e o **conhecimento comum** dela: eu não jogo estratégias dominadas, sei que você não joga, sei que você sabe que eu não jogo, e assim por diante. Com estratégias **fracamente** dominadas, o resultado pode depender da ordem de eliminação, e equilíbrios podem ser eliminados (@exr-mic-g05-bertrand-fraca).
+
+## Estratégias mistas {#sec-mic-g05-mistas}
+
+No par ou ímpar, qualquer regularidade é explorada pelo adversário: o melhor é ser imprevisível. Isso se modela deixando os jogadores **sortear** suas estratégias.
+
+::: {#def-mic-g05-mista}
+## Estratégias mistas
+Uma **estratégia mista** do jogador $i$ é uma distribuição de probabilidade $\sigma_i$ sobre $S_i$; $\sigma_i(s_i)$ é a probabilidade de jogar $s_i$, e o **suporte** de $\sigma_i$ é o conjunto das estratégias com probabilidade positiva. Com sorteios independentes, o payoff de um perfil misto $\sigma$ é o payoff **esperado**
+$$
+u_i(\sigma) = \sum_{s \in S}\Big(\prod_{j=1}^n\sigma_j(s_j)\Big)u_i(s) .
+$$
+Um **equilíbrio de Nash em estratégias mistas** é um perfil $\sigma^*$ com $u_i(\sigma^*_i, \sigma^*_{-i}) \geq u_i(\sigma_i, \sigma^*_{-i})$ para toda estratégia mista $\sigma_i$ e todo $i$.
+:::
+
+Usar o payoff esperado supõe que os payoffs são utilidades de von Neumann–Morgenstern, que medem também a atitude diante do risco (@sec-mic-m02). As estratégias puras são as mistas degeneradas, e todo equilíbrio em estratégias puras continua sendo equilíbrio quando se admitem estratégias mistas.
+
+::: {#lem-mic-g05-indiferenca}
+## Princípio da indiferença
+Um perfil misto $\sigma^*$ é equilíbrio de Nash se e somente se, para todo jogador $i$, toda estratégia pura $s_i$ no suporte de $\sigma^*_i$ satisfaz
+$$
+u_i(s_i, \sigma^*_{-i}) = \max_{s'_i \in S_i}u_i(s'_i, \sigma^*_{-i}) .
+$$
+Em particular, num equilíbrio, o jogador é **indiferente** entre todas as estratégias puras que usa com probabilidade positiva.
+:::
+
+::: {.proof}
+Para qualquer $\sigma_i$, o payoff $u_i(\sigma_i, \sigma^*_{-i}) = \sum_{s_i}\sigma_i(s_i)\,u_i(s_i, \sigma^*_{-i})$ é uma média ponderada dos payoffs das estratégias puras, logo é no máximo $M_i \defeq \max_{s'_i}u_i(s'_i, \sigma^*_{-i})$, e esse máximo é atingido por uma estratégia pura. Assim, $\sigma^*_i$ é melhor resposta se e somente se $u_i(\sigma^*_i, \sigma^*_{-i}) = M_i$. Uma média ponderada com pesos positivos no suporte é igual ao máximo dos termos se e somente se todos os termos com peso positivo são iguais ao máximo.
+:::
+
+O princípio dá um método de cálculo, e uma lição curiosa: num equilíbrio misto, cada jogador escolhe suas probabilidades para tornar o **outro** indiferente. No par ou ímpar, se o jogador 2 põe 1 dedo com probabilidade $q$, o payoff do jogador 1 com 1 dedo é $q - (1 - q)$, e com 2 dedos é $-q + (1 - q)$; a indiferença exige $q = 1/2$. Pelo mesmo argumento, o jogador 1 também sorteia meio a meio, e esse é o único equilíbrio.
+
+::: {#thm-mic-g05-existencia}
+## Teorema de Nash (admitido)
+Todo jogo finito tem pelo menos um equilíbrio de Nash em estratégias mistas.
+:::
+
+A demonstração aplica o teorema do ponto fixo de Kakutani à correspondência de melhor resposta e está na @sec-mic-m05 (os teoremas de ponto fixo estão na @sec-mat-m05).
+
+::: {#exm-mic-g05-batalha}
+## Equilíbrio misto da batalha dos sexos
+Se o jogador 2 escolhe $F$ com probabilidade $q$, o jogador 1 obtém $2q$ com $F$ e $1 - q$ com $B$: é indiferente se $q = 1/3$. Se o jogador 1 escolhe $F$ com probabilidade $p$, o jogador 2 obtém $p$ com $F$ e $2(1 - p)$ com $B$: indiferente se $p = 2/3$. No equilíbrio misto, cada um vai ao seu programa preferido com probabilidade $2/3$, eles se encontram com probabilidade $\frac23\cdot\frac13 + \frac13\cdot\frac23 = \frac49$, e o payoff esperado de cada um é $2/3$ — pior do que em qualquer dos equilíbrios puros.
+:::
+
+## Jogos sequenciais {#sec-mic-g05-sequenciais}
+
+Em muitos jogos, os jogadores agem em sequência, e quem age depois vê o que foi feito antes. Um jogo **em forma extensiva com informação perfeita** é uma árvore finita: em cada nó não terminal, um jogador escolhe um ramo; nos nós terminais, estão os payoffs. Uma **estratégia** é um plano completo, que diz o que o jogador faz em **cada** nó em que lhe cabe jogar — inclusive nos que não serão alcançados. Cada nó define um **subjogo**: a parte da árvore que começa nele.
+
+::: {#exm-mic-g05-entrada}
+## O jogo da entrada
+Um entrante ($E$) decide se entra num mercado ou fica fora. Se fica fora, os payoffs são $(0, 2)$ — o incumbente ($I$) mantém o monopólio. Se entra, o incumbente decide se acomoda, com payoffs $(1, 1)$, ou luta com uma guerra de preços, com $(-1, -1)$. Na forma normal, há dois equilíbrios de Nash: (entrar, acomodar) e (ficar fora, lutar). O segundo é sustentado por uma **ameaça não crível**: se o entrante entrasse, lutar daria $-1$ ao incumbente, e acomodar, $1$; ele não lutaria. A ameaça só "funciona" porque, no equilíbrio, nunca é posta à prova.
+:::
+
+::: {#def-mic-g05-epsj}
+## Equilíbrio perfeito em subjogos
+Um perfil de estratégias é um **equilíbrio perfeito em subjogos** (EPS) se induz um equilíbrio de Nash em todo subjogo — inclusive nos que não são alcançados quando o perfil é jogado.
+:::
+
+A **indução retroativa** constrói um perfil assim: nos nós cujos sucessores são todos terminais, o jogador escolhe o ramo de maior payoff; substituímos esses nós pelos payoffs resultantes e repetimos, até a raiz.
+
+::: {#thm-mic-g05-retroativa}
+## Indução retroativa (Kuhn)
+Todo jogo finito com informação perfeita tem um equilíbrio perfeito em subjogos em estratégias puras, obtido por indução retroativa. Se nenhum jogador tem o mesmo payoff em dois nós terminais distintos, ele é único.
+:::
+
+::: {.proof}
+Por indução na **profundidade** da árvore (o maior número de ramos de um caminho da raiz a um nó terminal). Com profundidade 1, o único subjogo é o jogo todo, em que um jogador escolhe um nó terminal: escolher o de maior payoff é o EPS. Suponha o resultado para profundidades menores que $d$ e seja uma árvore de profundidade $d$, cuja raiz pertence ao jogador $j$ e tem como sucessores os subjogos $\Gamma_1, \dots, \Gamma_m$, cada um de profundidade menor que $d$. Pela hipótese de indução, a indução retroativa dá um EPS $\sigma^k$ de cada $\Gamma_k$, com payoffs $v^k$; na raiz, $j$ escolhe um $k^*$ que maximiza $v^k_j$. Seja $\sigma$ o perfil resultante.
+
+Todo subjogo próprio está dentro de algum $\Gamma_k$, onde $\sigma$ coincide com $\sigma^k$, que é EPS de $\Gamma_k$; resta mostrar que $\sigma$ é equilíbrio de Nash do jogo todo. Um jogador $i \neq j$ só afeta o resultado pelo que faz em $\Gamma_{k^*}$, onde $\sigma^{k^*}$ é equilíbrio de Nash; logo não ganha desviando. O jogador $j$, desviando, escolhe algum $\Gamma_k$ na raiz e uma estratégia dentro dele, contra as estratégias $\sigma^k$ dos outros; como $\sigma^k$ é equilíbrio de Nash de $\Gamma_k$, o melhor que obtém ali é $v^k_j \leq v^{k^*}_j$. Sem empates, cada escolha da indução retroativa é única; e, por indução, todo EPS precisa coincidir com ela, porque em cada nó o jogador tem de escolher o ramo de maior payoff dado o que acontece depois.
+:::
+
+No jogo da entrada, a indução retroativa elimina a ameaça de lutar: o único EPS é (entrar, acomodar). Ameaças só são críveis se for do interesse de quem ameaça cumpri-las quando chegar a hora. Por isso, o **compromisso** — eliminar de antemão as próprias opções, como um incumbente que investe em capacidade ociosa para tornar a guerra de preços lucrativa — pode ter valor estratégico. O mesmo raciocínio explica por que um banco central sem credibilidade não consegue convencer o mercado de que não vai inflacionar (@sec-mac-m13).
+
+## Oligopólio {#sec-mic-g05-oligopolio}
+
+Com poucas firmas, cada uma afeta o preço, e o mercado é um jogo. O resultado depende da variável de escolha — quantidades ou preços — e da ordem das jogadas.
+
+**Cournot: competição em quantidades.** As firmas $i = 1, \dots, n$ escolhem simultaneamente as quantidades $q_i \geq 0$; o preço é dado pela demanda inversa $P(Q) = a - bQ$, com $Q = \sum_iq_i$, e cada firma tem custo marginal constante $c$, com $0 \leq c < a$. O lucro da firma $i$ é $\pi_i = (a - bQ - c)\,q_i$.
+
+::: {#prp-mic-g05-cournot}
+## Equilíbrio de Cournot
+O jogo tem um único equilíbrio de Nash, simétrico, com
+$$
+q_i^* = \frac{a - c}{b(n + 1)}, \qquad Q^* = \frac{n}{n + 1}\,\frac{a - c}{b}, \qquad P^* = \frac{a + nc}{n + 1} .
+$$
+Quando $n = 1$, é o monopólio; quando $n \to \infty$, $P^* \to c$, o preço competitivo.
+:::
+
+::: {.proof}
+Dadas as quantidades dos outros, $Q_{-i}$, o lucro $(a - c - bQ_{-i} - bq_i)\,q_i$ é estritamente côncavo em $q_i$, e a melhor resposta é $q_i = \max\{(a - c - bQ_{-i})/(2b), 0\}$. Num equilíbrio, toda firma com $q_i > 0$ satisfaz a condição de primeira ordem $a - c - bQ - bq_i = 0$, isto é, $q_i = (a - c - bQ)/b$, a mesma para todas, e esse valor é positivo. Uma firma com $q_i = 0$ teria $a - c - bQ \leq 0$, o que contradiz a positividade se alguma firma produz; e, se nenhuma produz, $Q = 0$ e $a - c > 0$ faria qualquer firma querer produzir. Logo todas produzem a mesma $q$, com $q = (a - c - bnq)/b$, isto é, $q = (a - c)/(b(n + 1))$; as outras fórmulas seguem.
+:::
+
+Cada firma, ao expandir, derruba o preço de **todas** as unidades vendidas no mercado, mas só leva em conta o efeito sobre as **suas**. Com mais firmas, cada uma internaliza uma fração menor do efeito, e o mercado se aproxima da concorrência. O preço de Cournot fica entre o de monopólio, $(a + c)/2$, e o competitivo, $c$, e o markup $P^* - c = (a - c)/(n + 1)$ cai com o número de firmas.
+
+**Bertrand: competição em preços.** Duas firmas com custo marginal $c$ vendem um produto homogêneo e escolhem preços simultaneamente. Os consumidores compram da mais barata, com a demanda de mercado $D(p)$, contínua e positiva para $p$ perto de $c$; com preços iguais, dividem-se meio a meio.
+
+::: {#prp-mic-g05-bertrand}
+## Paradoxo de Bertrand
+O único equilíbrio de Nash é $p_1 = p_2 = c$, com lucro zero.
+:::
+
+::: {.proof}
+$(c, c)$ é equilíbrio: cada firma tem lucro zero; subir o preço não vende nada, e baixar vende com prejuízo. Seja $(p_1, p_2)$ um equilíbrio, digamos com $p_1 \leq p_2$. Se $p_1 < c$, a firma 1 vende com prejuízo e ganharia subindo para $c$. Se $p_1 > c$ e $p_2 > p_1$, a firma 2 não vende e ganharia cobrando um preço entre $c$ e $p_1$. Se $p_1 = p_2 = p > c$, cada uma tem lucro $\frac12(p - c)D(p) > 0$, e baixar o preço para $p - \varepsilon$ daria $(p - \varepsilon - c)D(p - \varepsilon)$, que, pela continuidade, fica acima de $\frac12(p - c)D(p)$ para $\varepsilon$ pequeno. Logo $p_1 = c$. Por fim, se $p_2 > c = p_1$, a firma 1 tem lucro zero e ganharia subindo para um preço entre $c$ e $p_2$. Assim, $p_1 = p_2 = c$.
+:::
+
+Duas firmas bastam para o resultado competitivo: a ameaça de perder todo o mercado por um centavo leva os preços ao custo. O "paradoxo" se desfaz quando as firmas têm restrições de capacidade (o que aproxima o resultado do de Cournot), produtos diferenciados ou interação repetida, em que preços altos podem ser sustentados pela ameaça de guerras de preço futuras (@sec-mic-m05).
+
+**Stackelberg: quem se move primeiro.** No modelo de Cournot com duas firmas, suponha que a firma 1 (a **líder**) escolha $q_1$ primeiro, e a firma 2 (a **seguidora**) observe $q_1$ antes de escolher. Por indução retroativa, a seguidora responde com $q_2(q_1) = (a - c - bq_1)/(2b)$, e a líder maximiza $(a - c - bq_1 - bq_2(q_1))\,q_1 = \frac12(a - c - bq_1)\,q_1$, o que dá
+$$
+q_1 = \frac{a - c}{2b}, \qquad q_2 = \frac{a - c}{4b}, \qquad Q = \frac34\,\frac{a - c}{b} > \frac23\,\frac{a - c}{b} = Q^{\mathrm{Cournot}} .
+$$
+A líder produz mais do que em Cournot e lucra mais: ao se **comprometer** com uma quantidade alta, força a seguidora a recuar. Mover-se primeiro tem valor quando a escolha é observada e irreversível.
+
+**Concentração e poder de mercado.** Com custos marginais diferentes, $c_i$, e uma demanda inversa geral $P(Q)$ decrescente e diferenciável, a condição de primeira ordem de uma firma de Cournot que produz é $P(Q) + P'(Q)\,q_i = c_i$. Sejam $s_i = q_i/Q$ a participação de mercado, $\varepsilon = P/(QP') < 0$ a elasticidade-preço da demanda e $L_i = (P - c_i)/P$ o **índice de Lerner**, a margem preço–custo.
+
+::: {#prp-mic-g05-lerner}
+## Lerner e HHI no equilíbrio de Cournot
+Num equilíbrio de Cournot em que todas as firmas produzem,
+$$
+L_i = \frac{s_i}{\abs{\varepsilon}} \quad \text{e} \quad \sum_is_iL_i = \frac{\mathrm{HHI}}{\abs{\varepsilon}}, \qquad \mathrm{HHI} \defeq \sum_is_i^2 .
+$$
+:::
+
+::: {.proof}
+Da condição de primeira ordem, $P - c_i = -P'(Q)\,q_i$; dividindo por $P$, $L_i = -P'Qs_i/P = s_i/\abs{\varepsilon}$, pois $-P'Q/P = 1/\abs{\varepsilon}$. Multiplicando por $s_i$ e somando, obtemos a segunda fórmula.
+:::
+
+A margem média do setor, ponderada pelas participações, é proporcional ao **índice de Herfindahl–Hirschman**, a soma dos quadrados das participações. Ele vai de $1/n$ (com $n$ firmas iguais) a 1 (monopólio); na prática, é multiplicado por $10\,000$ quando as participações são medidas em pontos percentuais. A fórmula justifica o uso do HHI pelas autoridades de defesa da concorrência, como o Cade, para avaliar fusões: no modelo de Cournot, mais concentração significa margens maiores. Ela também mostra os limites do índice: o que importa é a concentração **e** a elasticidade da demanda, e um mercado concentrado com concorrência de preços à la Bertrand pode ter margens pequenas.
+
+## Pontes {#sec-mic-g05-pontes}
+
+- **Jogos dinâmicos e bayesianos (@sec-mic-m05).** Perfeição em subjogos com informação imperfeita, jogos repetidos e o folk theorem, jogos com informação incompleta e o equilíbrio bayesiano perfeito; a prova do teorema de Nash.
+- **Ponto fixo (@sec-mat-m05).** Os teoremas de Brouwer e Kakutani, que garantem a existência de equilíbrio.
+- **Informação e mecanismos (@sec-mic-m06, @sec-mic-d01).** Sinalização, seleção adversa e o desenho de regras para que o equilíbrio do jogo produza o resultado desejado.
+- **Bens públicos (@sec-mic-g03).** As contribuições voluntárias são um equilíbrio de Nash, e o problema do carona é um dilema dos prisioneiros com muitos jogadores.
+- **Política monetária (@sec-mac-m13).** Inconsistência temporal e credibilidade: o banco central e o público num jogo sequencial, e o valor do compromisso.
+- **Concorrência imperfeita na macro (@sec-mac-m10).** Firmas com poder de mercado e markups, peça central do modelo novo-keynesiano.
+
+## Interativo {#sec-mic-g05-interativo}
+
+::: {.content-visible when-format="html"}
+**Melhores respostas em jogos 2 × 2.** No quadrado, $p$ é a probabilidade de o jogador 1 jogar a primeira linha e $q$ a de o jogador 2 jogar a primeira coluna. A linha azul é a melhor resposta do jogador 1 a cada $q$; a vinho, a do jogador 2 a cada $p$. Os equilíbrios de Nash são as interseções.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof jogoG05 = seletor("jogo", ["dilema dos prisioneiros", "batalha dos sexos", "caça ao cervo", "par ou ímpar", "jogo da galinha"], {valor: "batalha dos sexos"})
+```
+
+```{ojs}
+//| echo: false
+fmtG05 = (v, c) => v.toFixed(c).replace(".", ",")
+matrizG05 = ({
+  "dilema dos prisioneiros": {l: ["C", "D"], c: ["C", "D"], u1: [[3, 0], [5, 1]], u2: [[3, 5], [0, 1]]},
+  "batalha dos sexos": {l: ["F", "B"], c: ["F", "B"], u1: [[2, 0], [0, 1]], u2: [[1, 0], [0, 2]]},
+  "caça ao cervo": {l: ["S", "H"], c: ["S", "H"], u1: [[4, 0], [3, 3]], u2: [[4, 3], [0, 3]]},
+  "par ou ímpar": {l: ["1", "2"], c: ["1", "2"], u1: [[1, -1], [-1, 1]], u2: [[-1, 1], [1, -1]]},
+  "jogo da galinha": {l: ["desviar", "seguir"], c: ["desviar", "seguir"], u1: [[0, -1], [1, -10]], u2: [[0, 1], [-1, -10]]}
+})[jogoG05]
+equilibriosG05 = {
+  const {u1, u2} = matrizG05
+  // diferença de payoff (linha 1 - linha 2) do jogador 1 como função de q
+  const d1 = q => (q * u1[0][0] + (1 - q) * u1[0][1]) - (q * u1[1][0] + (1 - q) * u1[1][1])
+  const d2 = p => (p * u2[0][0] + (1 - p) * u2[1][0]) - (p * u2[0][1] + (1 - p) * u2[1][1])
+  const caminho = (d, troca) => {
+    const a = d(0), b = d(1)
+    const v = x => x > 0 ? 1 : 0
+    let pts
+    if (a * b < 0) {
+      const x = a / (a - b)
+      pts = [[0, v(a)], [x, v(a)], [x, v(b)], [1, v(b)]]
+    } else {
+      const s = Math.abs(a) > 1e-12 ? a : b
+      pts = [[0, v(s)], [1, v(s)]]
+    }
+    return pts.map(([x, y]) => troca ? {q: y, p: x} : {q: x, p: y})
+  }
+  const lista = []
+  for (const i of [0, 1]) for (const j of [0, 1]) {
+    const melhor1 = u1[i][j] >= u1[1 - i][j], melhor2 = u2[i][j] >= u2[i][1 - j]
+    if (melhor1 && melhor2) lista.push({p: 1 - i, q: 1 - j, u: [u1[i][j], u2[i][j]]})
+  }
+  const a1 = d1(0), b1 = d1(1), a2 = d2(0), b2 = d2(1)
+  if (a1 * b1 < 0 && a2 * b2 < 0) {
+    const q = a1 / (a1 - b1), p = a2 / (a2 - b2)
+    const U1 = p * (q * u1[0][0] + (1 - q) * u1[0][1]) + (1 - p) * (q * u1[1][0] + (1 - q) * u1[1][1])
+    const U2 = q * (p * u2[0][0] + (1 - p) * u2[1][0]) + (1 - q) * (p * u2[0][1] + (1 - p) * u2[1][1])
+    lista.push({p, q, u: [U1, U2]})
+  }
+  return {mr1: caminho(d1, false), mr2: caminho(d2, true), lista}
+}
+```
+
+```{ojs}
+//| echo: false
+html`<table style="margin: 0.5em auto; border-collapse: collapse; text-align: center">
+<tr><td></td>${matrizG05.c.map(x => html`<td style="padding: 2px 12px"><b>${x}</b></td>`)}</tr>
+${[0, 1].map(i => html`<tr><td style="padding: 2px 12px"><b>${matrizG05.l[i]}</b></td>${[0, 1].map(j => html`<td style="padding: 2px 12px; border: 1px solid #ccc">${matrizG05.u1[i][j]}, ${matrizG05.u2[i][j]}</td>`)}</tr>`)}
+</table>`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 420, height: 420, grid: true,
+  x: {label: "q = prob. de o jogador 2 jogar a 1ª coluna", domain: [0, 1]},
+  y: {label: "p = prob. de o jogador 1 jogar a 1ª linha", domain: [0, 1]},
+  marks: [
+    Plot.frame(),
+    Plot.line(equilibriosG05.mr1, {x: "q", y: "p", stroke: "#2F5D8A", strokeWidth: 4, strokeOpacity: 0.7}),
+    Plot.line(equilibriosG05.mr2, {x: "q", y: "p", stroke: "#8C2F39", strokeWidth: 2}),
+    Plot.dot(equilibriosG05.lista, {x: "q", y: "p", fill: "black", r: 6})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+md`**Equilíbrios de Nash:** ${equilibriosG05.lista.map(e => `(p = ${fmtG05(e.p, 2)}, q = ${fmtG05(e.q, 2)}), com payoffs (${fmtG05(e.u[0], 2)}; ${fmtG05(e.u[1], 2)})`).join("; ")}.`
+```
+:::
+
+**Cournot com n firmas.** Demanda inversa $P = 100 - Q$ e custo marginal 20. Veja o preço, a quantidade e o peso morto caírem para os valores competitivos à medida que o número de firmas cresce.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof nG05 = controle("número de firmas n", [1, 30], {valor: 2, passo: 1, casas: 0})
+```
+
+```{ojs}
+//| echo: false
+cournotG05 = {
+  const a = 100, c = 20
+  const ponto = n => {
+    const Q = n * (a - c) / (n + 1), P = (a + n * c) / (n + 1)
+    return {n, Q, P, lucro: (P - c) * Q, pm: 0.5 * (P - c) * (a - c - Q), hhi: 10000 / n}
+  }
+  return {serie: d3.range(1, 31).map(ponto), atual: ponto(nG05)}
+}
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 600, height: 280, grid: true,
+  x: {label: "número de firmas", domain: [1, 30]}, y: {label: "preço", domain: [0, 65]},
+  marks: [
+    Plot.ruleY([20], {stroke: "#4A7C59", strokeDasharray: "5,3"}),
+    Plot.ruleY([60], {stroke: "#8C2F39", strokeDasharray: "5,3"}),
+    Plot.line(cournotG05.serie, {x: "n", y: "P", stroke: "#2F5D8A", strokeWidth: 2}),
+    Plot.dot([cournotG05.atual], {x: "n", y: "P", fill: "black", r: 5}),
+    Plot.text([{n: 28, P: 62, t: "monopólio"}, {n: 28, P: 22.5, t: "competitivo"}], {x: "n", y: "P", text: "t", fontSize: 11})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+md`Com ${nG05} firma(s): preço **${fmtG05(cournotG05.atual.P, 2)}**, quantidade ${fmtG05(cournotG05.atual.Q, 2)}, lucro total ${fmtG05(cournotG05.atual.lucro, 1)}, peso morto ${fmtG05(cournotG05.atual.pm, 1)} (o competitivo é 0; o de monopólio, 800). HHI = ${fmtG05(cournotG05.atual.hhi, 0)}; índice de Lerner = ${fmtG05((cournotG05.atual.P - 20) / cournotG05.atual.P, 3)}.`
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+::: {.callout-note}
+A versão on-line deste capítulo traz dois painéis interativos: as melhores respostas e os equilíbrios de Nash (puros e mistos) de cinco jogos 2 × 2 clássicos, e o equilíbrio de Cournot com um número variável de firmas.
+:::
+:::
+
+## Laboratório computacional {#sec-mic-g05-laboratorio}
+
+### Eliminação iterada e equilíbrios puros
+
+Implementamos a eliminação iterada de estratégias estritamente dominadas (por estratégias puras) e a busca exaustiva de equilíbrios de Nash puros num jogo $3 \times 3$.
+
+```{python}
+import itertools
+import numpy as np
+
+U1 = np.array([[4, 1, 3], [3, 0, 2], [2, 5, 1]])   # linhas: jogador 1
+U2 = np.array([[2, 3, 1], [1, 2, 4], [0, 4, 2]])   # colunas: jogador 2
+
+def eliminacao_iterada(U1, U2):
+    L, C = list(range(U1.shape[0])), list(range(U1.shape[1]))
+    mudou = True
+    while mudou:
+        mudou = False
+        for i in L[:]:
+            if any(all(U1[k, j] > U1[i, j] for j in C)
+                   for k in L if k != i):
+                L.remove(i)
+                mudou = True
+        for j in C[:]:
+            if any(all(U2[i, k] > U2[i, j] for i in L)
+                   for k in C if k != j):
+                C.remove(j)
+                mudou = True
+    return L, C
+
+def nash_puros(U1, U2):
+    celulas = itertools.product(range(U1.shape[0]), range(U1.shape[1]))
+    return [(i, j) for i, j in celulas
+            if U1[i, j] == U1[:, j].max()
+            and U2[i, j] == U2[i, :].max()]
+
+print("sobrevivem (linhas, colunas):", eliminacao_iterada(U1, U2))
+print("equilibrios puros:", nash_puros(U1, U2))
+```
+
+### Equilíbrios mistos de jogos 2 × 2
+
+Pelo princípio da indiferença, num jogo $2 \times 2$ sem estratégias dominadas a probabilidade $q$ da coluna é a que iguala os payoffs das duas linhas para o jogador 1, e vice-versa.
+
+```{python}
+def misto_2x2(U1, U2):
+    a = U1[0, 0] - U1[1, 0] - U1[0, 1] + U1[1, 1]
+    b = U2[0, 0] - U2[0, 1] - U2[1, 0] + U2[1, 1]
+    q = (U1[1, 1] - U1[0, 1]) / a          # indiferenca do jogador 1
+    p = (U2[1, 1] - U2[1, 0]) / b          # indiferenca do jogador 2
+    return p, q
+
+jogos = {
+    "batalha dos sexos": (np.array([[2, 0], [0, 1]]),
+                          np.array([[1, 0], [0, 2]])),
+    "par ou impar": (np.array([[1, -1], [-1, 1]]),
+                     np.array([[-1, 1], [1, -1]])),
+    "caca ao cervo": (np.array([[4, 0], [3, 3]]),
+                      np.array([[4, 3], [0, 3]])),
+}
+for nome, (A, B) in jogos.items():
+    p, q = misto_2x2(A, B)
+    print(f"{nome:>18}: p = {p:.4f}, q = {q:.4f}; "
+          f"puros: {nash_puros(A, B)}")
+```
+
+### Indução retroativa numa árvore
+
+Representamos um jogo sequencial como uma árvore aninhada e o resolvemos recursivamente. O exemplo é o jogo da entrada, seguido de uma versão em que o incumbente pode, antes, investir em capacidade, tornando a guerra de preços menos custosa para ele.
+
+```{python}
+def resolve(no):
+    """Devolve (payoffs, plano) por inducao retroativa."""
+    if "payoffs" in no:
+        return no["payoffs"], []
+    j = no["jogador"]
+    melhor = None
+    for acao, filho in no["acoes"].items():
+        v, plano = resolve(filho)
+        if melhor is None or v[j] > melhor[0][j]:
+            melhor = (v, [(no["nome"], acao)] + plano)
+    return melhor
+
+def entrada(lucro_luta, custo=0.0):
+    return {"nome": "E", "jogador": 0, "acoes": {
+        "fora": {"payoffs": (0, 2 - custo)},
+        "entra": {"nome": "I", "jogador": 1, "acoes": {
+            "acomoda": {"payoffs": (1, 1 - custo)},
+            "luta": {"payoffs": (-1, lucro_luta - custo)}}}}}
+
+print("sem compromisso:", resolve(entrada(-1)))
+jogo = {"nome": "I0", "jogador": 1, "acoes": {
+    "nao investe": entrada(-1),
+    "investe": entrada(1.5, custo=0.5)}}   # luta passa a compensar
+print("com investimento:", resolve(jogo))
+```
+
+No segundo jogo, investir em capacidade custa 0,5 ao incumbente, mas torna crível a ameaça de lutar — com a capacidade instalada, lutar dá 1, mais do que acomodar —, e o entrante fica fora: o incumbente obtém 1,5 em vez de 1. É o valor do compromisso.
+
+### Cournot: dinâmica de melhores respostas
+
+Um equilíbrio de Nash não precisa ser o ponto de chegada de um processo de ajuste. No Cournot linear, se todas as firmas respondem simultaneamente às quantidades do período anterior, a dinâmica converge com duas firmas, entra num ciclo com três e, com mais, oscila com amplitude crescente até esbarrar na restrição $q_i \geq 0$.
+
+```{python}
+a, b, c = 100.0, 1.0, 20.0
+
+def dinamica(n, periodos=40, q0=10.0):
+    q = np.full(n, q0)
+    q[0] += 5.0                              # perturbacao
+    trajetoria = []
+    for _ in range(periodos):
+        Q = q.sum()
+        q = np.maximum((a - c - b * (Q - q)) / (2 * b), 0)
+        trajetoria.append(q[0])
+    return np.array(trajetoria)
+
+for n in [2, 3, 4]:
+    eq = (a - c) / (b * (n + 1))
+    print(f"n = {n}: equilibrio {eq:6.3f}; q1 no fim:",
+          np.round(dinamica(n)[-4:], 2))
+```
+
+Com $n$ firmas, a melhor resposta tem inclinação $-1/2$ em relação a cada concorrente e $-(n - 1)/2$ em relação à soma deles: a dinâmica simultânea é estável só se $(n - 1)/2 < 1$.
+
+### Lerner e HHI com custos diferentes
+
+Conferimos a @prp-mic-g05-lerner num Cournot com quatro firmas de custos diferentes e demanda linear.
+
+```{python}
+custos = np.array([10.0, 15.0, 20.0, 30.0])
+n = len(custos)
+P = (a + custos.sum()) / (n + 1)    # Cournot com custos assimetricos
+q = (P - custos) / b
+Q = q.sum()
+s = q / Q
+eps = -P / (b * Q)                           # elasticidade da demanda
+print("participacoes:", np.round(s, 4))
+print("Lerner:  ", np.round((P - custos) / P, 4))
+print("s/|eps|: ", np.round(s / abs(eps), 4))
+print(f"media ponderada {np.sum(s * (P - custos) / P):.4f} "
+      f"= HHI/|eps| {np.sum(s ** 2) / abs(eps):.4f}")
+```
+
+## Aplicação ilustrativa: fusões num mercado de Cournot {#sec-mic-g05-aplicacao}
+
+Os números são **ilustrativos**. Num mercado de Cournot com demanda $P = 100 - Q$, $n$ firmas idênticas de custo marginal 20 e nenhum custo fixo, duas firmas se fundem. Sem ganhos de eficiência, a firma resultante é idêntica às outras, e o mercado passa a ter $n - 1$ firmas. Perguntamos: o preço sobe quanto? A fusão é lucrativa para as firmas que se fundem? E que redução de custo marginal ela precisaria gerar para que o preço não subisse?
+
+```{python}
+import pandas as pd
+from IPython.display import Markdown
+
+a, c = 100.0, 20.0
+preco = lambda n: (a + n * c) / (n + 1)
+lucro_firma = lambda n: ((a - c) / (n + 1)) ** 2
+linhas = []
+for n in range(2, 11):
+    antes, depois = preco(n), preco(n - 1)
+    ganho = lucro_firma(n - 1) - 2 * lucro_firma(n)
+    # custo da firma fundida que mantem o preco
+    c_fusao = ((n + 2) * c - a) / (n + 1)
+    linhas.append({"n": n, "P antes": antes, "P depois": depois,
+                   "ganho da fusao": ganho,
+                   "reducao de custo": c - c_fusao})
+tab = pd.DataFrame(linhas).set_index("n")
+print(tab.round(2).to_string())
+```
+
+```{python}
+br = lambda v, c=1: f"{v:.{c}f}".replace(".", ",")
+linha5 = tab.loc[5]
+Markdown(
+    f"Com cinco firmas, a fusão de duas eleva o preço de "
+    f"{br(linha5['P antes'], 2)} para {br(linha5['P depois'], 2)}, "
+    f"mas o lucro conjunto das duas **cai** "
+    f"{br(-linha5['ganho da fusao'], 1)}: as outras firmas reagem "
+    f"expandindo a produção e ficam com boa parte do ganho. Para que o "
+    f"preço não subisse, o custo marginal da firma fundida teria de "
+    f"cair {br(linha5['reducao de custo'], 2)} — exatamente a "
+    f"margem preço–custo antes da fusão.")
+```
+
+Os dois resultados são clássicos. O primeiro é o **paradoxo das fusões** (Salant, Switzer e Reynolds, 1983): no Cournot linear, uma fusão de duas firmas sem ganhos de eficiência só é lucrativa para elas quando o mercado tem duas firmas — vira monopólio —, porque os rivais aumentam a produção. O segundo diz que, para não prejudicar os consumidores, a fusão precisa gerar uma redução de custo marginal igual à margem pré-fusão, $P - c = (a - c)/(n + 1)$ (@exr-mic-g05-fusao): quanto mais concentrado o mercado, maior a eficiência exigida. É a lógica econômica por trás da análise de atos de concentração: fusões em mercados concentrados precisam demonstrar eficiências grandes, e repassáveis aos preços.
+
+## Exercícios resolvidos {#sec-mic-g05-exercicios}
+
+::: {#exr-mic-g05-eliminacao}
+Resolva por eliminação iterada de estratégias estritamente dominadas o jogo em que o jogador 1 escolhe entre $T$, $M$, $B$ e o jogador 2 entre $L$, $R$, com payoffs $(T, L) = (3, 1)$, $(T, R) = (0, 2)$, $(M, L) = (2, 3)$, $(M, R) = (1, 0)$, $(B, L) = (1, 1)$, $(B, R) = (0, 0)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$B$ é estritamente dominada por $M$ ($2 > 1$ e $1 > 0$) e sai. No jogo restante, $\{T, M\} \times \{L, R\}$, para o jogador 2: contra $T$, $R$ dá 2 e $L$ dá 1; contra $M$, $L$ dá 3 e $R$ dá 0 — nenhuma domina. Para o jogador 1: contra $L$, $T$ dá 3 e $M$ dá 2; contra $R$, $T$ dá 0 e $M$ dá 1 — nenhuma domina. A eliminação para em $\{T, M\} \times \{L, R\}$. Não há equilíbrio puro: em $(T, L)$, o 2 quer $R$; em $(T, R)$, o 1 quer $M$; em $(M, R)$, o 2 quer $L$; em $(M, L)$, o 1 quer $T$. No equilíbrio misto, o jogador 1 joga $T$ com $p$ tal que o 2 fique indiferente: $p + 3(1 - p) = 2p$, $p = 3/4$; o 2 joga $L$ com $q$ tal que $3q = 2q + (1 - q)$, $q = 1/2$.
+:::
+
+::: {#exr-mic-g05-galinha}
+No jogo da galinha, dois motoristas vão um em direção ao outro: desviar dá 0 a quem desvia se o outro também desvia e $-1$ se o outro segue; seguir dá 1 se o outro desvia e $-10$ se os dois seguem. Encontre todos os equilíbrios.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Os equilíbrios puros são (desviar, seguir) e (seguir, desviar): quem segue ganha 1, quem desvia perde 1, e nenhum quer mudar. No misto, se o outro segue com probabilidade $r$, desviar dá $-r$ e seguir dá $(1 - r) - 10r = 1 - 11r$; a indiferença dá $r = 1/10$. Cada motorista segue com probabilidade $1/10$, e a batida acontece com probabilidade $1/100$. Os dois equilíbrios puros são assimétricos, o que dá valor a se comprometer com seguir — jogar fora o volante.
+:::
+
+::: {#exr-mic-g05-assimetrico}
+No Cournot com demanda $P = a - Q$ e custos marginais $c_1, \dots, c_n$, suponha que todas as firmas produzam no equilíbrio. Mostre que $P^* = (a + \sum_ic_i)/(n + 1)$ e $q_i^* = P^* - c_i$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+A condição de primeira ordem da firma $i$ é $a - Q - q_i - c_i = 0$, isto é, $q_i = P - c_i$, com $P = a - Q$. Somando em $i$, $Q = nP - \sum_ic_i$, e $P = a - Q = a - nP + \sum_ic_i$ dá $P^* = (a + \sum_ic_i)/(n + 1)$. A firma mais eficiente produz mais, e todas produzem se $P^* > \max_ic_i$. Com custos iguais, recupera-se a @prp-mic-g05-cournot com $b = 1$.
+:::
+
+::: {#exr-mic-g05-fusao}
+No Cournot do @exr-mic-g05-assimetrico com $n$ firmas de custo $c$, duas se fundem numa firma de custo $c_m$. Mostre que o preço não muda se e somente se $c - c_m = (a - c)/(n + 1)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Antes, $P = (a + nc)/(n + 1)$. Depois, há $n - 1$ firmas: a fundida, de custo $c_m$, e $n - 2$ de custo $c$, e $P' = (a + (n - 2)c + c_m)/n$. Igualando, $c_m = n(a + nc)/(n + 1) - a - (n - 2)c = [(n + 2)c - a]/(n + 1)$, e $c - c_m = (a - c)/(n + 1) = P - c$. A eficiência exigida é a margem pré-fusão.
+:::
+
+::: {#exr-mic-g05-stackelberg}
+No duopólio com $P = a - bQ$ e custo $c$, compare os lucros da líder e da seguidora de Stackelberg com os de Cournot.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Seja $k = (a - c)^2/b$. Em Cournot, cada firma produz $(a - c)/(3b)$, o preço é $c + (a - c)/3$ e o lucro de cada uma é $k/9$. Em Stackelberg, $Q = 3(a - c)/(4b)$, o preço é $c + (a - c)/4$, a líder lucra $\frac{a - c}{4}\cdot\frac{a - c}{2b} = k/8 > k/9$ e a seguidora lucra $\frac{a - c}{4}\cdot\frac{a - c}{4b} = k/16 < k/9$. O consumidor ganha: a quantidade total é maior. Mover-se primeiro é vantajoso em quantidades (substitutos estratégicos); em competição de preços com produtos diferenciados, costuma ser melhor mover-se depois.
+:::
+
+::: {#exr-mic-g05-ultimato}
+No jogo do ultimato, o jogador 1 propõe dividir R$ 10 em múltiplos de R$ 1, dando $x \in \{0, 1, \dots, 10\}$ ao jogador 2, que aceita (e a divisão é feita) ou recusa (e ninguém recebe nada). Encontre os equilíbrios perfeitos em subjogos.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+No último estágio, o jogador 2 aceita qualquer $x \geq 1$ (pois $x > 0$) e é indiferente em $x = 0$. Há dois EPS. Se o 2 aceita $x = 0$, o 1 oferece 0; se o 2 recusa $x = 0$, o 1 oferece 1. Em qualquer caso, o proponente fica com quase tudo. O jogo tem muitos equilíbrios de Nash (o 2 pode "ameaçar" recusar ofertas abaixo de 5, e o 1 oferecer 5), mas essas ameaças não são críveis. Nos experimentos, ofertas baixas costumam ser recusadas — evidência de que os payoffs não são só monetários, e tema da economia comportamental.
+:::
+
+::: {#exr-mic-g05-bertrand-fraca}
+Mostre que, no equilíbrio de Bertrand da @prp-mic-g05-bertrand, cada firma usa uma estratégia fracamente dominada. O que isso diz sobre eliminar estratégias fracamente dominadas?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Cobrar $p = c$ dá lucro zero, qualquer que seja o preço do rival. Cobrar $p' > c$, com $D(p') > 0$, dá lucro $\geq 0$ sempre e positivo quando o rival cobra mais que $p'$. Logo $p'$ domina fracamente $c$. Eliminar estratégias fracamente dominadas eliminaria o único equilíbrio de Nash do jogo, ao contrário do que acontece com a dominância estrita (@prp-mic-g05-eliminacao).
+:::
+
+## Flashcards {#sec-mic-g05-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um jogo na forma normal?
+Jogadores, conjuntos de estratégias e funções de payoff nos perfis de estratégias; as escolhas são simultâneas.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a lição do dilema dos prisioneiros?
+Delatar é estritamente dominante, e o único equilíbrio $(D, D)$ é Pareto-dominado por $(C, C)$: racionalidade individual não garante eficiência coletiva.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um equilíbrio de Nash?
+Um perfil em que a estratégia de cada jogador é melhor resposta às dos outros: ninguém ganha desviando sozinho.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual a relação entre eliminação iterada e equilíbrio de Nash?
+Nenhuma estratégia de equilíbrio é eliminada (dominância estrita); se sobra um único perfil, ele é o único equilíbrio.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o princípio da indiferença?
+Num equilíbrio misto, cada jogador é indiferente entre as estratégias puras do seu suporte; as probabilidades de cada um tornam o **outro** indiferente.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que garante o teorema de Nash?
+Todo jogo finito tem equilíbrio em estratégias mistas (prova por ponto fixo de Kakutani).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é o equilíbrio misto da batalha dos sexos do capítulo?
+Cada um vai ao programa preferido com probabilidade $2/3$; payoff esperado $2/3$, pior que nos equilíbrios puros.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um equilíbrio perfeito em subjogos, e como se encontra?
+Um perfil que é equilíbrio de Nash em todo subjogo; em jogos finitos com informação perfeita, por indução retroativa. Elimina ameaças não críveis.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é o equilíbrio de Cournot com $n$ firmas iguais e demanda linear?
+$q_i = (a - c)/(b(n + 1))$, $P = (a + nc)/(n + 1)$: entre monopólio e concorrência, tendendo a $c$ quando $n \to \infty$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o paradoxo de Bertrand?
+Com produto homogêneo e custos iguais, duas firmas competindo em preços cobram o custo marginal e têm lucro zero.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que ganha a líder de Stackelberg?
+Ao se comprometer com $q_1 = (a - c)/(2b)$, força a seguidora a produzir $(a - c)/(4b)$; lucra mais do que em Cournot.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual a relação entre Lerner e HHI no Cournot?
+$L_i = s_i/\abs{\varepsilon}$ e $\sum_is_iL_i = \mathrm{HHI}/\abs{\varepsilon}$: a margem média cresce com a concentração.
+:::
+
+## Ficha-resumo {#sec-mic-g05-ficha}
+
+::: {.ficha-resumo}
+**Forma normal.** $(N, (S_i), (u_i))$; dominância estrita/fraca; estratégia dominante. Dilema: $(D, D)$ dominante e ineficiente.
+
+**Nash.** $s^*_i \in \mathrm{MR}_i(s^*_{-i})$ para todo $i$. Eliminação iterada (estrita) preserva equilíbrios; sobrevivente único $\Rightarrow$ único equilíbrio. Fraca: depende da ordem e pode eliminar equilíbrios.
+
+**Mistas.** $\sigma_i \in \Delta(S_i)$, payoff esperado. Equilíbrio $\iff$ cada estratégia do suporte é melhor resposta pura (indiferença). Nash: todo jogo finito tem equilíbrio misto (Kakutani). Par ou ímpar $(\frac12, \frac12)$; batalha dos sexos $p = \frac23$, $q = \frac13$.
+
+**Sequenciais.** Árvore, estratégia = plano completo, subjogos. EPS = Nash em todo subjogo; indução retroativa (Kuhn): existe EPS puro, único sem empates. Ameaças não críveis; valor do compromisso.
+
+**Oligopólio.** Cournot ($P = a - bQ$, custo $c$): $q_i = \frac{a - c}{b(n + 1)}$, $P = \frac{a + nc}{n + 1}$; assimétrico: $P = \frac{a + \sum c_i}{n + 1}$, $q_i = P - c_i$ ($b = 1$). Bertrand: $p_1 = p_2 = c$. Stackelberg: $q_1 = \frac{a - c}{2b}$, $q_2 = \frac{a - c}{4b}$. Lerner $L_i = s_i/\abs{\varepsilon}$; $\sum s_iL_i = \mathrm{HHI}/\abs{\varepsilon}$. Fusão: eficiência exigida $= P - c$ pré-fusão.
+:::
+
+## Notas bibliográficas {#sec-mic-g05-notas}
+
+@varian2014 introduz o oligopólio e a teoria dos jogos nos capítulos correspondentes, com os modelos de Cournot, Bertrand e Stackelberg. @osborne2020 apresenta os jogos estratégicos e extensivos com rigor e muitos exemplos econômicos; @fudenberg1991 é a referência avançada, usada na @sec-mic-m05. O equilíbrio leva o nome de John Nash (1950, 1951); o modelo de Cournot é de 1838, a crítica de Bertrand, de 1883, e o modelo de líder e seguidor, de von Stackelberg (1934). O paradoxo das fusões é de Salant, Switzer e Reynolds (1983), e a análise de fusões no modelo de Cournot com eficiências, de Farrell e Shapiro (1990).

@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Graduação]{.nivel .nivel-G} · [planejado]{.status} · `MIC-G02`
+[Graduação]{.nivel .nivel-G} · [rascunho]{.status} · `MIC-G02`
 
 **Pré-requisitos:** @sec-mat-g07 (*Otimização: sem restrições e com restrições de igualdade*)
 
@@ -10,11 +10,674 @@
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mic-g02-motivacao}
 
-1. Tecnologia e funções de produção
-2. Minimização de custos
-3. Maximização de lucro
-4. Curto e longo prazo
+Uma fábrica de cimento decide quantos fornos operar e quantos trabalhadores contratar; um hospital, quantos leitos e quantos enfermeiros; uma lavoura, quanta terra, fertilizante e máquina. Por trás de cada decisão há uma **tecnologia** — o que é possível produzir com cada combinação de insumos — e preços: dos insumos, que a firma paga, e do produto, que ela recebe. Este capítulo estuda a firma competitiva, que toma esses preços como dados.
+
+O problema se resolve em duas etapas. Primeiro, para cada nível de produção, a firma escolhe a combinação de insumos mais barata; o resultado é a **função custo**. Depois, escolhe quanto produzir comparando o preço com o custo marginal; o resultado é a **curva de oferta**. A distinção entre curto prazo, em que alguns insumos estão fixos, e longo prazo, em que tudo se ajusta, explica por que a oferta reage mais ao preço com o passar do tempo, e a entrada e saída de firmas explica por que, no longo prazo, o preço tende ao mínimo do custo médio.
+
+A matemática é a do consumidor (@sec-mic-g01), com papéis trocados: isoquantas no lugar das curvas de indiferença, minimizar custo no lugar de maximizar utilidade. O capítulo desenvolve:
+
+1. funções de produção, retornos de escala e elasticidade de substituição;
+2. a minimização de custos, a função custo e o lema de Shephard;
+3. custo médio e custo marginal;
+4. a maximização de lucro, a curva de oferta e o lema de Hotelling;
+5. curto e longo prazo: a envoltória e o princípio de Le Chatelier;
+6. a entrada livre e a oferta da indústria.
+
+## Tecnologia e funções de produção {#sec-mic-g02-tecnologia}
+
+::: {#def-mic-g02-producao}
+## Função de produção
+Uma **função de produção** $f: \R^n_+ \to \R_+$ dá a maior quantidade de produto que se obtém com o vetor de insumos $\vb x$. A **isoquanta** de nível $y$ é $\{\vb x : f(\vb x) = y\}$. Com $f$ diferenciável, o **produto marginal** do insumo $i$ é $f_i = \partial f/\partial x_i$, e, com dois insumos e $f_2 > 0$, a **taxa técnica de substituição** é $\mathrm{TTS} = f_1/f_2$. A tecnologia tem **retornos constantes de escala** se $f(t\vb x) = tf(\vb x)$ para todo $t > 0$, **crescentes** se $f(t\vb x) > tf(\vb x)$ e **decrescentes** se $f(t\vb x) < tf(\vb x)$, para todo $t > 1$ e todo $\vb x$ com $f(\vb x) > 0$.
 :::
+
+Pela mesma conta da @prp-mic-g01-tms, $-\mathrm{TTS}$ é a inclinação da isoquanta: a TTS diz quanto do insumo 2 pode ser dispensado quando se usa uma unidade adicional do insumo 1, mantendo a produção. Retornos de escala dizem o que acontece quando **todos** os insumos crescem na mesma proporção; produtos marginais decrescentes, o que acontece quando **um** insumo cresce e os outros ficam fixos. São propriedades diferentes: a Cobb–Douglas $x_1^{0{,}6}x_2^{0{,}6}$ tem produtos marginais decrescentes e retornos crescentes.
+
+::: {#prp-mic-g02-homogenea}
+## Tecnologias homogêneas
+Seja $f$ diferenciável e homogênea de grau $k > 0$: $f(t\vb x) = t^kf(\vb x)$ para $t > 0$. Então:
+
+(a) os retornos de escala são crescentes, constantes ou decrescentes conforme $k > 1$, $k = 1$ ou $k < 1$;
+
+(b) cada produto marginal $f_i$ é homogêneo de grau $k - 1$, e a TTS é homogênea de grau zero: é constante ao longo de cada raio que sai da origem;
+
+(c) $\sum_i x_if_i(\vb x) = kf(\vb x)$.
+:::
+
+::: {.proof}
+Para (a), $f(t\vb x) = t^kf(\vb x)$ é maior, igual ou menor que $tf(\vb x)$ para $t > 1$ conforme $t^{k-1}$ seja maior, igual ou menor que 1. Para (b), derivando $f(t\vb x) = t^kf(\vb x)$ em relação a $x_i$, $tf_i(t\vb x) = t^kf_i(\vb x)$, isto é, $f_i(t\vb x) = t^{k-1}f_i(\vb x)$; a TTS é razão de duas funções homogêneas do mesmo grau. A parte (c) é o teorema de Euler (@thm-mat-g06-euler).
+:::
+
+A parte (c) tem uma leitura distributiva. Com retornos constantes e insumos pagos pelo valor do produto marginal ($w_i = pf_i$, como veremos), a remuneração dos insumos esgota a receita: $\sum_i w_ix_i = p\sum_i x_if_i = pf(\vb x)$, e não sobra lucro. Com retornos crescentes, pagar cada insumo pelo seu produto marginal custaria **mais** do que a receita.
+
+::: {#def-mic-g02-sigma}
+## Elasticidade de substituição
+Com dois insumos, a **elasticidade de substituição** é
+$$
+\sigma \defeq \frac{\dd\log(x_2/x_1)}{\dd\log\mathrm{TTS}},
+$$
+calculada ao longo de uma isoquanta: a variação percentual da intensidade $x_2/x_1$ quando a TTS varia 1%.
+:::
+
+Com $\sigma$ grande, uma pequena mudança no preço relativo dos insumos leva a firma a mudar muito a proporção em que os usa; com $\sigma = 0$, a proporção é fixa.
+
+::: {#exm-mic-g02-tecnologias}
+## Quatro tecnologias
+(a) **Cobb–Douglas:** $f = Ax_1^ax_2^b$, $a, b > 0$, homogênea de grau $a + b$. TTS $= \frac{a}{b}\frac{x_2}{x_1}$, logo $\log(x_2/x_1) = \log\mathrm{TTS} + \log(b/a)$ e $\sigma = 1$.
+
+(b) **Proporções fixas (Leontief):** $f = \min\{x_1/a_1, x_2/a_2\}$: uma unidade de produto exige $a_1$ do insumo 1 e $a_2$ do insumo 2. $\sigma = 0$.
+
+(c) **Linear:** $f = a_1x_1 + a_2x_2$: os insumos são substitutos perfeitos, $\sigma = \infty$.
+
+(d) **CES:** $f = (a_1x_1^{\rho} + a_2x_2^{\rho})^{k/\rho}$, $\rho < 1$, $\rho \neq 0$, homogênea de grau $k$, com $\sigma = 1/(1 - \rho)$ (como no @exr-mic-g01-ces).
+:::
+
+## Minimização de custos {#sec-mic-g02-custos}
+
+A firma compra os insumos a preços $\vb w \gg \vb 0$, que toma como dados.
+
+::: {#def-mic-g02-custo}
+## Função custo e demandas condicionadas
+Para $y$ no conjunto de produções possíveis, a **função custo** é
+$$
+c(\vb w, y) \defeq \min\{\vb w\T\vb x : \vb x \in \R^n_+,\ f(\vb x) \geq y\},
+$$ {#eq-mic-g02-pmc}
+e o conjunto das soluções, $x(\vb w, y)$, são as **demandas condicionadas** de insumos — condicionadas ao nível de produção.
+:::
+
+Se $f$ é contínua e $y = f(\bar{\vb x})$ para algum $\bar{\vb x}$, o problema tem solução: basta minimizar no conjunto compacto $\{\vb x \geq \vb 0 : f(\vb x) \geq y,\ \vb w\T\vb x \leq \vb w\T\bar{\vb x}\}$. Se $f$ é estritamente crescente e contínua, a restrição vale com igualdade no ótimo: com $f(\vb x^*) > y$ e $\vb x^* \neq \vb 0$, reduzir um pouco $\vb x^*$ ainda produziria $y$ a custo menor.
+
+::: {#thm-mic-g02-otimalidade}
+## Condições de otimalidade para o custo
+Sejam $f$ contínua, estritamente crescente e quase-côncava, $\vb w \gg \vb 0$, e $\vb x^*$ com $f(\vb x^*) = y > 0$, em que $f$ é diferenciável com $\nabla f(\vb x^*) \neq \vb 0$.
+
+(a) Se $\vb x^* \gg \vb 0$ resolve (@eq-mic-g02-pmc), existe $\mu > 0$ com $\vb w = \mu\nabla f(\vb x^*)$; com dois insumos, $\mathrm{TTS}(\vb x^*) = w_1/w_2$.
+
+(b) Se existe $\mu > 0$ com $w_i \geq \mu f_i(\vb x^*)$ para todo $i$, com igualdade quando $x^*_i > 0$, então $\vb x^*$ resolve (@eq-mic-g02-pmc).
+:::
+
+::: {.proof}
+Para (a), $\vb x^*$ é mínimo local de $\vb w\T\vb x$ sujeito a $f(\vb x) = y$ — a restrição vale com igualdade no ótimo, como acabamos de ver —, e o gradiente da restrição não se anula. Pelo teorema de Lagrange (@thm-mat-g07-lagrange), $\vb w = \mu\nabla f(\vb x^*)$ para algum $\mu$, que é positivo porque $\vb w \gg \vb 0$ e $\nabla f \geq \vb 0$. Para (b), seja $\vb x'$ com $f(\vb x') \geq y = f(\vb x^*)$. Pelo @lem-mic-g01-gradiente, $\nabla f(\vb x^*)\T(\vb x' - \vb x^*) \geq 0$. Usando $w_ix'_i \geq \mu f_ix'_i$ e $w_ix^*_i = \mu f_ix^*_i$,
+$$
+\vb w\T\vb x' - \vb w\T\vb x^* \geq \mu\sum_i f_i(x'_i - x^*_i) = \mu\,\nabla f(\vb x^*)\T(\vb x' - \vb x^*) \geq 0 .
+$$
+:::
+
+A tangência $\mathrm{TTS} = w_1/w_2$ diz que a taxa a que a tecnologia permite trocar os insumos é igual à taxa a que o mercado os troca; de forma equivalente, $f_1/w_1 = f_2/w_2$: o último real gasto em cada insumo rende o mesmo produto. O multiplicador $\mu$ é o **custo marginal**: pelo @thm-mat-g07-multiplicador, $\partial c/\partial y = \mu$.
+
+::: {#exm-mic-g02-custo-cd}
+## Custo Cobb–Douglas
+Seja $f = x_1^ax_2^b$. A tangência $\frac{a}{b}\frac{x_2}{x_1} = \frac{w_1}{w_2}$ dá $x_2 = \frac{b}{a}\frac{w_1}{w_2}x_1$, e a isoquanta $x_1^ax_2^b = y$ fixa a escala. Com $k = a + b$,
+$$
+x_1(\vb w, y) = y^{1/k}\left(\frac{a\,w_2}{b\,w_1}\right)^{b/k}, \qquad c(\vb w, y) = k\,y^{1/k}\left(\frac{w_1}{a}\right)^{a/k}\left(\frac{w_2}{b}\right)^{b/k} .
+$$
+A participação de cada insumo no custo é constante: $w_1x_1/c = a/k$. A conta está no laboratório; a forma geral da dependência em $y$ vem da @prp-mic-g02-homotetica.
+:::
+
+::: {#prp-mic-g02-custo}
+## Propriedades da função custo
+Seja $f$ contínua e estritamente crescente. Para cada $y$ fixo:
+
+(a) $c(\vb w, y)$ é homogênea de grau 1 em $\vb w$, e $x(\vb w, y)$ é homogênea de grau 0 em $\vb w$;
+
+(b) $c$ é não decrescente em cada $w_i$ e em $y$;
+
+(c) $c$ é côncava em $\vb w$;
+
+(d) **lema de Shephard:** se $x(\bar{\vb w}, y)$ é um único vetor $\bar{\vb x}$ e $c(\cdot, y)$ é diferenciável em $\bar{\vb w}$, então $\partial c/\partial w_i(\bar{\vb w}, y) = \bar x_i$;
+
+(e) **lei da demanda condicionada:** se $\vb x \in x(\vb w, y)$ e $\vb x' \in x(\vb w', y)$, então $(\vb w' - \vb w)\T(\vb x' - \vb x) \leq 0$.
+:::
+
+::: {.proof}
+Para (a), multiplicar $\vb w$ por $t > 0$ multiplica o objetivo por $t$ e não muda o conjunto viável, logo não muda as soluções. Para (b), se $\vb w' \geq \vb w$, então $(\vb w')\T\vb x' \geq \vb w\T\vb x' \geq c(\vb w, y)$ para a solução $\vb x'$ em $\vb w'$; e aumentar $y$ encolhe o conjunto viável.
+
+Para (c), sejam $\vb w'' = t\vb w + (1 - t)\vb w'$ e $\vb x''$ uma solução em $\vb w''$. Como $\vb x''$ é viável para os três vetores de preços,
+$$
+c(\vb w'', y) = t\,\vb w\T\vb x'' + (1 - t)\,(\vb w')\T\vb x'' \geq t\,c(\vb w, y) + (1 - t)\,c(\vb w', y) .
+$$
+
+Para (d), $\bar{\vb x}$ é viável a quaisquer preços, logo $g(\vb w) \defeq \vb w\T\bar{\vb x} - c(\vb w, y) \geq 0$ para todo $\vb w \gg \vb 0$, com $g(\bar{\vb w}) = 0$. Então $\bar{\vb w}$ é ponto de mínimo de $g$ no aberto $\R^n_{++}$, e $\nabla g(\bar{\vb w}) = \vb 0$ (@thm-mat-g07-cpo): $\bar{\vb x} - \nabla_{\vb w}c(\bar{\vb w}, y) = \vb 0$.
+
+Para (e), pela otimalidade de cada escolha, $\vb w\T\vb x \leq \vb w\T\vb x'$ e $(\vb w')\T\vb x' \leq (\vb w')\T\vb x$. Somando, $\vb w\T(\vb x - \vb x') + (\vb w')\T(\vb x' - \vb x) \leq 0$, isto é, $(\vb w' - \vb w)\T(\vb x' - \vb x) \leq 0$.
+:::
+
+O lema de Shephard diz que aumentar o preço de um insumo encarece a produção, na margem, exatamente na quantidade usada dele: o efeito de substituir o insumo por outros é de segunda ordem, porque a firma já estava no ótimo. Combinado com a concavidade, dá as propriedades das demandas condicionadas: se $c$ é de classe $C^2$, $\partial x_i/\partial w_i = \partial^2c/\partial w_i^2 \leq 0$ — a demanda condicionada nunca sobe com o próprio preço — e $\partial x_i/\partial w_j = \partial x_j/\partial w_i$, pelo teorema de Schwarz (@thm-mat-g06-schwarz). A simetria não tem nada de óbvio: diz que o efeito do salário sobre o uso de capital é igual ao efeito do custo do capital sobre o uso de trabalho.
+
+::: {#prp-mic-g02-homotetica}
+## Custo com tecnologia homogênea
+Se $f$ é homogênea de grau $k > 0$, então $c(\vb w, y) = y^{1/k}c(\vb w, 1)$ e $x(\vb w, y) = y^{1/k}x(\vb w, 1)$.
+:::
+
+::: {.proof}
+Para $y > 0$, $f(\vb x) \geq y \iff f(y^{-1/k}\vb x) = f(\vb x)/y \geq 1$. Logo $\vb x$ é viável para $y$ se e somente se $\vb z = y^{-1/k}\vb x$ é viável para 1, e $\vb w\T\vb x = y^{1/k}\vb w\T\vb z$. Minimizar em $\vb x$ equivale a minimizar em $\vb z$, e as soluções se correspondem por $\vb x = y^{1/k}\vb z$.
+:::
+
+Com retornos constantes ($k = 1$), o custo é linear em $y$: $c(\vb w, y) = y\,c(\vb w, 1)$, e o custo por unidade não depende da escala. Com retornos decrescentes, o custo cresce mais que proporcionalmente; com crescentes, menos.
+
+## Custo médio e custo marginal {#sec-mic-g02-curvas}
+
+Fixados os preços dos insumos, escrevemos $c(y)$. O **custo médio** é $\mathrm{CMe}(y) = c(y)/y$ e o **custo marginal** é $\mathrm{CMg}(y) = c'(y)$. No curto prazo, quando parte dos insumos está fixa, $c(y) = \mathrm{CF} + \mathrm{CV}(y)$, a soma de um **custo fixo**, que não depende de $y$, e de um **custo variável**, com $\mathrm{CV}(0) = 0$; o **custo variável médio** é $\mathrm{CVMe}(y) = \mathrm{CV}(y)/y$.
+
+::: {#prp-mic-g02-cme-cmg}
+## O custo marginal corta o custo médio no mínimo
+Seja $c$ diferenciável em $(0, \infty)$. Então
+$$
+\mathrm{CMe}'(y) = \frac{\mathrm{CMg}(y) - \mathrm{CMe}(y)}{y} .
+$$
+O custo médio cai onde o custo marginal está abaixo dele e sobe onde está acima; num mínimo interior do custo médio, $\mathrm{CMg} = \mathrm{CMe}$. O mesmo vale para $\mathrm{CVMe}$, com $\mathrm{CMg} = \mathrm{CV}'$. Se a tecnologia é homogênea de grau $k$, $\mathrm{CMe}(y) = c(\vb w, 1)\,y^{1/k - 1}$, decrescente, constante ou crescente conforme os retornos sejam crescentes, constantes ou decrescentes.
+:::
+
+::: {.proof}
+Pela regra do quociente, $(c/y)' = (c'y - c)/y^2 = (c' - c/y)/y$. Como $y > 0$, o sinal de $\mathrm{CMe}'$ é o de $\mathrm{CMg} - \mathrm{CMe}$, e, num mínimo interior, $\mathrm{CMe}' = 0$ (@thm-mat-g03-fermat). Para $\mathrm{CVMe}$, a conta é a mesma com $\mathrm{CV}$ no lugar de $c$, e $\mathrm{CV}' = c'$ porque $\mathrm{CF}$ é constante. A última afirmação segue da @prp-mic-g02-homotetica.
+:::
+
+É a aritmética das médias: a nota de uma prova acima da média sobe a média. A forma de **U** do custo médio, comum nos livros, combina um custo fixo, que se dilui com a escala, com custos variáveis que, a partir de algum ponto, crescem mais que a produção. O mínimo do custo médio é a **escala eficiente**.
+
+## Maximização de lucro e oferta {#sec-mic-g02-lucro}
+
+A firma vende o produto ao preço $p > 0$.
+
+::: {#def-mic-g02-lucro}
+## Função lucro
+A **função lucro** é $\pi(p, \vb w) \defeq \sup_{\vb x \geq \vb 0}\,[pf(\vb x) - \vb w\T\vb x]$. Quando o máximo é atingido num único ponto, $\vb x(p, \vb w)$ são as **demandas de insumos** (não condicionadas) e $y(p, \vb w) = f(\vb x(p, \vb w))$ é a **oferta** da firma.
+:::
+
+Como para cada $y$ o melhor é produzir ao menor custo, $\pi(p, \vb w) = \sup_{y \geq 0}\,[py - c(\vb w, y)]$: maximizar lucro é escolher a quantidade, dado o custo. Num ótimo interior com $c$ diferenciável, $p = \mathrm{CMg}(y)$ — o preço é igual ao custo marginal —, e a condição de segunda ordem exige $\mathrm{CMg}'(y) \geq 0$ (@prp-mat-g03-segunda-ordem): a firma competitiva opera onde o custo marginal é não decrescente. Em termos dos insumos, a condição é $pf_i = w_i$: cada insumo é usado até que o **valor do seu produto marginal** iguale seu preço.
+
+::: {#prp-mic-g02-fechamento}
+## Oferta de curto prazo e decisão de fechar
+Seja $c(y) = \mathrm{CF} + \mathrm{CV}(y)$, em que o custo fixo $\mathrm{CF}$ é incorrido mesmo que a firma não produza. Então produzir $y > 0$ é pelo menos tão bom quanto fechar ($y = 0$) se e somente se $p \geq \mathrm{CVMe}(y)$. Em particular, se $p < \inf_{y > 0}\mathrm{CVMe}(y)$, a firma fecha; e, se $p > \mathrm{CVMe}(y)$ para algum $y > 0$, ela produz.
+:::
+
+::: {.proof}
+O lucro de produzir $y > 0$ é $py - \mathrm{CF} - \mathrm{CV}(y)$; o de fechar é $-\mathrm{CF}$. O primeiro é pelo menos o segundo se e somente se $py \geq \mathrm{CV}(y)$, isto é, $p \geq \mathrm{CVMe}(y)$.
+:::
+
+O custo fixo, já incorrido, não afeta a decisão: ele é **afundado**. A curva de oferta de curto prazo é, portanto, o trecho crescente da curva de custo marginal acima do mínimo do custo variável médio. No longo prazo, todos os custos são evitáveis, e a firma só produz se $p \geq \mathrm{CMe}$.
+
+A função lucro tem propriedades parecidas com as da função custo, e o mesmo argumento as demonstra.
+
+::: {#thm-mic-g02-hotelling}
+## Propriedades da função lucro e lema de Hotelling
+Suponha $\pi(p, \vb w)$ finita. Então:
+
+(a) $\pi$ é homogênea de grau 1 em $(p, \vb w)$, não decrescente em $p$ e não crescente em cada $w_i$;
+
+(b) $\pi$ é convexa em $(p, \vb w)$;
+
+(c) **lema de Hotelling:** se o ótimo em $(\bar p, \bar{\vb w})$ é único, com oferta $\bar y$ e demandas $\bar{\vb x}$, e $\pi$ é diferenciável ali, então
+$$
+\frac{\partial\pi}{\partial p}(\bar p, \bar{\vb w}) = \bar y, \qquad \frac{\partial\pi}{\partial w_i}(\bar p, \bar{\vb w}) = -\bar x_i .
+$$
+:::
+
+::: {.proof}
+Para (a), multiplicar $(p, \vb w)$ por $t > 0$ multiplica o lucro de cada plano por $t$; e o lucro de cada plano $\vb x$ é crescente em $p$ e não crescente em $\vb w$, propriedades que passam ao supremo. Para (b), $\pi$ é o supremo, sobre $\vb x$, das funções $(p, \vb w) \mapsto pf(\vb x) - \vb w\T\vb x$, que são lineares em $(p, \vb w)$; o supremo de uma família de funções convexas é convexo: para $\vb q = (p, \vb w)$, $\vb q'$ e $t \in [0, 1]$, cada plano tem lucro, em $t\vb q + (1 - t)\vb q'$, igual a $t$ vezes o lucro em $\vb q$ mais $(1 - t)$ vezes o lucro em $\vb q'$, que é no máximo $t\pi(\vb q) + (1 - t)\pi(\vb q')$. Para (c), o plano $\bar{\vb x}$ é viável a quaisquer preços, logo $h(p, \vb w) \defeq \pi(p, \vb w) - [p\bar y - \vb w\T\bar{\vb x}] \geq 0$, com igualdade em $(\bar p, \bar{\vb w})$. Esse é um mínimo de $h$ num aberto, e o gradiente de $h$ se anula ali.
+:::
+
+::: {#cor-mic-g02-lei-oferta}
+## Lei da oferta
+Se $(y, \vb x)$ é ótimo a preços $(p, \vb w)$ e $(y', \vb x')$ a preços $(p', \vb w')$, então
+$$
+(p' - p)(y' - y) - (\vb w' - \vb w)\T(\vb x' - \vb x) \geq 0 .
+$$
+Em particular, a oferta não diminui quando o preço do produto sobe, e a demanda de um insumo não aumenta quando seu preço sobe (com os demais preços fixos).
+:::
+
+::: {.proof}
+Pela otimalidade, $py - \vb w\T\vb x \geq py' - \vb w\T\vb x'$ e $p'y' - (\vb w')\T\vb x' \geq p'y - (\vb w')\T\vb x$. Somando as duas desigualdades e reorganizando, obtemos a afirmação. Com $\vb w' = \vb w$, ela dá $(p' - p)(y' - y) \geq 0$; com $p' = p$ e só $w_i$ mudando, $(w'_i - w_i)(x'_i - x_i) \leq 0$.
+:::
+
+Diferentemente da demanda do consumidor, a oferta da firma **não tem efeito renda**: não existe "oferta de Giffen". A razão é que a firma maximiza uma quantidade em reais, sem restrição orçamentária. Com retornos constantes de escala, o problema de lucro é degenerado: pela @prp-mic-g02-homotetica, $py - c(\vb w, y) = y\,[p - c(\vb w, 1)]$, que é zero para todo $y$ se $p = c(\vb w, 1)$, ilimitado se $p > c(\vb w, 1)$, e maximizado em $y = 0$ se $p < c(\vb w, 1)$. A escala de cada firma fica indeterminada, e só a da indústria se define pelo mercado.
+
+## Curto e longo prazo {#sec-mic-g02-prazos}
+
+No curto prazo, alguns insumos — instalações, máquinas — não podem ser ajustados. Com dois insumos e o segundo fixo em $\bar x_2$, o **custo de curto prazo** é
+$$
+c_s(y; \bar x_2) \defeq \min\{w_1x_1 + w_2\bar x_2 : f(x_1, \bar x_2) \geq y\},
+$$
+e o custo de longo prazo é $c(y) = \min_{x_2}c_s(y; x_2)$, porque no longo prazo a firma escolhe também $x_2$.
+
+::: {#thm-mic-g02-envoltoria}
+## Envoltória e princípio de Le Chatelier
+Para todo $y$ e todo $\bar x_2$, $c(y) \leq c_s(y; \bar x_2)$. Se $\bar x_2$ é o uso ótimo de longo prazo do insumo 2 para produzir $\bar y$, vale a igualdade em $\bar y$. Se $c$ e $c_s(\cdot\,; \bar x_2)$ são diferenciáveis em $\bar y$, então
+$$
+c'(\bar y) = c_s'(\bar y; \bar x_2),
+$$
+e, se são de classe $C^2$, $c_s''(\bar y; \bar x_2) \geq c''(\bar y)$.
+:::
+
+::: {.proof}
+A desigualdade vem de que o longo prazo minimiza sobre um conjunto maior. No ponto $\bar y$, a escolha $\bar x_2$ é a de longo prazo, logo os dois custos coincidem. Então $h(y) \defeq c_s(y; \bar x_2) - c(y) \geq 0$ tem mínimo em $\bar y$, com $h(\bar y) = 0$, e as condições necessárias de primeira e segunda ordem (@thm-mat-g03-fermat, @prp-mat-g03-segunda-ordem) dão $h'(\bar y) = 0$ e $h''(\bar y) \geq 0$.
+:::
+
+A curva de custo de longo prazo é a **envoltória inferior** das curvas de curto prazo, uma para cada tamanho de planta, e toca cada uma delas no nível de produção para o qual aquela planta é a ideal. Ali, os custos marginais de curto e de longo prazo coincidem, mas o de curto prazo é **mais inclinado**. Como a oferta é dada por $p = \mathrm{CMg}$, a resposta da produção a uma variação do preço, perto de $\bar y$, é $\dd y/\dd p = 1/c''$ no longo prazo e $1/c_s''$ no curto prazo: a oferta de longo prazo é **mais elástica**. É o **princípio de Le Chatelier**: quanto mais variáveis a firma pode ajustar, maior a resposta a um choque.
+
+## Entrada livre e oferta da indústria {#sec-mic-g02-industria}
+
+Com um número fixo $J$ de firmas, a **oferta da indústria** ao preço $p$ é a soma das ofertas individuais, $Y(p) = \sum_{j=1}^J y_j(p)$. No longo prazo, firmas entram quando há lucro e saem quando há prejuízo.
+
+::: {#prp-mic-g02-entrada}
+## Preço de longo prazo com entrada livre
+Suponha que todas as firmas, existentes e potenciais, tenham a mesma função custo de longo prazo $c(y)$, com custo médio que atinge o mínimo $\underline c = \mathrm{CMe}(y_e) > 0$ na escala eficiente $y_e$, e ignore o fato de o número de firmas ser inteiro. Num equilíbrio de longo prazo — em que nenhuma firma ativa tem prejuízo e nenhuma firma de fora lucraria entrando — com produção positiva, o preço é $p = \underline c$, e toda firma ativa produz numa escala em que $\mathrm{CMe} = \underline c$.
+:::
+
+::: {.proof}
+Se $p > \underline c$, uma firma de fora que entrasse produzindo $y_e$ teria lucro $(p - \underline c)\,y_e > 0$; logo não há equilíbrio. Se $p < \underline c$, toda firma ativa, produzindo $y > 0$, tem lucro $(p - \mathrm{CMe}(y))\,y \leq (p - \underline c)\,y < 0$ e preferiria sair. Logo $p = \underline c$, e uma firma ativa com lucro não negativo precisa de $\mathrm{CMe}(y) \leq p = \underline c$, ou seja, $\mathrm{CMe}(y) = \underline c$.
+:::
+
+A oferta de longo prazo da indústria é, então, **horizontal** ao preço $\underline c$: qualquer quantidade é ofertada a esse preço, pelo número de firmas necessário. Um aumento da demanda eleva o preço no curto prazo, gera lucros, atrai entrantes e, no fim, só aumenta o número de firmas. A previsão depende de os custos não mudarem com o tamanho da indústria; se a entrada encarece algum insumo escasso (terra, mão de obra especializada), a oferta de longo prazo passa a ser crescente.
+
+## Pontes {#sec-mic-g02-pontes}
+
+- **Consumidor (@sec-mic-g01, @sec-mic-m01).** A minimização de custos é o problema dual do consumidor; a função dispêndio tem as mesmas propriedades da função custo, inclusive o lema de Shephard.
+- **Mercados (@sec-mic-g03).** A oferta da indústria encontra a demanda no equilíbrio parcial, e o excedente do produtor é a área acima da oferta.
+- **Equilíbrio geral (@sec-mic-m03).** A firma que maximiza lucro a preços dados é a peça de produção do equilíbrio walrasiano; os conjuntos de produção generalizam as funções de produção.
+- **Crescimento e ciclos (@sec-mac-g02, @sec-mac-m07).** A Cobb–Douglas com retornos constantes é a função de produção agregada do modelo de Solow, e as condições $f_K = r$, $f_L = w$ determinam os preços dos fatores nos modelos RBC.
+- **Investimento (@sec-mac-m05).** O ajuste lento do capital, que aqui separa curto e longo prazo, é modelado explicitamente pelos custos de ajustamento e pelo $q$ de Tobin.
+- **Estática comparativa (@sec-mat-m04).** O lema de Shephard, o de Hotelling e a envoltória de curto e longo prazo são casos do teorema do envelope.
+
+## Interativo {#sec-mic-g02-interativo}
+
+::: {.content-visible when-format="html"}
+**Custos de curto e longo prazo.** A firma usa capital $K$ e trabalho $L$, com $y = K^{k/2}L^{k/2}$ e preços dos insumos iguais a 1, e tem um custo quase-fixo $F$, evitável no longo prazo. No curto prazo, o capital está fixo em $\bar K$. O gráfico mostra os custos médio e marginal de longo prazo, CMe (LP) e CMg (LP), e os de curto prazo para a planta $\bar K$, CMe (CP) e CMg (CP). Mova $\bar K$ e veja a curva de curto prazo tocar a de longo prazo; mova o preço e compare as quantidades ofertadas.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof kG02 = controle("rendimentos de escala k", [0.5, 0.95], {valor: 0.8, passo: 0.05, casas: 2})
+viewof fixoG02 = controle("custo quase-fixo F", [0, 30], {valor: 10, passo: 1, casas: 0})
+viewof kbarG02 = controle("capital de curto prazo K̄", [1, 20], {valor: 5, passo: 0.5, casas: 1})
+viewof precoG02 = controle("preço do produto p", [1, 12], {valor: 5, passo: 0.1, casas: 1})
+```
+
+```{ojs}
+//| echo: false
+fmtG02 = (v, c) => v.toFixed(c).replace(".", ",")
+custosG02 = {
+  const k = kG02, a = k / 2, b = k / 2, F = fixoG02, Kb = kbarG02
+  const C0 = k * Math.pow(1 / a, a / k) * Math.pow(1 / b, b / k)
+  const cLP = y => F + C0 * Math.pow(y, 1 / k)
+  const cmgLP = y => (C0 / k) * Math.pow(y, 1 / k - 1)
+  const cCP = y => F + Kb + Math.pow(y / Math.pow(Kb, a), 1 / b)
+  const cmgCP = y => (1 / b) * Math.pow(y, 1 / b - 1) * Math.pow(Kb, -a / b)
+  const pts = d3.range(1, 601).map(i => 0.25 * i)
+  const linhas = pts.flatMap(y => [
+    {y, v: cLP(y) / y, s: "CMe (LP)"}, {y, v: cmgLP(y), s: "CMg (LP)"},
+    {y, v: cCP(y) / y, s: "CMe (CP)"}, {y, v: cmgCP(y), s: "CMg (CP)"}])
+  const p = precoG02
+  const yLP = Math.pow(p * k / C0, k / (1 - k))
+  const lucroLP = p * yLP - cLP(yLP)
+  const yCP = Math.pow(p * b * Math.pow(Kb, a / b), b / (1 - b))
+  const lucroCP = p * yCP - cCP(yCP)
+  const ytan = Math.pow(Kb, k)   // com a = b e preços iguais, K*(y) = y^(1/k)
+  return {linhas, yLP: lucroLP >= 0 ? yLP : 0, lucroLP: Math.max(lucroLP, 0),
+          yCP, lucroCP, ytan, eLP: k / (1 - k), eCP: b / (1 - b)}
+}
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 380, grid: true,
+  x: {label: "produção y", domain: [0, Math.min(Math.max(30, 1.15 * Math.max(custosG02.yLP, custosG02.yCP)), 150)]},
+  y: {label: "R$ por unidade", domain: [0, 15]},
+  color: {legend: true, domain: ["CMe (LP)", "CMg (LP)", "CMe (CP)", "CMg (CP)"], range: ["#2F5D8A", "#8C2F39", "#4A7C59", "#B7791F"]},
+  marks: [
+    Plot.line(custosG02.linhas, {x: "y", y: "v", stroke: "s", strokeWidth: 2, clip: true}),
+    Plot.ruleY([precoG02], {stroke: "#5B6770", strokeDasharray: "5,3"}),
+    Plot.ruleX([custosG02.ytan], {stroke: "#4A7C59", strokeOpacity: 0.4}),
+    Plot.dot([{y: custosG02.yLP, v: precoG02}, {y: custosG02.yCP, v: precoG02}], {x: "y", y: "v", fill: "black", r: 4})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+md`Ao preço ${fmtG02(precoG02, 1)}: produção de longo prazo **${fmtG02(custosG02.yLP, 2)}** (lucro ${fmtG02(custosG02.lucroLP, 2)}); produção de curto prazo com a planta atual **${fmtG02(custosG02.yCP, 2)}** (lucro ${fmtG02(custosG02.lucroCP, 2)}). A planta atual é a ideal para produzir ${fmtG02(custosG02.ytan, 2)} (linha vertical verde), onde as curvas de curto e longo prazo se tocam. Elasticidade-preço da oferta: ${fmtG02(custosG02.eLP, 2)} no longo prazo e ${fmtG02(custosG02.eCP, 2)} no curto prazo.`
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+::: {.callout-note}
+A versão on-line deste capítulo traz um painel interativo com as curvas de custo médio e marginal de curto e longo prazo de uma firma Cobb–Douglas, a tangência entre elas e as ofertas correspondentes.
+:::
+:::
+
+## Laboratório computacional {#sec-mic-g02-laboratorio}
+
+### A função custo Cobb–Douglas
+
+Resolvemos a minimização de custos simbolicamente. Em logaritmos, $X_i = \log x_i$, a tangência e a isoquanta da Cobb–Douglas são equações **lineares**, o que facilita o trabalho do SymPy. Conferimos a fórmula do @exm-mic-g02-custo-cd, o lema de Shephard e a homogeneidade.
+
+```{python}
+import sympy as sp
+
+w1, w2, y, a, b = sp.symbols("w1 w2 y a b", positive=True)
+X1, X2 = sp.symbols("X1 X2", real=True)   # logaritmos dos insumos
+tang = sp.Eq(sp.log(a) - sp.log(b) + X2 - X1, sp.log(w1) - sp.log(w2))
+isoq = sp.Eq(a * X1 + b * X2, sp.log(y))
+s = sp.solve([tang, isoq], [X1, X2], dict=True)[0]
+x1 = sp.simplify(sp.exp(s[X1]))
+x2 = sp.simplify(sp.exp(s[X2]))
+custo = sp.simplify(w1 * x1 + w2 * x2)
+k = a + b
+formula = k * y**(1/k) * (w1/a)**(a/k) * (w2/b)**(b/k)
+iguais = lambda e: sp.simplify(sp.powsimp(
+    sp.expand_power_base(e, force=True), force=True))
+print("x1(w, y) =", x1)
+print("custo / formula do texto =", iguais(custo / formula))
+print("Shephard dc/dw1 - x1 =", sp.simplify(sp.diff(custo, w1) - x1))
+t = sp.symbols("t", positive=True)
+print("c(t w, y) / c(w, y) =",
+      iguais(custo.subs({w1: t * w1, w2: t * w2}) / custo))
+```
+
+### Minimização numérica com uma CES
+
+Para uma CES com retornos constantes, $f = (\sum_i a_ix_i^{\rho})^{1/\rho}$, o custo unitário é $c(\vb w, 1) = (\sum_i a_i^{\sigma}w_i^{1-\sigma})^{1/(1-\sigma)}$ (@exr-mic-g02-ces-custo). Conferimos a fórmula com um otimizador, e com ela o lema de Shephard, a lei da demanda condicionada e a simetria $\partial x_1/\partial w_2 = \partial x_2/\partial w_1$.
+
+```{python}
+import numpy as np
+from scipy import optimize
+
+a_ces, rho = np.array([0.5, 0.5]), -1.0          # sigma = 0,5
+sig = 1 / (1 - rho)
+
+def f_ces(x):
+    return (a_ces @ np.maximum(x, 1e-12) ** rho) ** (1 / rho)
+
+def custo_ces(w, y):
+    return y * np.sum(a_ces**sig * w**(1 - sig)) ** (1 / (1 - sig))
+
+def demanda_ces(w, y):                           # Shephard
+    return y * custo_ces(w, 1)**sig * a_ces**sig * w**(-sig)
+
+def demanda_numerica(w, y):
+    restr = {"type": "ineq", "fun": lambda x: f_ces(x) - y}
+    res = optimize.minimize(lambda x: w @ x, x0=np.array([y, y]),
+                            constraints=restr, method="SLSQP",
+                            bounds=[(1e-9, None)] * 2,
+                            options={"ftol": 1e-13, "maxiter": 500})
+    return res.x
+
+w, y0 = np.array([1.0, 2.0]), 10.0
+print("numerica:", np.round(demanda_numerica(w, y0), 4),
+      " formula:", np.round(demanda_ces(w, y0), 4))
+h = 1e-6
+e1, e2 = np.array([h, 0]), np.array([0, h])
+dc_dw1 = (custo_ces(w + e1, y0) - custo_ces(w - e1, y0)) / (2 * h)
+print(f"dc/dw1 = {dc_dw1:.6f} = x1 = {demanda_ces(w, y0)[0]:.6f}")
+w_novo = np.array([1.5, 2.0])
+dif = (w_novo - w) @ (demanda_ces(w_novo, y0) - demanda_ces(w, y0))
+print(f"(w' - w)(x' - x) = {dif:.5f}")
+dx1_dw2 = (demanda_ces(w + e2, y0)[0]
+           - demanda_ces(w - e2, y0)[0]) / (2 * h)
+dx2_dw1 = (demanda_ces(w + e1, y0)[1]
+           - demanda_ces(w - e1, y0)[1]) / (2 * h)
+print(f"dx1/dw2 = {dx1_dw2:.5f}, dx2/dw1 = {dx2_dw1:.5f}")
+```
+
+### Lucro, oferta e o lema de Hotelling
+
+Com $f = K^{0{,}3}L^{0{,}5}$ (retornos decrescentes), maximizamos o lucro numericamente e comparamos a derivada da função lucro em relação a $p$ com a oferta.
+
+```{python}
+def plano_otimo(p, w):
+    lucro = lambda z: -(p * np.exp(z[0])**0.3 * np.exp(z[1])**0.5
+                        - w @ np.exp(z))
+    res = optimize.minimize(lucro, x0=np.zeros(2), method="BFGS",
+                            options={"gtol": 1e-10})
+    x = np.exp(res.x)
+    return -res.fun, x[0]**0.3 * x[1]**0.5, x
+
+w = np.array([1.0, 1.0])
+for p in [2.0, 4.0, 8.0]:
+    pi, y_ot, x = plano_otimo(p, w)
+    dpi = (plano_otimo(p + 1e-4, w)[0]
+           - plano_otimo(p - 1e-4, w)[0]) / 2e-4
+    print(f"p = {p}: lucro {pi:8.4f}, oferta {y_ot:8.4f}, "
+          f"dpi/dp {dpi:8.4f}")
+```
+
+A oferta cresce com elasticidade constante: com $f$ homogênea de grau $k = 0{,}8$, a @prp-mic-g02-homotetica dá $\mathrm{CMg} \propto y^{1/k - 1}$, e $p = \mathrm{CMg}$ implica $y \propto p^{k/(1-k)} = p^4$.
+
+### Le Chatelier: a oferta de curto prazo é menos elástica
+
+Fixamos o capital no nível ótimo de longo prazo para $p = 4$ e comparamos as ofertas de curto e de longo prazo quando o preço varia.
+
+```{python}
+_, y_lp, x_lp = plano_otimo(4.0, w)
+K_fixo = x_lp[0]
+
+def oferta_curto(p, K=K_fixo, w_L=1.0):
+    # max_L p K^0.3 L^0.5 - w_L L  =>  L = (0.5 p K^0.3 / w_L)^2
+    L = (0.5 * p * K**0.3 / w_L) ** 2
+    return K**0.3 * L**0.5
+
+print(" p    oferta LP   oferta CP")
+for p in [3.0, 3.5, 4.0, 4.5, 5.0]:
+    y_lp_p = plano_otimo(p, w)[1]
+    print(f"{p:.1f}   {y_lp_p:9.4f}   {oferta_curto(p):9.4f}")
+```
+
+As duas ofertas coincidem em $p = 4$, onde a planta é a ideal; a de longo prazo cresce com elasticidade 4, e a de curto prazo, só com elasticidade $0{,}5/(1 - 0{,}5) = 1$.
+
+## Aplicação ilustrativa: um choque de demanda no curto e no longo prazo {#sec-mic-g02-aplicacao}
+
+Os números desta seção são **ilustrativos**, escolhidos para tornar as contas transparentes. Uma indústria tem firmas idênticas com custo de longo prazo $c(y) = 100 + 10y + y^2$, em que o custo de 100 é evitável no longo prazo e afundado no curto prazo. A demanda de mercado é $D(p) = 2000 - 20p$. Partimos do equilíbrio de longo prazo e aumentamos a demanda em 30%.
+
+```{python}
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import graficos
+
+graficos.estilo()
+F, a_c, b_c = 100.0, 10.0, 1.0
+cme = lambda q: F / q + a_c + b_c * q
+y_e = np.sqrt(F / b_c)                     # escala eficiente
+p_lp = cme(y_e)                            # minimo do custo medio
+oferta_firma = lambda p: np.maximum((p - a_c) / (2 * b_c), 0)
+D0 = lambda p: 2000 - 20 * p
+D1 = lambda p: 1.3 * D0(p)
+J0 = D0(p_lp) / y_e                        # numero inicial de firmas
+p_cp = optimize.brentq(lambda p: J0 * oferta_firma(p) - D1(p), 0, 100)
+y_cp = oferta_firma(p_cp)
+lucro_cp = p_cp * y_cp - (F + a_c * y_cp + b_c * y_cp**2)
+J1 = D1(p_lp) / y_e
+print(f"escala eficiente {y_e:.1f}, preco de longo prazo {p_lp:.2f}")
+print(f"inicio: {J0:.0f} firmas, quantidade {D0(p_lp):.0f}")
+print(f"curto prazo: preco {p_cp:.2f}, cada firma {y_cp:.2f}, "
+      f"lucro {lucro_cp:.2f}")
+print(f"longo prazo: {J1:.0f} firmas, preco {p_lp:.2f}, "
+      f"quantidade {D1(p_lp):.0f}")
+```
+
+```{python}
+q = np.linspace(1, 4000, 400)
+P = lambda Dq, scale: (2000 * scale - Dq) / (20 * scale)
+fig, ax = plt.subplots(figsize=(7, 3.6))
+ax.plot(q, P(q, 1.0), color=graficos.PALETA["azul"],
+        label="demanda inicial")
+ax.plot(q, P(q, 1.3), color=graficos.PALETA["vinho"],
+        label="demanda nova")
+ax.plot(q, a_c + 2 * b_c * q / J0, color=graficos.PALETA["verde"],
+        label=f"oferta de curto prazo ({J0:.0f} firmas)")
+ax.axhline(p_lp, color=graficos.PALETA["ambar"], ls="--",
+           label="oferta de longo prazo")
+ax.plot([D0(p_lp), J0 * y_cp, D1(p_lp)], [p_lp, p_cp, p_lp], "o",
+        color="black")
+ax.set_xlim(0, 3500)
+ax.set_ylim(0, 110)
+ax.set_xlabel("quantidade")
+ax.set_ylabel("preço")
+ax.legend(frameon=False, fontsize=8)
+graficos.fonte(ax, "Calibração ilustrativa.")
+fig.tight_layout()
+plt.show()
+```
+
+```{python}
+br = lambda v, c=1: f"{v:.{c}f}".replace(".", ",")
+Markdown(
+    f"No curto prazo, as {J0:.0f} firmas existentes respondem ao "
+    f"aumento da demanda subindo o preço de {br(p_lp, 0)} para "
+    f"{br(p_cp, 2)} e produzindo {br(y_cp, 2)} unidades cada, acima "
+    f"da escala eficiente de {br(y_e, 0)}; o lucro de cada uma é "
+    f"{br(lucro_cp, 2)}. O lucro atrai entrantes até que o preço "
+    f"volte ao mínimo do custo médio, {br(p_lp, 0)}: no longo prazo, "
+    f"a indústria tem {J1:.0f} firmas, cada uma na escala eficiente, "
+    "e todo o aumento da demanda vira aumento da quantidade.")
+```
+
+O exercício mostra os dois prazos da @prp-mic-g02-entrada: a oferta de curto prazo da indústria é inclinada, porque cada firma sobe pelo seu custo marginal; a de longo prazo é horizontal, porque a quantidade se ajusta pelo número de firmas. Na prática, o número de firmas é inteiro, a entrada leva tempo e os custos dos entrantes nem sempre são iguais aos dos incumbentes; com custos diferentes, as firmas mais eficientes têm lucro mesmo no longo prazo — uma **renda** do fator escasso que as torna mais eficientes.
+
+## Exercícios resolvidos {#sec-mic-g02-exercicios}
+
+::: {#exr-mic-g02-leontief}
+Encontre a função custo e as demandas condicionadas para $f = \min\{x_1/a_1, x_2/a_2\}$. Elas dependem dos preços dos insumos?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Produzir $y$ exige $x_1 \geq a_1y$ e $x_2 \geq a_2y$, e usar mais do que isso só aumenta o custo. Logo $x_i(\vb w, y) = a_iy$ e $c(\vb w, y) = (a_1w_1 + a_2w_2)\,y$. As demandas condicionadas não dependem dos preços, coerente com $\sigma = 0$; o lema de Shephard vale: $\partial c/\partial w_i = a_iy$. A função custo é linear (logo côncava) em $\vb w$.
+:::
+
+::: {#exr-mic-g02-linear}
+Encontre a função custo para $f = x_1 + 2x_2$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Uma unidade de produto custa $w_1$ com o insumo 1 e $w_2/2$ com o insumo 2. A firma usa só o mais barato: $c(\vb w, y) = y\min\{w_1, w_2/2\}$. A função é côncava (mínimo de funções lineares) e não é diferenciável onde $w_1 = w_2/2$, exatamente onde a demanda condicionada não é única — o lema de Shephard precisa da unicidade.
+:::
+
+::: {#exr-mic-g02-retornos}
+Para $f = x_1^ax_2^b$, mostre que o custo médio é decrescente, constante ou crescente em $y$ conforme $a + b$ seja maior, igual ou menor que 1, e que a oferta de uma firma competitiva só está bem definida no último caso.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pelo @exm-mic-g02-custo-cd, $c = Ky^{1/k}$ com $k = a + b$ e $K > 0$; o custo médio é $Ky^{1/k - 1}$, cujo expoente é negativo, nulo ou positivo conforme $k > 1$, $k = 1$ ou $k < 1$. O lucro $py - Ky^{1/k}$: se $k > 1$, o expoente $1/k < 1$ faz o lucro crescer sem limite (o custo cresce menos que a receita); se $k = 1$, o lucro é $(p - K)y$, ilimitado se $p > K$, nulo para todo $y$ se $p = K$ e máximo só em $y = 0$ se $p < K$; se $k < 1$, o lucro é estritamente côncavo em $y$ e $p = (K/k)y^{1/k - 1}$ dá a oferta $y = (pk/K)^{k/(1-k)}$, com elasticidade $k/(1 - k)$.
+:::
+
+::: {#exr-mic-g02-curto-longo}
+Para $f = K^{1/2}L^{1/2}$, com preços $r$ (capital) e $w$ (trabalho), calcule o custo de longo prazo, o custo de curto prazo com $K = \bar K$, e verifique a tangência do @thm-mic-g02-envoltoria.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pelo @exm-mic-g02-custo-cd com $a = b = 1/2$ ($k = 1$): $c(y) = 2y\sqrt{wr}$, com $K^*(y) = y\sqrt{w/r}$. No curto prazo, $L = y^2/\bar K$ e $c_s(y) = r\bar K + wy^2/\bar K$. A planta $\bar K$ é ideal para $\bar y = \bar K\sqrt{r/w}$. Ali, $c_s(\bar y) = r\bar K + w\bar K r/w = 2r\bar K$ e $c(\bar y) = 2\bar K\sqrt{r/w}\sqrt{wr} = 2r\bar K$: iguais. Os custos marginais são $c_s'(\bar y) = 2w\bar y/\bar K = 2\sqrt{wr} = c'(\bar y)$, e $c_s'' = 2w/\bar K > 0 = c''$: o custo marginal de curto prazo é mais inclinado.
+:::
+
+::: {#exr-mic-g02-oferta}
+Uma firma tem $c(y) = 100 + 10y + y^2$. Encontre a oferta de curto prazo (custo fixo afundado) e a de longo prazo (custo fixo evitável).
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\mathrm{CMg} = 10 + 2y$, $\mathrm{CVMe} = 10 + y$ (mínimo 10, quando $y \to 0$) e $\mathrm{CMe} = 100/y + 10 + y$, com mínimo 30 em $y = 10$. No curto prazo, a firma produz $y = (p - 10)/2$ para $p \geq 10$ e fecha abaixo disso. No longo prazo, produz $y = (p - 10)/2$ se $p \geq 30$ (onde $y \geq 10$) e sai do mercado se $p < 30$. Entre 10 e 30, a firma produz no curto prazo com prejuízo, menor do que o custo fixo que perderia fechando.
+:::
+
+::: {#exr-mic-g02-euler}
+Com $f$ de retornos constantes, insumos pagos pelo valor do produto marginal e $f = AK^{\alpha}L^{1-\alpha}$, mostre que a participação do capital na renda é $\alpha$, quaisquer que sejam os preços.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+A condição $r = pf_K = p\alpha AK^{\alpha-1}L^{1-\alpha} = p\alpha f/K$ dá $rK = \alpha\,pf$: o capital recebe a fração $\alpha$ da receita, e o trabalho, $1 - \alpha$; pela @prp-mic-g02-homogenea, as duas somam a receita toda. A constância das participações é a propriedade que torna a Cobb–Douglas a função de produção padrão dos modelos de crescimento (@sec-mac-g02); se a participação do trabalho varia muito ao longo do tempo, isso é evidência de $\sigma \neq 1$.
+:::
+
+::: {#exr-mic-g02-concavidade}
+Explique, sem contas, por que a função custo é côncava em $\vb w$ e dê a intuição econômica.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Se a firma **não** mudasse os insumos quando os preços mudam, o custo seria linear em $\vb w$: $\vb w\T\bar{\vb x}$. Como ela pode reotimizar, o custo verdadeiro fica sempre abaixo dessa reta (com igualdade no ponto de partida), e a função custo fica abaixo de todas as suas "tangentes": é côncava. A curvatura mede o ganho de poder substituir — o mesmo argumento da compensação de Slutsky contra a hicksiana na @sec-mic-g01.
+:::
+
+::: {#exr-mic-g02-ces-custo}
+Mostre que a função custo da CES $f = (\sum_i a_ix_i^{\rho})^{1/\rho}$, $\rho < 1$, $\rho \neq 0$, é $c(\vb w, y) = y\,(\sum_i a_i^{\sigma}w_i^{1-\sigma})^{1/(1-\sigma)}$, com $\sigma = 1/(1 - \rho)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Como $f$ tem retornos constantes, basta o caso $y = 1$ (@prp-mic-g02-homotetica). A condição $w_i = \mu f_i$ com $f_i = a_ix_i^{\rho-1}f^{1-\rho}$ dá, em $f = 1$, $x_i = (w_i/(\mu a_i))^{1/(\rho-1)} = (\mu a_i/w_i)^{\sigma}$. Na isoquanta, $\sum_i a_ix_i^{\rho} = 1$; como $\rho\sigma = \sigma - 1$, isso é $\mu^{\sigma-1}\sum_i a_i^{\sigma}w_i^{1-\sigma} = 1$, isto é, $\mu = (\sum_i a_i^{\sigma}w_i^{1-\sigma})^{1/(1-\sigma)}$. O custo é $\sum_i w_ix_i = \mu^{\sigma}\sum_i a_i^{\sigma}w_i^{1-\sigma} = \mu^{\sigma}\mu^{1-\sigma} = \mu$: no ótimo de uma tecnologia com retornos constantes, o custo unitário é igual ao custo marginal, como deve ser. Com $\sigma \to 0$, o custo unitário tende a $\sum_i w_i$, o da Leontief $\min_i x_i$ (@exr-mic-g02-leontief com $a_i = 1$).
+:::
+
+## Flashcards {#sec-mic-g02-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual a diferença entre retornos de escala e produtividade marginal decrescente?
+Retornos de escala: todos os insumos crescem na mesma proporção. Produto marginal decrescente: um insumo cresce, os demais fixos. $x_1^{0{,}6}x_2^{0{,}6}$ tem os dois decrescentes e retornos crescentes.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é a elasticidade de substituição, e quanto vale nas tecnologias usuais?
+$\sigma = \dd\log(x_2/x_1)/\dd\log\mathrm{TTS}$. Cobb–Douglas 1; Leontief 0; linear $\infty$; CES $1/(1 - \rho)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a condição de minimização de custos com dois insumos?
+$\mathrm{TTS} = f_1/f_2 = w_1/w_2$, ou $f_1/w_1 = f_2/w_2$; o multiplicador é o custo marginal.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as propriedades da função custo em $\vb w$?
+Homogênea de grau 1, não decrescente, côncava, e $\partial c/\partial w_i = x_i(\vb w, y)$ (lema de Shephard).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se prova o lema de Shephard?
+$\vb w\T\bar{\vb x} - c(\vb w, y) \geq 0$ para todo $\vb w$, com igualdade em $\bar{\vb w}$: mínimo interior, gradiente nulo.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como fica a função custo de uma tecnologia homogênea de grau $k$?
+$c(\vb w, y) = y^{1/k}c(\vb w, 1)$: linear em $y$ com retornos constantes.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que o custo marginal corta o custo médio no mínimo deste?
+$\mathrm{CMe}' = (\mathrm{CMg} - \mathrm{CMe})/y$: o médio cai quando o marginal está abaixo e sobe quando está acima.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a curva de oferta de curto prazo de uma firma competitiva?
+O trecho crescente do custo marginal acima do mínimo do custo variável médio. Custos fixos afundados não importam.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o lema de Hotelling?
+$\partial\pi/\partial p = y$ e $\partial\pi/\partial w_i = -x_i$; a função lucro é convexa e homogênea de grau 1 em $(p, \vb w)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que não existe "oferta de Giffen"?
+A firma maximiza lucro, sem restrição orçamentária: não há efeito renda. A lei da oferta, $(p' - p)(y' - y) \geq 0$, vem só da otimalidade.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o princípio de Le Chatelier para a firma?
+O custo de longo prazo é a envoltória dos de curto prazo; no ponto de tangência, os custos marginais coincidem e o de curto prazo é mais inclinado: a oferta de longo prazo é mais elástica.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é o preço de longo prazo com entrada livre e firmas idênticas?
+O mínimo do custo médio; cada firma ativa produz na escala eficiente, e a oferta de longo prazo da indústria é horizontal.
+:::
+
+## Ficha-resumo {#sec-mic-g02-ficha}
+
+::: {.ficha-resumo}
+**Tecnologia.** $y = f(\vb x)$; isoquantas; $\mathrm{TTS} = f_1/f_2$. Retornos de escala: $f(t\vb x) \gtreqless tf(\vb x)$, $t > 1$. Homogênea de grau $k$: $f_i$ de grau $k - 1$, TTS constante nos raios, $\sum x_if_i = kf$. $\sigma = \dd\log(x_2/x_1)/\dd\log\mathrm{TTS}$: CD 1, Leontief 0, linear $\infty$, CES $1/(1 - \rho)$.
+
+**Custo.** $c(\vb w, y) = \min\{\vb w\T\vb x : f(\vb x) \geq y\}$; ótimo: $\vb w = \mu\nabla f$, $\mathrm{TTS} = w_1/w_2$ (suficiente com $f$ quase-côncava); $\mu = \partial c/\partial y$. $c$ homogênea de grau 1, não decrescente e côncava em $\vb w$; Shephard $\partial c/\partial w_i = x_i$; $(\vb w' - \vb w)\T(\vb x' - \vb x) \leq 0$; $\partial x_i/\partial w_j$ simétrica. CD: $c = k\,y^{1/k}(w_1/a)^{a/k}(w_2/b)^{b/k}$. Homogênea: $c = y^{1/k}c(\vb w, 1)$.
+
+**Curvas.** $\mathrm{CMe}' = (\mathrm{CMg} - \mathrm{CMe})/y$; $\mathrm{CMg} = \mathrm{CMe}$ no mínimo (escala eficiente). $c = \mathrm{CF} + \mathrm{CV}$.
+
+**Lucro.** $\pi(p, \vb w) = \max\,[pf(\vb x) - \vb w\T\vb x] = \max_y\,[py - c(y)]$; $p = \mathrm{CMg}$ com $\mathrm{CMg}' \geq 0$; $pf_i = w_i$. Curto prazo: produz se $p \geq \mathrm{CVMe}$. $\pi$ convexa, homogênea de grau 1; Hotelling $\pi_p = y$, $\pi_{w_i} = -x_i$; lei da oferta. Retornos constantes: lucro 0 ou $\infty$.
+
+**Prazos.** $c(y) \leq c_s(y; \bar x_2)$, igualdade e tangência em $\bar y$; $c_s'' \geq c''$ (Le Chatelier: oferta de longo prazo mais elástica). Entrada livre: $p = \min\mathrm{CMe}$, oferta de longo prazo horizontal.
+:::
+
+## Notas bibliográficas {#sec-mic-g02-notas}
+
+@varian2014 trata o tema nos capítulos sobre tecnologia, maximização de lucro, minimização de custos, curvas de custo, oferta da firma e oferta da indústria. Para a versão com conjuntos de produção gerais, a função lucro e a dualidade completa, veja @mwg1995 [cap. 5] e @jehle2011 [cap. 3]. O princípio de Le Chatelier foi trazido da termodinâmica para a economia por Samuelson, nos *Foundations of Economic Analysis* (1947); o lema de Shephard é de 1953, e o de Hotelling, de 1932.

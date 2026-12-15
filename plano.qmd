@@ -12,11 +12,11 @@ Legenda de status: ○ planejado · ◔ rascunho · ◑ em revisão · ● compl
 | Matemática | 22 | 8 | 10 | 4 | 10 | 0 |
 | Probabilidade e Estatística | 16 | 6 | 6 | 4 | 12 | 0 |
 | Computação | 11 | 3 | 4 | 4 | 0 | 0 |
-| Microfundamentos | 12 | 5 | 6 | 1 | 0 | 0 |
+| Microfundamentos | 12 | 5 | 6 | 1 | 6 | 0 |
 | Econometria | 30 | 9 | 11 | 10 | 1 | 0 |
 | Macroeconomia | 33 | 10 | 13 | 10 | 0 | 0 |
 | Finanças | 24 | 8 | 9 | 7 | 0 | 0 |
-| **Total** | **148** | 49 | 59 | 40 | 23 | 0 |
+| **Total** | **148** | 49 | 59 | 40 | 29 | 0 |
 
 ## Trilhas de leitura
 
@@ -181,12 +181,12 @@ A microeconomia que a macro e as finanças pressupõem: escolha individual, ince
 
 | Código | Nível | Capítulo | Pré-requisitos | Status |
 |:--|:--|:--|:--|:--|
-| MIC-G01 | G | [Escolha do consumidor e demanda](partes/04-microfundamentos/mic-g01-escolha-do-consumidor-e-demanda.qmd) | MAT-G07 | ○ planejado |
-| MIC-G02 | G | [Produção, custos e a firma](partes/04-microfundamentos/mic-g02-producao-custos-e-a-firma.qmd) | MAT-G07 | ○ planejado |
-| MIC-G03 | G | [Mercados competitivos e bem-estar](partes/04-microfundamentos/mic-g03-mercados-competitivos-e-bem-estar.qmd) | MIC-G01, MIC-G02 | ○ planejado |
-| MIC-G04 | G | [Escolha intertemporal](partes/04-microfundamentos/mic-g04-escolha-intertemporal.qmd) | MIC-G01 | ○ planejado |
-| MIC-G05 | G | [Introdução à teoria dos jogos](partes/04-microfundamentos/mic-g05-introducao-a-teoria-dos-jogos.qmd) | MIC-G01 | ○ planejado |
-| MIC-M01 | M | [Teoria do consumidor](partes/04-microfundamentos/mic-m01-teoria-do-consumidor.qmd) | MIC-G01, MAT-M04 | ○ planejado |
+| MIC-G01 | G | [Escolha do consumidor e demanda](partes/04-microfundamentos/mic-g01-escolha-do-consumidor-e-demanda.qmd) | MAT-G07 | ◔ rascunho |
+| MIC-G02 | G | [Produção, custos e a firma](partes/04-microfundamentos/mic-g02-producao-custos-e-a-firma.qmd) | MAT-G07 | ◔ rascunho |
+| MIC-G03 | G | [Mercados competitivos e bem-estar](partes/04-microfundamentos/mic-g03-mercados-competitivos-e-bem-estar.qmd) | MIC-G01, MIC-G02 | ◔ rascunho |
+| MIC-G04 | G | [Escolha intertemporal](partes/04-microfundamentos/mic-g04-escolha-intertemporal.qmd) | MIC-G01 | ◔ rascunho |
+| MIC-G05 | G | [Introdução à teoria dos jogos](partes/04-microfundamentos/mic-g05-introducao-a-teoria-dos-jogos.qmd) | MIC-G01 | ◔ rascunho |
+| MIC-M01 | M | [Teoria do consumidor](partes/04-microfundamentos/mic-m01-teoria-do-consumidor.qmd) | MIC-G01, MAT-M04 | ◔ rascunho |
 | MIC-M02 | M | [Escolha sob incerteza](partes/04-microfundamentos/mic-m02-escolha-sob-incerteza.qmd) | MIC-M01, EST-G03 | ○ planejado |
 | MIC-M03 | M | [Equilíbrio geral e teoremas do bem-estar](partes/04-microfundamentos/mic-m03-equilibrio-geral-e-teoremas-do-bem-estar.qmd) | MIC-M01, MAT-M05 | ○ planejado |
 | MIC-M04 | M | [Equilíbrio geral com tempo e incerteza](partes/04-microfundamentos/mic-m04-equilibrio-geral-com-tempo-e-incerteza.qmd) | MIC-M03, MIC-M02 | ○ planejado |

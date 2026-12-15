@@ -16,6 +16,8 @@ Este apêndice fixa a notação usada em **todo** o livro. Quando um capítulo p
 
 **Tempo em macroeconomia.** Estoques são datados pelo período em que estão **disponíveis para uso**: $k_t$ é o capital usado na produção em $t$ (escolhido em $t-1$); $a_{t+1}$ são os ativos levados de $t$ para $t+1$. Fluxos são datados pelo período em que ocorrem. Expectativas condicionais à informação disponível em $t$: $\E_t[\,\cdot\,] \defeq \E[\,\cdot \mid \Filt_t]$.
 
+**Ortantes e desigualdades entre vetores.** $\R^n_+ \defeq \{\vb x \in \R^n : x_i \geq 0 \text{ para todo } i\}$ e $\R^n_{++} \defeq \{\vb x : x_i > 0 \text{ para todo } i\}$. Entre vetores, $\vb x \geq \vb y$ significa $x_i \geq y_i$ para todo $i$, e $\vb x \gg \vb y$, $x_i > y_i$ para todo $i$. Em microeconomia, $\succsim$ é uma relação de preferência, com parte estrita $\succ$ e indiferença $\sim$.
+
 **Definições.** "$\defeq$" define o lado esquerdo pelo direito. "$\iff$" e "se, e somente se" são equivalentes.
 
 **Números naturais.** $\N = \{1, 2, 3, \dots\}$ e $\N_0 \defeq \N \cup \{0\}$; $I_n \defeq \{1, \dots, n\}$.

@@ -296,38 +296,38 @@
  "MIC-G01": {
   "titulo": "Escolha do consumidor e demanda",
   "nivel": "G",
-  "status": "planejado",
-  "no_pdf": false
+  "status": "rascunho",
+  "no_pdf": true
  },
  "MIC-G02": {
   "titulo": "Produção, custos e a firma",
   "nivel": "G",
-  "status": "planejado",
-  "no_pdf": false
+  "status": "rascunho",
+  "no_pdf": true
  },
  "MIC-G03": {
   "titulo": "Mercados competitivos e bem-estar",
   "nivel": "G",
-  "status": "planejado",
-  "no_pdf": false
+  "status": "rascunho",
+  "no_pdf": true
  },
  "MIC-G04": {
   "titulo": "Escolha intertemporal",
   "nivel": "G",
-  "status": "planejado",
-  "no_pdf": false
+  "status": "rascunho",
+  "no_pdf": true
  },
  "MIC-G05": {
   "titulo": "Introdução à teoria dos jogos",
   "nivel": "G",
-  "status": "planejado",
-  "no_pdf": false
+  "status": "rascunho",
+  "no_pdf": true
  },
  "MIC-M01": {
   "titulo": "Teoria do consumidor",
   "nivel": "M",
-  "status": "planejado",
-  "no_pdf": false
+  "status": "rascunho",
+  "no_pdf": true
  },
  "MIC-M02": {
   "titulo": "Escolha sob incerteza",

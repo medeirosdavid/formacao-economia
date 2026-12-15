@@ -34,6 +34,12 @@ from formacao import dados
 tab = dados.sidra("t/1737/n1/all/v/63/p/last%2012")   # parâmetros copiados do SIDRA
 ```
 
+Tabelas do SIDRA já usadas no livro:
+
+| Tabela | Conteúdo | Parâmetros usados |
+|:--|:--|:--|
+| 7060 | IPCA por grupos, subgrupos, itens e subitens, desde jan/2020: variação mensal (v63) e peso mensal (v66) | `c315`: 7169 (índice geral), 7170 (alimentação e bebidas), 7445, 7486, 7558, 7625, 7660, 7712, 7766, 7786 (demais grupos) |
+
 ## Outras fontes úteis
 
 | Fonte | Conteúdo | Acesso |

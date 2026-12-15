@@ -2,25 +2,577 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Graduação]{.nivel .nivel-G} · [planejado]{.status} · `MIC-G04`
+[Graduação]{.nivel .nivel-G} · [rascunho]{.status} · `MIC-G04`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mic-g01 (*Escolha do consumidor e demanda*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Escolha do consumidor e demanda* (MIC-G01)
-:::
 
 **Leituras principais:** @varian2014
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mic-g04-motivacao}
 
-1. Restrição orçamentária intertemporal
-2. Taxa de juros e poupança
-3. Modelo de Fisher
-4. Valor presente e decisões de investimento
+Toda decisão de poupar é uma escolha entre consumir hoje e consumir amanhã. Quem guarda parte do salário para a aposentadoria, quem financia um carro, quem decide se faz um curso que só renderá daqui a anos e a empresa que avalia uma nova fábrica estão todos comparando valores em datas diferentes. A ponte entre as datas é a **taxa de juros**: ela é o preço do consumo presente em termos de consumo futuro.
+
+Este capítulo mostra que a escolha intertemporal é o problema do consumidor da @sec-mic-g01 com outra interpretação: os "bens" são consumo em períodos diferentes, a restrição orçamentária diz que o valor presente do consumo não pode exceder o valor presente da renda, e a condição de tangência vira a **equação de Euler**, a relação mais usada da macroeconomia moderna. A mesma estrutura, com uma tecnologia de investimento, dá o **teorema da separação de Fisher**: com um mercado de crédito perfeito, a decisão de investir não depende da paciência de quem investe — basta maximizar o valor presente líquido.
+
+O capítulo desenvolve:
+
+1. a restrição orçamentária intertemporal e o valor presente;
+2. preferências intertemporais, a equação de Euler e a elasticidade de substituição intertemporal;
+3. o efeito da taxa de juros sobre a poupança: substituição, renda e riqueza;
+4. o modelo de Fisher e o teorema da separação;
+5. VPL, TIR e decisões de investimento;
+6. muitos períodos e a suavização do consumo.
+
+## Restrição orçamentária intertemporal {#sec-mic-g04-restricao}
+
+Num modelo de dois períodos, o consumidor recebe as rendas $m_1$ hoje e $m_2$ amanhã e escolhe os consumos $c_1, c_2 \geq 0$. Ele pode emprestar ou tomar emprestado à taxa de juros real $r > -1$. Se consome $c_1 < m_1$, poupa $s = m_1 - c_1$ e recebe $(1 + r)s$ no segundo período; se $c_1 > m_1$, toma emprestado e paga $(1 + r)(c_1 - m_1)$. Em qualquer caso, $c_2 = m_2 + (1 + r)(m_1 - c_1)$, ou
+$$
+c_1 + \frac{c_2}{1 + r} = W, \qquad W \defeq m_1 + \frac{m_2}{1 + r} .
+$$ {#eq-mic-g04-restricao}
+
+::: {#def-mic-g04-valor-presente}
+## Valor presente
+O **valor presente**, à taxa $r$, de um fluxo $(x_0, x_1, \dots, x_T)$, em que $x_t$ é recebido na data $t$, é
+$$
+\mathrm{VP}(r) \defeq \sum_{t=0}^T\frac{x_t}{(1 + r)^t} .
+$$
+O fator $1/(1 + r)^t$ é o **fator de desconto**: o valor hoje de um real recebido em $t$.
 :::
+
+A restrição (@eq-mic-g04-restricao) diz que o valor presente do consumo é igual ao valor presente da renda, $W$, a **riqueza** do consumidor. Ela é a restrição orçamentária da @sec-mic-g01 com preços $(1, 1/(1 + r))$: o preço do consumo futuro, em unidades de consumo presente, é $1/(1 + r)$. A reta orçamentária passa pela **dotação** $(m_1, m_2)$ — consumir a própria renda é sempre possível — e tem inclinação $-(1 + r)$. Quando $r$ sobe, ela **gira em torno da dotação**, ficando mais inclinada: quem empresta ganha possibilidades, quem toma emprestado as perde. Isso é diferente de uma mudança de preço com renda fixa, porque aqui a "renda" — a riqueza $W$ — também depende de $r$.
+
+Os juros relevantes para a escolha são os **reais**. Se a taxa nominal é $i$ e a inflação é $\pi$, um real aplicado hoje vira $1 + i$ reais nominais, que compram $(1 + i)/(1 + \pi)$ vezes o que um real compra hoje. A taxa real $r$ satisfaz a **equação de Fisher**
+$$
+1 + r = \frac{1 + i}{1 + \pi}, \qquad r \approx i - \pi \text{ para taxas pequenas} .
+$$ {#eq-mic-g04-fisher}
+Na decisão de poupar, a inflação relevante é a **esperada**; a taxa real calculada com a inflação observada depois é a taxa real **ex post**.
+
+## Preferências intertemporais e a equação de Euler {#sec-mic-g04-euler}
+
+A especificação padrão das preferências intertemporais é a **utilidade separável no tempo**
+$$
+U(c_1, c_2) = u(c_1) + \beta\,u(c_2),
+$$
+em que $u$ é a **utilidade instantânea**, com $u' > 0$ e $u'' < 0$, e $\beta \in (0, 1)$ é o **fator de desconto intertemporal**; $\rho = 1/\beta - 1$ é a **taxa de preferência intertemporal**. A concavidade de $u$ exprime o desejo de **suavizar** o consumo: com $\beta = 1$, o consumidor prefere $(5, 5)$ a $(0, 10)$. A TMS é $u'(c_1)/(\beta\,u'(c_2))$.
+
+::: {#thm-mic-g04-euler}
+## Equação de Euler
+Seja $u$ de classe $C^1$ em $(0, \infty)$, com $u' > 0$, $u'' < 0$ e $u'(c) \to \infty$ quando $c \to 0$, e $W > 0$. Então a escolha ótima $(c_1^*, c_2^*)$ é interior e é caracterizada por
+$$
+u'(c_1^*) = \beta(1 + r)\,u'(c_2^*), \qquad c_1^* + \frac{c_2^*}{1 + r} = W .
+$$
+:::
+
+::: {.proof}
+Se uma cesta da reta orçamentária tivesse $c_1 = 0$, transferir um pouco de consumo do período 2 para o 1 mudaria a utilidade a uma taxa proporcional a $u'(0^+) - \beta(1 + r)u'(c_2) = +\infty$; logo ela não é ótima, e o mesmo vale para $c_2 = 0$. No interior, $U$ é côncava, logo quase-côncava, e o @thm-mic-g01-otimalidade com preços $(1, 1/(1 + r))$ e renda $W$ diz que a cesta é ótima se e somente se $u'(c_1^*) = \lambda$ e $\beta u'(c_2^*) = \lambda/(1 + r)$ para algum $\lambda > 0$. Eliminando $\lambda$, obtemos a equação de Euler.
+:::
+
+A equação de Euler compara dois caminhos para usar um real. Consumido hoje, ele dá $u'(c_1)$. Poupado, vira $1 + r$ reais amanhã, que valem $(1 + r)u'(c_2)$ em utilidade futura, ou $\beta(1 + r)u'(c_2)$ em utilidade de hoje. No ótimo, os dois caminhos rendem o mesmo.
+
+::: {#cor-mic-g04-crescimento}
+## Juros, paciência e o perfil do consumo
+Nas condições do @thm-mic-g04-euler, $c_2^* > c_1^*$, $c_2^* = c_1^*$ ou $c_2^* < c_1^*$ conforme $\beta(1 + r) > 1$, $= 1$ ou $< 1$, isto é, conforme $r > \rho$, $r = \rho$ ou $r < \rho$.
+:::
+
+::: {.proof}
+Pela equação de Euler, $u'(c_2^*)/u'(c_1^*) = 1/(\beta(1 + r))$. Como $u'$ é estritamente decrescente, $c_2^* > c_1^*$ se e somente se $u'(c_2^*) < u'(c_1^*)$, isto é, se e somente se $\beta(1 + r) > 1$. Os outros casos são análogos.
+:::
+
+O **perfil** do consumo — se ele cresce ou cai — depende só da comparação entre os juros e a impaciência, e não do perfil da renda. Quanto ele cresce depende de quanto o consumidor aceita desviar-se de um consumo constante.
+
+::: {#def-mic-g04-eis}
+## Elasticidade de substituição intertemporal
+A **elasticidade de substituição intertemporal** é $\mathrm{EIS} \defeq \dd\log(c_2^*/c_1^*)/\dd\log(1 + r)$: a variação percentual do crescimento do consumo quando o retorno bruto da poupança varia 1%.
+:::
+
+::: {#exm-mic-g04-crra}
+## Utilidade CRRA
+Com **aversão relativa ao risco constante** (CRRA), $u(c) = c^{1-\sigma}/(1 - \sigma)$ para $\sigma > 0$, $\sigma \neq 1$, e $u(c) = \log c$ para $\sigma = 1$, temos $u'(c) = c^{-\sigma}$, e a equação de Euler é $c_1^{-\sigma} = \beta(1 + r)c_2^{-\sigma}$:
+$$
+\frac{c_2^*}{c_1^*} = \big[\beta(1 + r)\big]^{1/\sigma}, \qquad \mathrm{EIS} = \frac{1}{\sigma} .
+$$
+Substituindo na restrição, $c_1^*\big[1 + \beta^{1/\sigma}(1 + r)^{1/\sigma - 1}\big] = W$. Com $\sigma$ grande, o consumidor quase não reage aos juros: quer consumo constante. O nome "aversão ao risco" vem da escolha sob incerteza (@sec-mic-m02), onde o mesmo $\sigma$ mede a aversão a loterias; com utilidade CRRA, a EIS é forçosamente o inverso da aversão ao risco, uma restrição que modelos mais gerais relaxam.
+:::
+
+## Taxa de juros e poupança {#sec-mic-g04-juros}
+
+Quando os juros sobem, poupa-se mais? A teoria diz: depende. Há três efeitos. O **efeito substituição** — o consumo presente ficou relativamente mais caro — sempre reduz $c_1$ e aumenta a poupança. O **efeito renda** depende da posição do consumidor: quem empresta fica mais rico e quer consumir mais nos dois períodos, inclusive hoje; quem toma emprestado fica mais pobre. E, se há renda futura, o **efeito riqueza**: o valor presente de $m_2$ cai, e o consumidor fica mais pobre hoje.
+
+::: {#prp-mic-g04-credor}
+## Credores e devedores
+Suponha preferências estritamente monótonas e que $c$ seja a escolha ótima à taxa $r$ e $c'$, à taxa $r' > r$.
+
+(a) Se o consumidor é credor em $r$ ($c_1 < m_1$), fica estritamente melhor em $r'$.
+
+(b) Se é credor em $r$, continua credor (ou zera a posição) em $r'$: $c'_1 \leq m_1$.
+:::
+
+::: {.proof}
+Para (a), à taxa $r'$ a cesta antiga custa $c_1 + c_2/(1 + r')$, e
+$$
+m_2 + (1 + r')(m_1 - c_1) > m_2 + (1 + r)(m_1 - c_1) = c_2,
+$$
+porque $m_1 - c_1 > 0$. Assim, a cesta antiga fica estritamente dentro do novo orçamento, e há uma cesta viável com mais dos dois bens, estritamente melhor do que ela. Logo a nova escolha é estritamente melhor do que a antiga. Para (b), suponha $c'_1 > m_1$. Então $c'$, que está na reta orçamentária de $r'$, satisfaz $c'_2 = m_2 + (1 + r')(m_1 - c'_1) < m_2 + (1 + r)(m_1 - c'_1)$, pois $m_1 - c'_1 < 0$: $c'$ está estritamente dentro do orçamento de $r$, e, como em (a), $U(c) > U(c')$. Mas, por (a), $c$ é viável em $r'$, e a otimalidade de $c'$ ali dá $U(c') \geq U(c)$. Contradição.
+:::
+
+É um argumento de preferência revelada: um credor que passasse a devedor com juros maiores estaria escolhendo uma cesta que ele já podia ter escolhido antes, e que rejeitou. Para o devedor, o mesmo argumento mostra que fica pior se continua devedor depois de uma alta de juros, e que continua devedor depois de uma queda. A direção da resposta da poupança, porém, é ambígua. No caso CRRA, ela é decidida pela EIS.
+
+::: {#prp-mic-g04-poupanca}
+## Poupança e juros com utilidade CRRA
+Com utilidade CRRA e $m_2 = 0$, a poupança $s = m_1 - c_1^*$ é estritamente crescente em $r$ se $\sigma < 1$, constante se $\sigma = 1$ e estritamente decrescente se $\sigma > 1$.
+:::
+
+::: {.proof}
+Pelo @exm-mic-g04-crra, com $W = m_1$, $s/m_1 = 1 - 1/(1 + g) = g/(1 + g)$, em que $g = \beta^{1/\sigma}(1 + r)^{(1-\sigma)/\sigma}$. A função $g \mapsto g/(1 + g)$ é estritamente crescente, e $g$ é estritamente crescente, constante ou decrescente em $r$ conforme o expoente $(1 - \sigma)/\sigma$ seja positivo, nulo ou negativo.
+:::
+
+Sem renda futura, o consumidor é credor, e os efeitos substituição e renda brigam: com $\sigma = 1$ (utilidade logarítmica), eles se cancelam exatamente, e o consumidor poupa sempre a fração $\beta/(1 + \beta)$ da renda. Com renda futura, a alta dos juros reduz o valor presente de $m_2$ e empurra a poupança para cima, mesmo com $\sigma \geq 1$ (@exr-mic-g04-log).
+
+## O modelo de Fisher e o teorema da separação {#sec-mic-g04-fisher}
+
+Irving Fisher acrescentou ao problema uma oportunidade de **produção**: investindo $k$ unidades do bem no período 1, obtém-se $f(k)$ no período 2, com $f(0) = 0$, $f' > 0$ e $f'' < 0$. O consumidor-investidor tem a dotação $(m_1, m_2)$ e acesso ao mercado de crédito à taxa $r$. Investindo $k$ e tomando emprestado $b$ (negativo se empresta), consome $c_1 = m_1 - k + b$ e $c_2 = m_2 + f(k) - (1 + r)b$. Eliminando $b$,
+$$
+c_1 + \frac{c_2}{1 + r} = W(k), \qquad W(k) \defeq m_1 + \frac{m_2}{1 + r} + \underbrace{\left[\frac{f(k)}{1 + r} - k\right]}_{\mathrm{VPL}(k)} .
+$$
+
+::: {#thm-mic-g04-separacao}
+## Teorema da separação de Fisher
+Suponha preferências estritamente monótonas e um mercado de crédito em que se empresta e se toma emprestado à mesma taxa $r$. Então o investimento ótimo $k^*$ maximiza o valor presente líquido $\mathrm{VPL}(k) = f(k)/(1 + r) - k$, **independentemente das preferências**; se $k^* > 0$, ele satisfaz $f'(k^*) = 1 + r$. O consumo é escolhido depois, na restrição com riqueza $W(k^*)$.
+:::
+
+::: {.proof}
+Para cada $k$, os consumos viáveis formam o conjunto orçamentário $B(W(k)) = \{(c_1, c_2) \geq \vb 0 : c_1 + c_2/(1 + r) \leq W(k)\}$. Esses conjuntos estão encaixados: $W \leq W'$ implica $B(W) \subseteq B(W')$, e, com preferências estritamente monótonas, a utilidade máxima $V(W)$ é estritamente crescente em $W$. Escolher $(k, c_1, c_2)$ conjuntamente é, portanto, maximizar $V(W(k))$ em $k$, que se faz maximizando $W(k)$, isto é, $\mathrm{VPL}(k)$. Como $\mathrm{VPL}$ é estritamente côncava, num máximo interior vale $\mathrm{VPL}'(k^*) = f'(k^*)/(1 + r) - 1 = 0$, e essa condição é suficiente (@cor-mat-g03-maximo-global).
+:::
+
+Investe-se até que o retorno marginal do investimento, $f'(k) - 1$, iguale a taxa de juros. A decisão é **separada** da decisão de consumo: um investidor impaciente e um paciente fazem o mesmo investimento, e financiam diferenças de gosto no mercado de crédito — o impaciente toma emprestado contra o retorno do projeto, o paciente empresta. É por isso que os acionistas de uma empresa, com preferências diferentes, concordam unanimemente que ela deve maximizar o valor presente. A separação depende do mercado de crédito: se a pessoa não pode tomar emprestado, ou se toma a uma taxa maior do que a de aplicação, o investimento passa a depender da paciência (@exr-mic-g04-restricao-credito).
+
+## Valor presente e decisões de investimento {#sec-mic-g04-vpl}
+
+O teorema da separação justifica a regra prática de avaliação de projetos. Um projeto com fluxo de caixa $(x_0, x_1, \dots, x_T)$ tem **valor presente líquido** $\mathrm{VPL}(r) = \sum_{t=0}^Tx_t(1 + r)^{-t}$ e deve ser aceito se $\mathrm{VPL}(r) > 0$ à taxa de juros relevante. A **taxa interna de retorno** (TIR) é uma taxa $\hat r$ com $\mathrm{VPL}(\hat r) = 0$.
+
+::: {#prp-mic-g04-tir}
+## A TIR de um projeto convencional
+Seja um projeto **convencional**: $x_0 < 0$, $x_t \geq 0$ para $t \geq 1$, com $\sum_{t=0}^Tx_t > 0$. Então $\mathrm{VPL}$ é estritamente decrescente em $(-1, \infty)$, existe uma única TIR $\hat r$, ela é positiva, e $\mathrm{VPL}(r) > 0$ se e somente se $r < \hat r$.
+:::
+
+::: {.proof}
+O termo $x_0$ não depende de $r$, e cada termo $x_t(1 + r)^{-t}$, $t \geq 1$, é não crescente em $r$, com pelo menos um estritamente decrescente (algum $x_t > 0$, porque a soma é positiva e $x_0 < 0$). Logo $\mathrm{VPL}$ é contínua e estritamente decrescente. Em $r = 0$, $\mathrm{VPL}(0) = \sum_tx_t > 0$; quando $r \to \infty$, $\mathrm{VPL}(r) \to x_0 < 0$. Pelo teorema do valor intermediário, há um zero $\hat r > 0$, único pela monotonicidade estrita, e $\mathrm{VPL} > 0$ exatamente à esquerda dele.
+:::
+
+Para projetos convencionais, "VPL positivo" e "TIR acima da taxa de juros" são a mesma regra. Fora desse caso, a TIR engana. Um projeto com fluxos $(-1, 5, -6)$ — investimento, receita, custo de desmontagem — tem $\mathrm{VPL}(r) = -1 + 5/(1 + r) - 6/(1 + r)^2$, que se anula em $1 + r = 2$ e $1 + r = 3$: duas TIR, 100% e 200%. E, ao comparar projetos mutuamente exclusivos, a TIR pode ordená-los ao contrário do VPL (@exr-mic-g04-tir-vpl). O VPL é a regra que maximiza a riqueza; a TIR é um resumo, às vezes útil, às vezes enganoso. Duas fórmulas aparecem em toda parte: o valor presente de uma **anuidade** que paga $A$ nas datas $1, \dots, T$ é $A[1 - (1 + r)^{-T}]/r$, e o de uma **perpetuidade**, o limite quando $T \to \infty$, é $A/r$ (@prp-mat-g02-perpetuidades).
+
+## Muitos períodos e suavização do consumo {#sec-mic-g04-muitos}
+
+Com $T + 1$ períodos, rendas $m_0, \dots, m_T$ e juros constantes, o consumidor resolve
+$$
+\max\ \sum_{t=0}^T\beta^tu(c_t) \quad \text{sujeito a} \quad \sum_{t=0}^T\frac{c_t}{(1 + r)^t} = W \defeq \sum_{t=0}^T\frac{m_t}{(1 + r)^t} .
+$$
+É o problema da @sec-mic-g01 com $T + 1$ bens de preços $(1 + r)^{-t}$. A condição de otimalidade, $\beta^tu'(c_t) = \lambda(1 + r)^{-t}$, dá a equação de Euler entre quaisquer dois períodos consecutivos, $u'(c_t) = \beta(1 + r)u'(c_{t+1})$.
+
+::: {#prp-mic-g04-suavizacao}
+## Suavização do consumo
+Nas condições do @thm-mic-g04-euler, se $\beta(1 + r) = 1$, o consumo ótimo é constante:
+$$
+c_t^* = \bar c = \frac{W}{\sum_{t=0}^T(1 + r)^{-t}} \quad \text{para todo } t,
+$$
+qualquer que seja o perfil da renda.
+:::
+
+::: {.proof}
+Como no @thm-mic-g04-euler, a solução é interior, e a equação de Euler com $\beta(1 + r) = 1$ dá $u'(c_t) = u'(c_{t+1})$, logo $c_t = c_{t+1}$, porque $u'$ é estritamente decrescente. A restrição orçamentária fixa o valor comum. A suficiência vem do @thm-mic-g01-otimalidade, pois o objetivo é côncavo.
+:::
+
+O consumidor transforma uma renda irregular num consumo constante, tomando emprestado quando a renda está baixa e poupando quando está alta. O consumo depende da **riqueza** $W$ — o valor presente de toda a renda futura —, não da renda corrente. Daí a hipótese da **renda permanente** de Friedman: uma variação **transitória** da renda, de $\Delta$ reais num único período, eleva o consumo em cada período em só $\Delta/\sum_t(1 + r)^{-t}$, uma fração pequena de $\Delta$ quando o horizonte é longo; uma variação **permanente**, de $\Delta$ em todos os períodos, eleva o consumo em $\Delta$. Quando $\beta(1 + r) \neq 1$, o consumo cresce ou cai a uma taxa constante (com CRRA, $[\beta(1 + r)]^{1/\sigma}$ por período), mas a conclusão sobre choques transitórios e permanentes continua valendo.
+
+## Pontes {#sec-mic-g04-pontes}
+
+- **Consumidor (@sec-mic-g01).** O problema intertemporal é o do consumidor com bens datados; a decomposição de Slutsky ganha o efeito riqueza porque a dotação muda de valor com os juros.
+- **Consumo e investimento (@sec-mac-g09, @sec-mac-m04).** A renda permanente, o ciclo de vida, a poupança precaucional e o $q$ de Tobin começam aqui; a equação de Euler é testada nos dados de consumo.
+- **Crescimento e equilíbrio geral (@sec-mac-m01, @sec-mac-m02, @sec-mic-m04).** A equação de Euler do modelo de Ramsey, o modelo de gerações sobrepostas e os mercados de Arrow–Debreu com bens datados.
+- **Finanças (@sec-fin-g01, @sec-fin-g02).** Valor do dinheiro no tempo, títulos de renda fixa, taxas à vista e a termo.
+- **Moeda e inflação (@sec-mac-g04).** A equação de Fisher e o papel da inflação esperada nas taxas nominais.
+- **Incerteza (@sec-mic-m02).** Com renda futura incerta, a equação de Euler ganha uma esperança, e a convexidade de $u'$ gera poupança precaucional.
+
+## Interativo {#sec-mic-g04-interativo}
+
+::: {.content-visible when-format="html"}
+**O consumidor de dois períodos.** O consumidor tem utilidade $u(c_1) + \beta u(c_2)$ com $u$ CRRA de parâmetro $\sigma$ e rendas $m_1$ e $m_2$. O ponto cinza é a dotação; o preto, a escolha ótima, onde a curva de indiferença tangencia a reta orçamentária. Aumente os juros e veja a reta girar em torno da dotação; compare credores e devedores e diferentes valores de $\sigma$.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof m1G04 = controle("renda hoje m₁", [0, 100], {valor: 80, passo: 1, casas: 0})
+viewof m2G04 = controle("renda amanhã m₂", [0, 100], {valor: 20, passo: 1, casas: 0})
+viewof rG04 = controle("juros reais r (%)", [-5, 50], {valor: 10, passo: 0.5, casas: 1})
+viewof betaG04 = controle("fator de desconto β", [0.7, 1], {valor: 0.9, passo: 0.01, casas: 2})
+viewof sigmaG04 = controle("σ (inverso da EIS)", [0.2, 5], {valor: 2, passo: 0.1, casas: 1})
+```
+
+```{ojs}
+//| echo: false
+fmtG04 = (v, c) => v.toFixed(c).replace(".", ",")
+escolhaG04 = {
+  const R = 1 + rG04 / 100, b = betaG04, s = sigmaG04, log = Math.abs(s - 1) < 1e-9
+  const W = m1G04 + m2G04 / R
+  const c1 = W / (1 + Math.pow(b, 1 / s) * Math.pow(R, 1 / s - 1))
+  const c2 = (W - c1) * R
+  const u = c => log ? Math.log(c) : Math.pow(c, 1 - s) / (1 - s)
+  const uinv = v => log ? Math.exp(v) : Math.pow(v * (1 - s), 1 / (1 - s))
+  const U = u(c1) + b * u(c2)
+  const xm = 1.3 * Math.max(W, m1G04, 1), ym = 1.3 * Math.max(W * R, m2G04, 1)
+  const ind = d3.range(1, 401).map(i => {
+    const x = xm * i / 400
+    const resto = (U - u(x)) / b
+    const ok = log ? true : (s < 1 ? resto > 0 : resto < 0)
+    return {x, y: ok ? uinv(resto) : NaN}
+  }).filter(d => Number.isFinite(d.y))
+  return {R, W, c1, c2, ind, xm, ym, poup: m1G04 - c1}
+}
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 560, height: 420, grid: true,
+  x: {label: "consumo hoje c₁", domain: [0, escolhaG04.xm]},
+  y: {label: "consumo amanhã c₂", domain: [0, escolhaG04.ym]},
+  marks: [
+    Plot.line([{x: 0, y: escolhaG04.W * escolhaG04.R}, {x: escolhaG04.W, y: 0}], {x: "x", y: "y", stroke: "#2F5D8A", strokeWidth: 2}),
+    Plot.line(escolhaG04.ind, {x: "x", y: "y", stroke: "#8C2F39", strokeWidth: 1.5, clip: true}),
+    Plot.line([{x: 0, y: 0}, {x: escolhaG04.xm, y: escolhaG04.xm}], {x: "x", y: "y", stroke: "#5B6770", strokeDasharray: "3,3", strokeOpacity: 0.6}),
+    Plot.dot([{x: m1G04, y: m2G04}], {x: "x", y: "y", fill: "#5B6770", r: 5}),
+    Plot.dot([{x: escolhaG04.c1, y: escolhaG04.c2}], {x: "x", y: "y", fill: "black", r: 5})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+md`Riqueza W = ${fmtG04(escolhaG04.W, 2)}. Consumo: c₁ = **${fmtG04(escolhaG04.c1, 2)}**, c₂ = **${fmtG04(escolhaG04.c2, 2)}** (crescimento de ${fmtG04(100 * (escolhaG04.c2 / escolhaG04.c1 - 1), 1)}%; β(1 + r) = ${fmtG04(betaG04 * escolhaG04.R, 3)}). Poupança no período 1: **${fmtG04(escolhaG04.poup, 2)}** — o consumidor é ${escolhaG04.poup > 1e-9 ? "credor" : escolhaG04.poup < -1e-9 ? "devedor" : "neutro"}. A diagonal tracejada marca o consumo constante.`
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+::: {.callout-note}
+A versão on-line deste capítulo traz um painel interativo com o consumidor de dois períodos: a reta orçamentária girando em torno da dotação, a curva de indiferença CRRA e a poupança ótima.
+:::
+:::
+
+## Laboratório computacional {#sec-mic-g04-laboratorio}
+
+### O problema de dois períodos: numérico contra fórmula
+
+```{python}
+import numpy as np
+from scipy import optimize
+
+def u_crra(c, s):
+    return np.log(c) if s == 1 else c ** (1 - s) / (1 - s)
+
+def escolha(m1, m2, r, beta, s):
+    W = m1 + m2 / (1 + r)
+    c1 = W / (1 + beta ** (1 / s) * (1 + r) ** (1 / s - 1))
+    return c1, (W - c1) * (1 + r)
+
+def escolha_numerica(m1, m2, r, beta, s):
+    W = m1 + m2 / (1 + r)
+    obj = lambda c1: -(u_crra(c1, s)
+                       + beta * u_crra((W - c1) * (1 + r), s))
+    c1 = optimize.minimize_scalar(obj, bounds=(1e-9, W - 1e-9),
+                                  method="bounded",
+                                  options={"xatol": 1e-12}).x
+    return c1, (W - c1) * (1 + r)
+
+for s in [0.5, 1, 2]:
+    f = escolha(80, 20, 0.10, 0.9, s)
+    n = escolha_numerica(80, 20, 0.10, 0.9, s)
+    euler = f[0] ** -s / (0.9 * 1.10 * f[1] ** -s)
+    print(f"sigma = {s}: formula ({f[0]:.4f}, {f[1]:.4f}), "
+          f"Euler {euler:.6f}")
+    print(f"           numerico ({n[0]:.4f}, {n[1]:.4f})")
+```
+
+A última coluna é a razão $u'(c_1)/[\beta(1 + r)u'(c_2)]$, que deve ser 1.
+
+### A poupança responde aos juros?
+
+Calculamos a poupança $m_1 - c_1$ para vários juros e valores de $\sigma$, sem e com renda futura.
+
+```{python}
+print("              sem renda futura       com m2 = 40")
+print("   r     s=0.5   s=1   s=2      s=0.5   s=1   s=2")
+for r in [0.0, 0.05, 0.10, 0.20, 0.40]:
+    sem = [100 - escolha(100, 0, r, 0.9, s)[0] for s in (0.5, 1, 2)]
+    com = [100 - escolha(100, 40, r, 0.9, s)[0] for s in (0.5, 1, 2)]
+    print(f"{r:5.2f}  " + " ".join(f"{v:6.2f}" for v in sem)
+          + "   " + " ".join(f"{v:6.2f}" for v in com))
+```
+
+Sem renda futura, a poupança sobe com os juros se $\sigma < 1$, fica constante se $\sigma = 1$ e cai se $\sigma > 1$ (@prp-mic-g04-poupanca). Com renda futura, o efeito riqueza puxa a poupança para cima em todos os casos.
+
+### VPL e TIR
+
+```{python}
+def vpl(fluxo, r):
+    t = np.arange(len(fluxo))
+    return np.sum(np.asarray(fluxo) / (1 + r) ** t)
+
+convencional = [-100, 30, 40, 50, 20]
+tir = optimize.brentq(lambda r: vpl(convencional, r), 0, 10)
+print(f"projeto convencional: TIR = {100 * tir:.2f}%")
+for r in [0.05, 0.10, 0.20]:
+    print(f"   VPL a {100 * r:.0f}%: {vpl(convencional, r):8.3f}")
+
+# fluxo nao convencional: raizes do polinomio em x = 1/(1 + r)
+estranho = [-1, 5, -6]
+raizes = np.roots(estranho[::-1])          # -6 x^2 + 5 x - 1 = 0
+tirs = sorted(float(v) for v in np.round(100 * (1 / raizes - 1), 2))
+print("fluxo (-1, 5, -6): TIRs (%) =", tirs)
+```
+
+### Muitos períodos: choques transitórios e permanentes
+
+Com 40 períodos, $\beta(1 + r) = 1$ e utilidade logarítmica, comparamos o consumo ótimo com uma renda que aumenta em 10 por um período e com uma renda que aumenta em 10 para sempre.
+
+```{python}
+T, r = 40, 0.04
+beta = 1 / (1 + r)
+desc = (1 + r) ** -np.arange(T)
+
+def consumo(renda):
+    W = renda @ desc
+    return np.full(T, W / desc.sum())      # constante (suavizacao)
+
+base = np.full(T, 100.0)
+transitorio = base.copy()
+transitorio[0] += 10
+permanente = base + 10
+for nome, renda in [("base", base), ("transitorio", transitorio),
+                    ("permanente", permanente)]:
+    c = consumo(renda)
+    poup = round(renda[0] - c[0], 6) + 0.0     # evita "-0.000"
+    print(f"{nome:>12}: consumo {c[0]:8.3f}, "
+          f"poupanca no periodo 0 {poup:7.3f}")
+```
+
+O choque transitório de 10 eleva o consumo em menos de 0,5 por período e é quase todo poupado; o permanente eleva o consumo em 10.
+
+## Aplicação: o juro real no Brasil e a equação de Euler {#sec-mic-g04-aplicacao}
+
+Calculamos a taxa de juros real **ex post** de curto prazo no Brasil, combinando a meta da taxa Selic, fixada pelo Copom (série 432 do SGS), com a inflação acumulada em doze meses pelo IPCA (série 433), pela equação de Fisher (@eq-mic-g04-fisher). Depois, perguntamos que crescimento do consumo a equação de Euler com utilidade CRRA implicaria para um consumidor **hipotético** com $\beta = 0{,}97$ ao ano, para dois valores de $\sigma$. A taxa ex post usa a inflação já observada, e não a esperada no momento da decisão; é uma aproximação, e a inflação dos doze meses anteriores é comparada à meta vigente no fim do período.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+try:
+    selic = dados.sgs("selic_meta", inicio="2000-01-01")
+    ipca = dados.sgs("ipca", inicio="2000-01-01")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    selic_m = selic.resample("ME").last()
+    selic_m.index = selic_m.index.to_period("M")
+    ipca.index = ipca.index.to_period("M")
+    ipca12 = (1 + ipca / 100).rolling(12).apply(np.prod, raw=True) - 1
+    df = pd.DataFrame({"selic": selic_m / 100, "ipca12": ipca12})
+    df = df.dropna()
+    df["real"] = (1 + df["selic"]) / (1 + df["ipca12"]) - 1
+    beta_a = 0.97
+    for s in (1, 2):
+        df[f"g{s}"] = (beta_a * (1 + df["real"])) ** (1 / s) - 1
+    ini, fim = df.index[0], df.index[-1]
+    print(f"periodo: {ini} a {fim} ({len(df)} meses)")
+    real = 100 * df["real"]
+    print(f"juro real ex post: media {real.mean():.2f}% a.a., "
+          f"min {real.min():.2f}%, max {real.max():.2f}%")
+    print(f"crescimento implicito medio: sigma = 1: "
+          f"{100 * df['g1'].mean():.2f}% a.a.; sigma = 2: "
+          f"{100 * df['g2'].mean():.2f}% a.a.")
+```
+
+```{python}
+if disponivel:
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    x = df.index.to_timestamp()
+    ax.plot(x, 100 * df["real"], color=graficos.PALETA["azul"],
+            label="juro real ex post")
+    ax.plot(x, 100 * df["g2"], color=graficos.PALETA["vinho"],
+            label="crescimento do consumo implícito "
+                  "($\\beta$ = 0,97, $\\sigma$ = 2)")
+    ax.axhline(100 * (1 / beta_a - 1), color=graficos.PALETA["cinza"],
+               ls="--", lw=1, label="preferência intertemporal")
+    ax.set_ylabel("% ao ano")
+    ax.legend(frameon=False, fontsize=8)
+    graficos.fonte(ax, "BCB (meta Selic, SGS 432) e IBGE (IPCA, "
+                       "SGS 433).")
+    fig.tight_layout()
+    plt.show()
+```
+
+```{python}
+if disponivel:
+    br = lambda v, c=1: f"{v:.{c}f}".replace(".", ",")
+    acima = 100 * (df["real"] > 1 / beta_a - 1).mean()
+    resumo = (
+        f"Entre {ini.strftime('%m/%Y')} e {fim.strftime('%m/%Y')}, "
+        f"o juro "
+        f"real ex post de curto prazo foi, em média, de "
+        f"{br(100 * df['real'].mean())}% ao ano, e ficou acima da taxa "
+        f"de preferência intertemporal do consumidor hipotético "
+        f"({br(100 * (1 / beta_a - 1))}%) em {br(acima, 0)}% "
+        f"dos meses. "
+        f"Pela equação de Euler, esse consumidor faria o consumo "
+        f"crescer, em média, {br(100 * df['g1'].mean())}% ao ano com "
+        f"$\\sigma = 1$ e {br(100 * df['g2'].mean())}% com "
+        f"$\\sigma = 2$.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+O exercício não testa a equação de Euler — isso exige dados de consumo e lida com a incerteza e a endogeneidade dos juros (@sec-mac-m04, @sec-ecm-m06) —, mas mostra por que juros reais altos importam tanto no modelo: cada ponto percentual de juro real eleva o crescimento desejado do consumo em $1/\sigma$ ponto, e torna o consumo presente mais caro. A teoria também sugere por que o efeito pode ser menor na prática: famílias sem acesso a crédito à taxa básica — a maioria — não estão na sua equação de Euler com a Selic, mas com as taxas muito mais altas do crédito ao consumidor, ou simplesmente consomem a renda corrente.
+
+## Exercícios resolvidos {#sec-mic-g04-exercicios}
+
+::: {#exr-mic-g04-taxas}
+Um consumidor pode aplicar à taxa $r_a$ e tomar emprestado à taxa $r_e > r_a$. Descreva o conjunto orçamentário e mostre que ele é convexo.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para $c_1 \leq m_1$ (aplicando), $c_2 \leq m_2 + (1 + r_a)(m_1 - c_1)$; para $c_1 \geq m_1$ (tomando), $c_2 \leq m_2 + (1 + r_e)(m_1 - c_1)$. A fronteira é a quebrada formada por dois segmentos que se encontram na dotação: mais plano à esquerda (inclinação $-(1 + r_a)$) e mais inclinado à direita ($-(1 + r_e)$). O conjunto é $\{c \geq 0 : c_2 \leq m_2 + \min_{r \in \{r_a, r_e\}}(1 + r)(m_1 - c_1)\}$: o lado direito é o mínimo de duas funções afins de $c_1$, logo côncavo, e o conjunto abaixo do gráfico de uma função côncava é convexo. Com essa restrição, um intervalo de consumidores fica exatamente na dotação: nem aplicam nem tomam.
+:::
+
+::: {#exr-mic-g04-log}
+Com $u = \log$, $\beta$, $m_1$ e $m_2 > 0$, encontre $c_1^*$ e a poupança, e mostre que a poupança cresce com $r$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Com $\sigma = 1$, o @exm-mic-g04-crra dá $c_1^* = W/(1 + \beta)$, com $W = m_1 + m_2/(1 + r)$. A poupança é $s = m_1 - \frac{1}{1 + \beta}\left(m_1 + \frac{m_2}{1 + r}\right) = \frac{\beta m_1}{1 + \beta} - \frac{m_2}{(1 + \beta)(1 + r)}$, estritamente crescente em $r$ quando $m_2 > 0$. Com utilidade logarítmica, substituição e renda se cancelam; o que sobra é o efeito riqueza — a renda futura vale menos hoje quando os juros sobem.
+:::
+
+::: {#exr-mic-g04-devedor}
+Mostre que um devedor que continua devedor depois de uma alta dos juros fica estritamente pior.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Sejam $c$ a escolha em $r$ e $c'$ a escolha em $r' > r$, com $c'_1 > m_1$. Pela lei de Walras em $r'$, $c'_2 = m_2 + (1 + r')(m_1 - c'_1) < m_2 + (1 + r)(m_1 - c'_1)$, porque $m_1 - c'_1 < 0$. Logo $c'$ está estritamente dentro do orçamento em $r$, e há uma cesta viável em $r$ estritamente melhor do que $c'$. Como $c$ é ótima em $r$, $U(c) > U(c')$.
+:::
+
+::: {#exr-mic-g04-tir-vpl}
+Os projetos mutuamente exclusivos $A = (-100, 120)$ e $B = (-100, 0, 0, 0, 175)$ são avaliados a $r = 5\%$ ao período. Calcule as TIR e os VPL. Qual escolher?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$A$: TIR 20%, $\mathrm{VPL}(5\%) = -100 + 120/1{,}05 = 14{,}29$. $B$: TIR $= 1{,}75^{1/4} - 1 = 15{,}0\%$, $\mathrm{VPL}(5\%) = -100 + 175/1{,}05^4 = 43{,}97$. A TIR prefere $A$; o VPL, $B$. Deve-se escolher $B$: ele aumenta mais a riqueza. A TIR de $A$ é maior porque o capital é devolvido rápido, mas a riqueza gerada é menor, e a TIR supõe implicitamente que os recursos de $A$ seriam reinvestidos a 20%, quando a taxa de mercado é 5%. Os dois critérios concordam se $r$ é alto: a 16%, $\mathrm{VPL}_A = 3{,}45 > \mathrm{VPL}_B = -3{,}35$.
+:::
+
+::: {#exr-mic-g04-restricao-credito}
+No modelo de Fisher, suponha que o investidor não possa tomar emprestado ($b \leq 0$), com $m_2 = 0$. Mostre que, se a restrição é ativa, o investimento satisfaz $f'(k) = u'(m_1 - k)/(\beta u'(f(k)))$ e depende das preferências.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Se a restrição $b \leq 0$ é ativa, $b = 0$: $c_1 = m_1 - k$ e $c_2 = f(k)$, e o investidor maximiza $u(m_1 - k) + \beta u(f(k))$. A condição de primeira ordem é $u'(m_1 - k) = \beta u'(f(k))f'(k)$: o retorno marginal do investimento é igual à TMS do investidor, não à taxa de juros. Um investidor impaciente (menor $\beta$) investe menos. A restrição é ativa exatamente quando, com $f'(k) = 1 + r$, o investidor gostaria de tomar emprestado para consumir mais hoje — e nesse caso a separação falha.
+:::
+
+::: {#exr-mic-g04-permanente}
+Com $T + 1$ períodos, $\beta(1 + r) = 1$ e $r > 0$, calcule o efeito sobre o consumo de cada período de (a) um aumento $\Delta$ da renda só na data 0 e (b) um aumento $\Delta$ em todas as datas. Avalie (a) quando $T \to \infty$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pela @prp-mic-g04-suavizacao, $\bar c = W/\sum_{t=0}^T(1 + r)^{-t}$. (a) $W$ aumenta em $\Delta$, e $\Delta\bar c = \Delta/\sum_{t=0}^T(1 + r)^{-t}$. Quando $T \to \infty$, a soma tende a $(1 + r)/r$, e $\Delta\bar c \to \frac{r}{1 + r}\Delta$: o consumidor gasta só os juros (descontados) da renda extra e preserva o principal. (b) $W$ aumenta em $\Delta\sum_t(1 + r)^{-t}$, e $\Delta\bar c = \Delta$: a propensão marginal a consumir de uma renda permanente é 1.
+:::
+
+## Flashcards {#sec-mic-g04-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a restrição orçamentária intertemporal com dois períodos?
+$c_1 + c_2/(1 + r) = m_1 + m_2/(1 + r) = W$: valor presente do consumo igual ao da renda. Passa pela dotação, com inclinação $-(1 + r)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a equação de Fisher?
+$1 + r = (1 + i)/(1 + \pi)$, ou $r \approx i - \pi$. Para decisões, vale a inflação esperada; com a observada, obtém-se a taxa real ex post.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a equação de Euler, e qual é sua intuição?
+$u'(c_1) = \beta(1 + r)u'(c_2)$: um real consumido hoje rende o mesmo que poupado e consumido amanhã, descontado.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando o consumo cresce ao longo do tempo?
+Quando $\beta(1 + r) > 1$, isto é, quando os juros superam a taxa de preferência intertemporal $\rho = 1/\beta - 1$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a EIS com utilidade CRRA?
+$c_2/c_1 = [\beta(1 + r)]^{1/\sigma}$, logo $\mathrm{EIS} = 1/\sigma$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como os juros afetam a poupança?
+Substituição: sempre aumenta. Renda: reduz a do credor, que fica mais rico e consome mais hoje, e aumenta a do devedor. Riqueza: com renda futura, juros maiores reduzem $W$ e aumentam a poupança.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Com CRRA e sem renda futura, quando a poupança cresce com os juros?
+Se $\sigma < 1$ (EIS $> 1$); com $\sigma = 1$, poupa-se sempre $\beta/(1 + \beta)$ da renda; com $\sigma > 1$, a poupança cai.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que acontece com um credor quando os juros sobem?
+Fica estritamente melhor e continua credor (preferência revelada).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema da separação de Fisher?
+Com crédito perfeito, o investimento ótimo maximiza o VPL, $f'(k^*) = 1 + r$, independentemente das preferências; o consumo é escolhido depois.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando VPL e TIR concordam?
+Em projetos convencionais (saída inicial e entradas depois): $\mathrm{VPL}(r) > 0 \iff r < \mathrm{TIR}$. Com fluxos não convencionais, pode haver várias TIR; entre projetos exclusivos, a TIR pode ordenar errado.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a suavização do consumo com $\beta(1 + r) = 1$?
+O consumo é constante, igual à anuidade da riqueza: depende do valor presente de toda a renda, não da renda corrente.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a propensão a consumir de uma renda transitória e de uma permanente?
+Transitória: $1/\sum_t(1 + r)^{-t}$, pequena ($\approx r/(1 + r)$ com horizonte infinito). Permanente: 1.
+:::
+
+## Ficha-resumo {#sec-mic-g04-ficha}
+
+::: {.ficha-resumo}
+**Restrição.** $c_1 + c_2/(1 + r) = m_1 + m_2/(1 + r) = W$; preço do consumo futuro $1/(1 + r)$; reta gira em torno da dotação. $\mathrm{VP} = \sum_tx_t(1 + r)^{-t}$. Fisher: $1 + r = (1 + i)/(1 + \pi)$.
+
+**Preferências.** $u(c_1) + \beta u(c_2)$, $u' > 0 > u''$; $\rho = 1/\beta - 1$. Euler: $u'(c_1) = \beta(1 + r)u'(c_2)$ (interior se $u'(0^+) = \infty$; suficiente por concavidade). $c_2 \gtreqless c_1 \iff \beta(1 + r) \gtreqless 1$. CRRA $u = c^{1-\sigma}/(1 - \sigma)$: $c_2/c_1 = [\beta(1 + r)]^{1/\sigma}$, $\mathrm{EIS} = 1/\sigma$, $c_1 = W/[1 + \beta^{1/\sigma}(1 + r)^{1/\sigma - 1}]$.
+
+**Juros e poupança.** Substituição ($+$ poupança), renda (credor: $-$; devedor: $+$), riqueza ($m_2 > 0$: $+$). Credor: melhora e continua credor quando $r$ sobe. CRRA, $m_2 = 0$: $s$ crescente em $r$ $\iff$ $\sigma < 1$; log: $s = \beta m_1/(1 + \beta)$.
+
+**Fisher.** $W(k) = m_1 + m_2/(1 + r) + f(k)/(1 + r) - k$; separação: $\max\mathrm{VPL}$, $f'(k^*) = 1 + r$, sem depender de preferências (exige crédito perfeito).
+
+**VPL e TIR.** Projeto convencional: VPL decrescente, TIR única e positiva, $\mathrm{VPL} > 0 \iff r < \mathrm{TIR}$. $(-1, 5, -6)$: TIR 100% e 200%. Anuidade $A[1 - (1 + r)^{-T}]/r$; perpetuidade $A/r$.
+
+**Muitos períodos.** Euler entre $t$ e $t + 1$; $\beta(1 + r) = 1$ $\Rightarrow$ $c_t = W/\sum_t(1 + r)^{-t}$. Renda permanente: PMC transitória $\approx r/(1 + r)$, permanente 1.
+:::
+
+## Notas bibliográficas {#sec-mic-g04-notas}
+
+@varian2014 apresenta a escolha intertemporal, a equação de Slutsky com dotações e os mercados de ativos nos capítulos correspondentes, com ênfase gráfica. O modelo de dois períodos com produção e o teorema da separação são de Irving Fisher, em *The Theory of Interest* (1930); a hipótese da renda permanente é de Friedman (1957), e a do ciclo de vida, de Modigliani e Brumberg (1954). A versão de muitos períodos, com incerteza e restrições de crédito, é desenvolvida na @sec-mac-m04; a equação de Euler com mercados completos e preços de Arrow–Debreu, na @sec-mic-m04.

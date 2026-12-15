@@ -2,26 +2,871 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MIC-M01`
+[Mestrado]{.nivel .nivel-M} · [rascunho]{.status} · `MIC-M01`
 
 ::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mic-g01 (*Escolha do consumidor e demanda*); @sec-mat-m04 (*Estática comparativa: função implícita, envelope e teorema do máximo*)
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Escolha do consumidor e demanda* (MIC-G01); *Estática comparativa: função implícita, envelope e teorema do máximo* (MAT-M04)
+**Pré-requisitos:** @sec-mic-g01 (*Escolha do consumidor e demanda*); *Estática comparativa: função implícita, envelope e teorema do máximo* (MAT-M04)
 :::
 
 **Leituras principais:** @mwg1995, @jehle2011
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mic-m01-motivacao}
 
-1. Preferências e representação
-2. Utilidade indireta e função dispêndio
-3. Dualidade, Roy e Shephard
-4. Equação de Slutsky
-5. Agregação
+A @sec-mic-g01 resolveu o problema do consumidor com utilidades dadas e derivadas à mão. Este capítulo pergunta o que está por trás e o que se segue. Por trás: quando uma relação de preferência pode ser descrita por uma função utilidade, e quando essa função pode ser contínua? Daí se segue toda a teoria clássica da demanda, organizada em torno de uma ideia: maximizar a utilidade com uma renda dada e **minimizar o gasto** para atingir uma utilidade dada são problemas duais, com as mesmas soluções. A dualidade transforma propriedades óbvias da função dispêndio — ela é côncava nos preços, porque é o mínimo de funções lineares — em previsões testáveis sobre a demanda: a matriz de Slutsky é simétrica e negativa semidefinida.
+
+As mesmas ferramentas medem o bem-estar. Quanto uma família perde quando o preço da energia sobe? As variações compensadora e equivalente respondem em reais, e o índice de custo de vida de Konüs compara-se com os índices de Laspeyres e Paasche usados pelos institutos de estatística. Por fim, a agregação: quando a demanda de mercado se comporta como a de um único consumidor? Só em casos especiais — e saber quais é essencial para a macroeconomia, que usa o "consumidor representativo" o tempo todo.
+
+O capítulo desenvolve:
+
+1. preferências racionais, a representação por utilidade e o teorema de representação contínua;
+2. a demanda walrasiana: continuidade, utilidade indireta e preferência revelada;
+3. o problema dual: função dispêndio e demanda hicksiana;
+4. a dualidade, o lema de Shephard e a identidade de Roy;
+5. a equação de Slutsky e as propriedades da matriz de substituição;
+6. as variações compensadora e equivalente;
+7. índices de custo de vida e os limites de Konüs;
+8. a agregação: a forma de Gorman e o consumidor representativo.
+
+## Preferências e representação {#sec-mic-m01-preferencias}
+
+O conjunto de consumo é $X = \R^n_+$, e os gostos são uma relação de preferência $\succsim$ em $X$ (@def-mat-g01-preferencia). Uma utilidade $u: X \to \R$ **representa** $\succsim$ se $\vb x \succsim \vb y \iff u(\vb x) \geq u(\vb y)$.
+
+::: {#prp-mic-m01-racional}
+## Representáveis são racionais
+Se $\succsim$ é representada por alguma $u$, então é completa e transitiva.
 :::
+
+::: {.proof}
+Para quaisquer $\vb x, \vb y$, vale $u(\vb x) \geq u(\vb y)$ ou $u(\vb y) \geq u(\vb x)$: a ordem de $\R$ é completa. Se $u(\vb x) \geq u(\vb y) \geq u(\vb z)$, então $u(\vb x) \geq u(\vb z)$.
+:::
+
+A recíproca vale para conjuntos finitos de alternativas: se $X$ é finito e $\succsim$ é racional, $u(\vb x) \defeq \#\{\vb y \in X : \vb x \succsim \vb y\}$ representa $\succsim$ (@exr-mic-m01-finito). Em $\R^n_+$, ela falha.
+
+::: {#exm-mic-m01-lexicografica}
+## A preferência lexicográfica não tem representação
+Em $\R^2_+$, seja $\vb x \succsim \vb y$ se $x_1 > y_1$, ou se $x_1 = y_1$ e $x_2 \geq y_2$: o consumidor olha primeiro o bem 1 e só usa o bem 2 para desempatar. A relação é completa e transitiva, mas nenhuma função $u: \R^2_+ \to \R$ a representa.
+:::
+
+::: {.proof}
+Suponha que $u$ represente $\succsim$. Para cada $t \geq 0$, $(t, 1) \succ (t, 0)$, logo o intervalo $I_t = (u(t, 0), u(t, 1))$ é não vazio, e contém um racional $q(t)$ (@thm-mat-g02-densidade). Se $t < t'$, então $(t', 0) \succ (t, 1)$, isto é, $u(t, 1) < u(t', 0)$: os intervalos $I_t$ e $I_{t'}$ são disjuntos, e $q(t) \neq q(t')$. Assim, $q$ é uma função injetiva de $[0, \infty)$ em $\Q$, o que é impossível, porque $\Q$ é enumerável e $[0, \infty)$ não é (@thm-mat-g01-enumeraveis, @thm-mat-g01-reais).
+:::
+
+O problema da lexicográfica é uma descontinuidade: a sequência $(1 + 1/k, 0)$ é estritamente preferida a $(1, 1)$ para todo $k$, mas o limite $(1, 0)$ é estritamente pior.
+
+::: {#def-mic-m01-continuidade}
+## Preferências contínuas
+$\succsim$ é **contínua** se é preservada por limites: sempre que $\vb x^k \to \vb x$, $\vb y^k \to \vb y$ e $\vb x^k \succsim \vb y^k$ para todo $k$, vale $\vb x \succsim \vb y$.
+:::
+
+Com $\vb y^k = \vb y$ fixo, a definição diz que o contorno superior $\{\vb x : \vb x \succsim \vb y\}$ é fechado; com $\vb x^k$ fixo, que o contorno inferior $\{\vb y : \vb x \succsim \vb y\}$ é fechado. Se $u$ é contínua e representa $\succsim$, então $\succsim$ é contínua, porque $u(\vb x^k) \geq u(\vb y^k)$ passa ao limite. A recíproca é o resultado central da seção, que demonstramos sob a hipótese adicional de monotonicidade, como em @mwg1995 [cap. 3].
+
+::: {#thm-mic-m01-representacao}
+## Teorema de representação
+Se $\succsim$ é racional, contínua e monótona em $\R^n_+$ ($\vb x \gg \vb y \Rightarrow \vb x \succ \vb y$), então existe uma função utilidade **contínua** que a representa.
+:::
+
+::: {.proof}
+Seja $\vb e = (1, \dots, 1)$. Primeiro, $\vb x \succsim \vb 0$ para todo $\vb x \in \R^n_+$: $\vb x + \varepsilon\vb e \gg \vb 0$, logo $\vb x + \varepsilon\vb e \succ \vb 0$ para todo $\varepsilon > 0$, e a continuidade dá $\vb x \succsim \vb 0$ quando $\varepsilon \to 0$.
+
+Fixado $\vb x$, sejam $A^+ = \{\alpha \geq 0 : \alpha\vb e \succsim \vb x\}$ e $A^- = \{\alpha \geq 0 : \vb x \succsim \alpha\vb e\}$. Os dois são fechados, pela continuidade; $0 \in A^-$; e $\bar\alpha \in A^+$ se $\bar\alpha\vb e \gg \vb x$. Pela completude, $A^+ \cup A^- = [0, \infty)$. Se fossem disjuntos, cada um seria o complementar do outro em $[0, \infty)$, logo também aberto ali, e o intervalo $[0, \infty)$ seria desconexo, contrariando o @thm-mat-m01-intervalos. Logo existe $\alpha$ com $\alpha\vb e \sim \vb x$. Ele é único: se $\alpha < \alpha'$ tivessem essa propriedade, a transitividade daria $\alpha'\vb e \sim \alpha\vb e$, mas $\alpha'\vb e \gg \alpha\vb e$ dá $\alpha'\vb e \succ \alpha\vb e$. Seja $u(\vb x) \defeq \alpha(\vb x)$.
+
+$u$ representa $\succsim$: pela transitividade, $\vb x \succsim \vb y \iff u(\vb x)\vb e \succsim u(\vb y)\vb e$, e, ao longo da diagonal, pela monotonicidade, $\alpha\vb e \succsim \beta\vb e \iff \alpha \geq \beta$. Para a continuidade, note que, para $a \geq 0$, $\{\vb x : u(\vb x) \geq a\} = \{\vb x : \vb x \succsim a\vb e\}$ e $\{\vb x : u(\vb x) \leq a\} = \{\vb x : a\vb e \succsim \vb x\}$, ambos fechados; para $a < 0$, esses conjuntos são $\R^n_+$ e $\emptyset$. Então $u^{-1}((a, b))$, o complementar da união de $u^{-1}((-\infty, a])$ e $u^{-1}([b, \infty))$, é aberto para todo intervalo $(a, b)$; como todo aberto de $\R$ é união de intervalos abertos, as pré-imagens de abertos são abertas, e $u$ é contínua (@thm-mat-m01-continuidade).
+:::
+
+A utilidade construída tem uma interpretação útil: $u(\vb x)$ é a quantidade da cesta "uma unidade de cada bem" que deixa o consumidor indiferente a $\vb x$. Debreu mostrou que a monotonicidade é dispensável: toda preferência racional e contínua em $\R^n_+$ tem uma representação contínua, com uma demonstração mais delicada. Propriedades das preferências se traduzem em propriedades da utilidade: a convexidade, em quase-concavidade (@prp-mic-g01-convexidade); a **homoteticidade** ($\vb x \sim \vb y \Rightarrow t\vb x \sim t\vb y$ para $t > 0$), em uma representação homogênea de grau 1 — a do teorema, pois $\vb x \sim \alpha\vb e$ implica $t\vb x \sim t\alpha\vb e$, isto é, $u(t\vb x) = tu(\vb x)$; a **quase-linearidade** em relação ao bem 1, em uma utilidade da forma $x_1 + \psi(x_2, \dots, x_n)$.
+
+## Maximização da utilidade e demanda walrasiana {#sec-mic-m01-demanda}
+
+Daqui em diante, $u$ é contínua, os preços são $\vb p \gg \vb 0$ e a renda é $w > 0$. A @prp-mic-g01-demanda já deu existência, homogeneidade de grau zero, lei de Walras (com não saciedade local) e unicidade (com quase-concavidade estrita) da demanda $x(\vb p, w)$; a utilidade indireta é $v(\vb p, w) = \max\{u(\vb x) : \vb x \in B(\vb p, w)\}$. A primeira questão nova é como as escolhas variam com os parâmetros.
+
+::: {#thm-mic-m01-continuidade}
+## Continuidade da demanda e da utilidade indireta
+Seja $u$ contínua em $\R^n_+$. Então, em $\R^n_{++} \times \R_{++}$:
+
+(a) $v$ é contínua;
+
+(b) se $(\vb p^k, w^k) \to (\vb p, w)$ e $\vb x^k \in x(\vb p^k, w^k)$, a sequência $(\vb x^k)$ é limitada, e todo ponto limite dela pertence a $x(\vb p, w)$;
+
+(c) se a demanda é única, $x(\vb p, w)$ é uma função contínua.
+:::
+
+::: {.proof}
+Seja $(\vb p^k, w^k) \to (\vb p, w)$. Para $k$ grande, $p^k_i > p_i/2$ e $w^k < 2w$, logo $0 \leq x^k_i \leq w^k/p^k_i < 4w/p_i$: a sequência $(\vb x^k)$ é limitada.
+
+Precisamos de um fato auxiliar: toda cesta $\vb y \in B(\vb p, w)$ é limite de cestas $\vb y^k \in B(\vb p^k, w^k)$. Se $\vb y = \vb 0$, tome $\vb y^k = \vb 0$; senão, $\vb p\T\vb y > 0$ e tome $\vb y^k = \min\{1, w^k/(\vb p^k)\T\vb y\}\,\vb y$, que é viável em $(\vb p^k, w^k)$. Como $w^k/(\vb p^k)\T\vb y \to w/\vb p\T\vb y \geq 1$, o fator mínimo tende a 1, e $\vb y^k \to \vb y$.
+
+Para (b), seja $\bar{\vb x}$ o limite de uma subsequência $\vb x^{k_j}$. Passando ao limite em $\vb x^{k_j} \geq \vb 0$ e $(\vb p^{k_j})\T\vb x^{k_j} \leq w^{k_j}$, obtemos $\bar{\vb x} \in B(\vb p, w)$. Para qualquer $\vb y \in B(\vb p, w)$, tome $\vb y^k$ como acima; a otimalidade dá $u(\vb x^{k_j}) \geq u(\vb y^{k_j})$, e, no limite, $u(\bar{\vb x}) \geq u(\vb y)$. Logo $\bar{\vb x} \in x(\vb p, w)$.
+
+Para (a), seja $\vb x^k \in x(\vb p^k, w^k)$, de modo que $v(\vb p^k, w^k) = u(\vb x^k)$. Tome uma subsequência ao longo da qual $u(\vb x^k)$ converge ao $\limsup$ e, pelo teorema de Bolzano–Weierstrass (@cor-mat-m01-bolzano), uma subsequência dela em que $\vb x^k$ converge; por (b), o limite está em $x(\vb p, w)$, e $\limsup_kv(\vb p^k, w^k) = v(\vb p, w)$. Por outro lado, com $\vb x^* \in x(\vb p, w)$ e $\vb y^k \to \vb x^*$ viáveis, $v(\vb p^k, w^k) \geq u(\vb y^k) \to v(\vb p, w)$, logo $\liminf_kv(\vb p^k, w^k) \geq v(\vb p, w)$.
+
+Para (c), a sequência $\vb x^k = x(\vb p^k, w^k)$ é limitada e, por (b), todas as suas subsequências convergentes convergem a $x(\vb p, w)$. Se $\vb x^k$ não convergisse a $x(\vb p, w)$, haveria $\varepsilon > 0$ e uma subsequência a distância pelo menos $\varepsilon$ dele; ela teria, por Bolzano–Weierstrass, uma sub-subsequência convergente, cujo limite estaria a distância pelo menos $\varepsilon$ de $x(\vb p, w)$ — uma contradição.
+:::
+
+É um caso particular do **teorema do máximo de Berge** (@sec-mat-m04): o valor ótimo de um problema com objetivo contínuo e restrição que varia continuamente é contínuo, e as soluções variam de forma semicontínua superiormente. A hipótese $\vb p \gg \vb 0$ é essencial: com um preço nulo, o conjunto orçamentário deixa de ser limitado.
+
+::: {#prp-mic-m01-indireta}
+## Propriedades da utilidade indireta
+Seja $u$ contínua e localmente não saciada. Então $v(\vb p, w)$ é:
+
+(a) homogênea de grau zero em $(\vb p, w)$;
+
+(b) estritamente crescente em $w$ e não crescente em cada $p_i$;
+
+(c) quase-convexa: $\{(\vb p, w) : v(\vb p, w) \leq \bar v\}$ é convexo para todo $\bar v$;
+
+(d) contínua.
+:::
+
+::: {.proof}
+(a) é a @prp-mic-g01-demanda, e (d) é o @thm-mic-m01-continuidade. Para (b), se $w' > w$ e $\vb x \in x(\vb p, w)$, então $\vb p\T\vb x = w < w'$, e a não saciedade local dá uma cesta $\vb y \succ \vb x$ ainda viável com $w'$; logo $v(\vb p, w') > v(\vb p, w)$. Aumentar um preço encolhe o conjunto orçamentário. Para (c), sejam $(\vb p, w)$ e $(\vb p', w')$ com $v \leq \bar v$ nos dois, e $(\vb p'', w'') = t(\vb p, w) + (1 - t)(\vb p', w')$. Se $\vb x \in B(\vb p'', w'')$, então $t\,\vb p\T\vb x + (1 - t)\,(\vb p')\T\vb x \leq tw + (1 - t)w'$, de modo que $\vb p\T\vb x \leq w$ ou $(\vb p')\T\vb x \leq w'$. Em qualquer caso, $u(\vb x) \leq \bar v$. Logo $v(\vb p'', w'') \leq \bar v$.
+:::
+
+A demanda gerada por maximização de utilidade satisfaz uma restrição que só envolve escolhas observáveis.
+
+::: {#def-mic-m01-warp}
+## Axioma fraco da preferência revelada
+Uma função demanda $x(\vb p, w)$ satisfaz o **axioma fraco da preferência revelada** (AFrPR) se, para quaisquer $(\vb p, w)$ e $(\vb p', w')$,
+$$
+\vb p\T x(\vb p', w') \leq w \ \text{ e } \ x(\vb p', w') \neq x(\vb p, w) \implies (\vb p')\T x(\vb p, w) > w' .
+$$
+:::
+
+Se o consumidor escolheu $\vb x = x(\vb p, w)$ quando $\vb x' = x(\vb p', w')$ era viável, ele revelou preferir $\vb x$; então, quando escolhe $\vb x'$, é porque $\vb x$ não era viável.
+
+::: {#prp-mic-m01-warp}
+## A demanda maximizadora satisfaz o AFrPR
+Se $u$ é contínua e a demanda é única, $x(\vb p, w)$ satisfaz o axioma fraco da preferência revelada.
+:::
+
+::: {.proof}
+Sejam $\vb x = x(\vb p, w)$ e $\vb x' = x(\vb p', w')$, com $\vb p\T\vb x' \leq w$ e $\vb x' \neq \vb x$. Como $\vb x'$ é viável em $(\vb p, w)$ e $\vb x$ é a **única** solução ali, $u(\vb x) > u(\vb x')$. Se fosse $(\vb p')\T\vb x \leq w'$, a cesta $\vb x$ seria viável em $(\vb p', w')$ e estritamente melhor do que $\vb x'$, que não seria ótima.
+:::
+
+O argumento do @thm-mic-g01-compensada usava exatamente esta propriedade e a lei de Walras: o AFrPR implica a lei da demanda compensada. @mwg1995 [cap. 2] mostra que a recíproca também vale, de modo que, para funções demanda homogêneas que satisfazem a lei de Walras, o AFrPR equivale a uma matriz de Slutsky negativa semidefinida. O que o AFrPR **não** garante é a simetria dessa matriz, que exige o axioma **forte** (transitividade da preferência revelada) e é a assinatura das preferências transitivas.
+
+## Minimização do dispêndio {#sec-mic-m01-dispendio}
+
+O problema dual inverte objetivo e restrição: em vez de maximizar a utilidade com a renda dada, minimiza-se o gasto para atingir uma utilidade dada.
+
+::: {#def-mic-m01-pmd}
+## Função dispêndio e demanda hicksiana
+Para $\vb p \gg \vb 0$ e $\bar u$ na imagem de $u$, o **problema de minimização do dispêndio** é
+$$
+\min_{\vb x \geq \vb 0}\ \vb p\T\vb x \quad \text{sujeito a} \quad u(\vb x) \geq \bar u .
+$$ {#eq-mic-m01-pmd}
+O valor ótimo $e(\vb p, \bar u)$ é a **função dispêndio**, e o conjunto das soluções $h(\vb p, \bar u)$ é a **demanda hicksiana** (ou compensada).
+:::
+
+Se $\bar u = u(\bar{\vb x})$, o problema tem solução: basta minimizar a função contínua $\vb p\T\vb x$ no compacto $\{\vb x \geq \vb 0 : u(\vb x) \geq \bar u,\ \vb p\T\vb x \leq \vb p\T\bar{\vb x}\}$. O problema é o mesmo da minimização de custos da firma (@sec-mic-g02), com a utilidade no lugar da função de produção — e as propriedades são as mesmas.
+
+::: {#prp-mic-m01-dispendio}
+## Propriedades da função dispêndio e da demanda hicksiana
+Seja $u$ contínua e localmente não saciada, e $\bar u > u(\vb 0)$ na imagem de $u$. Então:
+
+(a) toda $\vb x \in h(\vb p, \bar u)$ tem $u(\vb x) = \bar u$ (não há utilidade em excesso);
+
+(b) $e$ é homogênea de grau 1 em $\vb p$, e $h$ é homogênea de grau 0 em $\vb p$;
+
+(c) $e$ é estritamente crescente em $\bar u$ e não decrescente em cada $p_i$;
+
+(d) $e$ é côncava em $\vb p$;
+
+(e) se $u$ é quase-côncava, $h(\vb p, \bar u)$ é convexo; se é estritamente quase-côncava, é unitário;
+
+(f) **lei da demanda compensada:** se $\vb x \in h(\vb p, \bar u)$ e $\vb x' \in h(\vb p', \bar u)$, então $(\vb p' - \vb p)\T(\vb x' - \vb x) \leq 0$.
+:::
+
+::: {.proof}
+Para (a), se $u(\vb x) > \bar u$, então $\vb x \neq \vb 0$ (pois $\bar u > u(\vb 0)$), e, pela continuidade, $s\vb x$ com $s < 1$ próximo de 1 ainda tem $u(s\vb x) > \bar u$ e custa $s\,\vb p\T\vb x < \vb p\T\vb x$: $\vb x$ não seria ótima. As partes (b), (d) e (f) e a monotonicidade em $\vb p$ têm as mesmas demonstrações da @prp-mic-g02-custo. Para a monotonicidade estrita em $\bar u$, sejam $\bar u' > \bar u$ e $\vb x' \in h(\vb p, \bar u')$; então $u(\vb x') = \bar u' > \bar u$, e o argumento de (a) produz uma cesta mais barata que $\vb x'$ com utilidade pelo menos $\bar u$: $e(\vb p, \bar u) < e(\vb p, \bar u')$. Para (e), se $\vb x, \vb x' \in h$, as combinações convexas custam o mesmo e têm utilidade $\geq \bar u$ pela quase-concavidade; com quase-concavidade estrita e $\vb x \neq \vb x'$, o ponto médio teria utilidade $> \bar u$, contrariando (a).
+:::
+
+A ligação entre os dois problemas é o resultado central do capítulo.
+
+::: {#thm-mic-m01-dualidade}
+## Dualidade
+Seja $u$ contínua e localmente não saciada, e $\vb p \gg \vb 0$.
+
+(a) Se $\vb x^*$ resolve o problema de maximização da utilidade em $(\vb p, w)$, com $w > 0$, então $\vb x^*$ resolve o de minimização do dispêndio em $(\vb p, v(\vb p, w))$, e $e(\vb p, v(\vb p, w)) = w$.
+
+(b) Se $\vb x^*$ resolve o problema de minimização do dispêndio em $(\vb p, \bar u)$, com $\bar u > u(\vb 0)$, então $\vb x^*$ resolve o de maximização da utilidade em $(\vb p, e(\vb p, \bar u))$, e $v(\vb p, e(\vb p, \bar u)) = \bar u$.
+:::
+
+::: {.proof}
+Para (a), seja $\bar u = u(\vb x^*) = v(\vb p, w)$. Se alguma $\vb x'$ tivesse $u(\vb x') \geq \bar u$ e $\vb p\T\vb x' < \vb p\T\vb x^* \leq w$, a não saciedade local daria $\vb x''$ perto de $\vb x'$, ainda com $\vb p\T\vb x'' < w$, e $u(\vb x'') > u(\vb x') \geq u(\vb x^*)$, contrariando a otimalidade de $\vb x^*$. Logo $\vb x^*$ minimiza o dispêndio, e $e(\vb p, \bar u) = \vb p\T\vb x^* = w$ pela lei de Walras. Para (b), seja $w = \vb p\T\vb x^* = e(\vb p, \bar u)$, que é positivo, pois $\vb x^* \neq \vb 0$. Se alguma $\vb x'$ tivesse $\vb p\T\vb x' \leq w$ e $u(\vb x') > u(\vb x^*) = \bar u$ (@prp-mic-m01-dispendio), então $\vb x' \neq \vb 0$, e $s\vb x'$, com $s < 1$ próximo de 1, teria utilidade $> \bar u$ e custo $< w$, contrariando a otimalidade de $\vb x^*$ no problema de dispêndio. Logo $\vb x^*$ maximiza a utilidade, e $v(\vb p, w) = u(\vb x^*) = \bar u$.
+:::
+
+As identidades de dualidade, válidas para todo $\vb p \gg \vb 0$, $w > 0$ e $\bar u > u(\vb 0)$ na imagem de $u$, são
+$$
+e(\vb p, v(\vb p, w)) = w, \quad v(\vb p, e(\vb p, \bar u)) = \bar u, \quad x(\vb p, w) = h(\vb p, v(\vb p, w)), \quad h(\vb p, \bar u) = x(\vb p, e(\vb p, \bar u)) .
+$$ {#eq-mic-m01-identidades}
+Para preços fixos, $e(\vb p, \cdot)$ e $v(\vb p, \cdot)$ são funções inversas: a utilidade indireta e a função dispêndio carregam a mesma informação.
+
+::: {#thm-mic-m01-shephard}
+## Lema de Shephard e identidade de Roy
+Sejam $u$ contínua e localmente não saciada, $\bar{\vb p} \gg \vb 0$ e $\bar u > u(\vb 0)$.
+
+(a) **Shephard:** se $h(\bar{\vb p}, \bar u)$ é um único vetor e $e(\cdot, \bar u)$ é diferenciável em $\bar{\vb p}$, então $\partial e(\bar{\vb p}, \bar u)/\partial p_i = h_i(\bar{\vb p}, \bar u)$.
+
+(b) **Roy:** se, em $(\bar{\vb p}, \bar w)$ com $\bar u = v(\bar{\vb p}, \bar w)$, a demanda é única, $v$ é diferenciável com $\partial v/\partial w > 0$ e $e(\cdot, \bar u)$ é diferenciável em $\bar{\vb p}$, então
+$$
+x_i(\bar{\vb p}, \bar w) = -\frac{\partial v(\bar{\vb p}, \bar w)/\partial p_i}{\partial v(\bar{\vb p}, \bar w)/\partial w} .
+$$
+:::
+
+::: {.proof}
+(a) é a demonstração do lema de Shephard da @prp-mic-g02-custo: $g(\vb p) = \vb p\T h(\bar{\vb p}, \bar u) - e(\vb p, \bar u) \geq 0$, com igualdade em $\bar{\vb p}$, tem gradiente nulo nesse mínimo interior. Para (b), a identidade $v(\vb p, e(\vb p, \bar u)) = \bar u$ vale para todo $\vb p$; derivando em relação a $p_i$ em $\bar{\vb p}$, pela regra da cadeia,
+$$
+\frac{\partial v}{\partial p_i} + \frac{\partial v}{\partial w}\,\frac{\partial e}{\partial p_i} = 0,
+$$
+com as derivadas de $v$ calculadas em $(\bar{\vb p}, e(\bar{\vb p}, \bar u)) = (\bar{\vb p}, \bar w)$. Por (a) e pela @eq-mic-m01-identidades, $\partial e/\partial p_i = h_i(\bar{\vb p}, \bar u) = x_i(\bar{\vb p}, \bar w)$ — a unicidade da demanda walrasiana dá a da hicksiana, pelo @thm-mic-m01-dualidade.
+:::
+
+As hipóteses de diferenciabilidade podem ser enfraquecidas: a unicidade de $h(\bar{\vb p}, \bar u)$ já implica que $e$ é diferenciável em $\bar{\vb p}$, porque uma função côncava cujo "supergradiente" é único é diferenciável [@mwg1995, cap. 3]. As duas identidades dizem que as funções de valor bastam para recuperar as demandas — e, nas aplicações, costuma ser mais fácil especificar $v$ ou $e$ e derivar as demandas do que o contrário.
+
+::: {#exm-mic-m01-cobb-douglas}
+## Dualidade na Cobb–Douglas
+Com $u = \prod_ix_i^{\alpha_i}$, $\sum_i\alpha_i = 1$, a utilidade indireta é $v(\vb p, w) = w\prod_i(\alpha_i/p_i)^{\alpha_i}$ (@exm-mic-g01-cobb-douglas). Invertendo em $w$, $e(\vb p, \bar u) = \bar u\prod_i(p_i/\alpha_i)^{\alpha_i}$, e, pelo lema de Shephard,
+$$
+h_i(\vb p, \bar u) = \frac{\partial e}{\partial p_i} = \frac{\alpha_i}{p_i}\,e(\vb p, \bar u) .
+$$
+A identidade de Roy recupera a demanda walrasiana: $\partial v/\partial p_i = -\alpha_iv/p_i$ e $\partial v/\partial w = v/w$, logo $x_i = \alpha_iw/p_i$. A função dispêndio é côncava em $\vb p$ — uma média geométrica ponderada — e linear em $\bar u$, como deve ser para preferências homotéticas (@exr-mic-m01-homotetica).
+:::
+
+## A equação de Slutsky {#sec-mic-m01-slutsky}
+
+A demanda hicksiana mantém a utilidade fixa; a walrasiana, a renda. A dualidade relaciona suas derivadas.
+
+::: {#thm-mic-m01-slutsky}
+## Equação de Slutsky
+Suponha as hipóteses do @thm-mic-m01-shephard, com $x$ diferenciável em $(\vb p, w)$ e $h$ diferenciável em $\vb p$, e seja $\bar u = v(\vb p, w)$. Então, para todos $\ell, k$,
+$$
+\frac{\partial h_{\ell}(\vb p, \bar u)}{\partial p_k} = \frac{\partial x_{\ell}(\vb p, w)}{\partial p_k} + \frac{\partial x_{\ell}(\vb p, w)}{\partial w}\,x_k(\vb p, w) .
+$$
+:::
+
+::: {.proof}
+A identidade $h_{\ell}(\vb q, \bar u) = x_{\ell}(\vb q, e(\vb q, \bar u))$ vale para todo $\vb q$ perto de $\vb p$. Derivando em relação a $q_k$ em $\vb q = \vb p$, pela regra da cadeia,
+$$
+\frac{\partial h_{\ell}}{\partial p_k} = \frac{\partial x_{\ell}}{\partial p_k} + \frac{\partial x_{\ell}}{\partial w}\,\frac{\partial e}{\partial p_k},
+$$
+e $\partial e/\partial p_k = h_k(\vb p, \bar u) = x_k(\vb p, w)$ pelo lema de Shephard e pela @eq-mic-m01-identidades.
+:::
+
+A **matriz de Slutsky** $\vb S(\vb p, w)$ tem entradas $s_{\ell k} = \partial x_{\ell}/\partial p_k + (\partial x_{\ell}/\partial w)\,x_k$. Ela é calculada só com a demanda walrasiana — observável —, e a equação diz que é a matriz das derivadas da demanda hicksiana — inobservável. Para variações infinitesimais, ela coincide com a derivada da demanda compensada de Slutsky da @sec-mic-g01 (@cor-mic-g01-equacao-slutsky): as compensações de Slutsky e de Hicks diferem só em segunda ordem.
+
+::: {#thm-mic-m01-matriz}
+## Propriedades da matriz de Slutsky
+Se, além das hipóteses do @thm-mic-m01-slutsky, $e(\cdot, \bar u)$ é de classe $C^2$ perto de $\vb p$, então $\vb S(\vb p, w) = \nabla^2_{\vb p}e(\vb p, \bar u)$, e:
+
+(a) $\vb S$ é simétrica;
+
+(b) $\vb S$ é negativa semidefinida; em particular, $s_{\ell\ell} \leq 0$;
+
+(c) $\vb S\vb p = \vb 0$.
+:::
+
+::: {.proof}
+Pelo lema de Shephard, $h_{\ell} = \partial e/\partial p_{\ell}$, logo $s_{\ell k} = \partial h_{\ell}/\partial p_k = \partial^2e/\partial p_k\partial p_{\ell}$. A parte (a) é o teorema de Schwarz (@thm-mat-g06-schwarz). A parte (b) vem de $e$ ser côncava em $\vb p$ (@prp-mic-m01-dispendio) e do @thm-mat-g07-concavidade, que caracteriza as funções côncavas de classe $C^2$ por hessianas negativas semidefinidas. Para (c), $h_{\ell}$ é homogênea de grau zero em $\vb p$, e o teorema de Euler (@thm-mat-g06-euler) dá $\sum_kp_k\,\partial h_{\ell}/\partial p_k = 0$.
+:::
+
+As três propriedades são as **restrições de integrabilidade** da teoria. A negatividade diz que os efeitos substituição próprios são não positivos e, mais geralmente, que a variação compensada da demanda forma ângulo obtuso com a variação dos preços. A simetria diz que o efeito compensado de $p_k$ sobre $x_{\ell}$ é igual ao de $p_{\ell}$ sobre $x_k$, medido em unidades físicas — uma previsão nada óbvia, testada nos sistemas de demanda estimados com dados de orçamentos familiares. A parte (c) é a homogeneidade. E as propriedades caracterizam a teoria: se uma função demanda satisfaz a lei de Walras, é homogênea de grau zero e tem matriz de Slutsky simétrica e negativa semidefinida, então existem preferências que a geram — o **problema da integrabilidade**, resolvido por Hurwicz e Uzawa (1971), que recupera a função dispêndio integrando o sistema de equações $\partial e/\partial p_i = x_i(\vb p, e)$. Com dois bens, a simetria é automática (@exr-mic-m01-dois-bens), e o conteúdo está na negatividade.
+
+## Variações compensadora e equivalente {#sec-mic-m01-bem-estar}
+
+Considere uma mudança de preços de $\vb p^0$ para $\vb p^1$, com a renda fixa em $w$, e sejam $u^0 = v(\vb p^0, w)$ e $u^1 = v(\vb p^1, w)$. Queremos medir em reais o ganho ou a perda. A ideia é usar a função dispêndio a preços fixos, $e(\bar{\vb p}, v(\vb p, w))$, que é uma transformação crescente de $v(\vb p, w)$ e, portanto, também é uma utilidade indireta — a **utilidade monetária** ("money metric").
+
+::: {#def-mic-m01-variacoes}
+## Variação compensadora e variação equivalente
+A **variação equivalente** e a **variação compensadora** da mudança de $\vb p^0$ para $\vb p^1$ são
+$$
+\mathrm{VE} \defeq e(\vb p^0, u^1) - w, \qquad \mathrm{VC} \defeq w - e(\vb p^1, u^0) .
+$$
+:::
+
+A VE é a variação de renda que, **aos preços antigos**, produziria o mesmo efeito sobre o bem-estar que a mudança de preços; a VC é a variação de renda que, **aos preços novos**, compensaria exatamente a mudança. Ambas são positivas se o consumidor melhora e negativas se piora; para uma piora, $-\mathrm{VC}$ é o quanto ele precisa receber para aceitar a mudança, e $-\mathrm{VE}$ o quanto pagaria para evitá-la.
+
+::: {#prp-mic-m01-variacoes}
+## Variações como áreas sob demandas hicksianas
+Suponha que só o preço do bem 1 mude, de $p^0_1$ para $p^1_1$, e que valham as hipóteses do lema de Shephard ao longo do caminho. Então
+$$
+\mathrm{VC} = \int_{p^1_1}^{p^0_1}h_1(t, \vb p_{-1}, u^0)\,\dd t, \qquad \mathrm{VE} = \int_{p^1_1}^{p^0_1}h_1(t, \vb p_{-1}, u^1)\,\dd t,
+$$
+e a variação do excedente do consumidor é $\Delta\mathrm{EC} = \int_{p^1_1}^{p^0_1}x_1(t, \vb p_{-1}, w)\,\dd t$. Se o bem 1 é normal, $\mathrm{VC} \leq \Delta\mathrm{EC} \leq \mathrm{VE}$ quando o preço cai, e $\mathrm{VE} \leq \Delta\mathrm{EC} \leq \mathrm{VC}$ quando sobe.
+:::
+
+::: {.proof}
+Pela dualidade, $w = e(\vb p^0, u^0) = e(\vb p^1, u^1)$. Então $\mathrm{VC} = e(\vb p^0, u^0) - e(\vb p^1, u^0)$, e o lema de Shephard com o teorema fundamental do cálculo (@thm-mat-g04-tfc2) dá $e(\vb p^0, u^0) - e(\vb p^1, u^0) = \int_{p^1_1}^{p^0_1}h_1(t, \vb p_{-1}, u^0)\,\dd t$. Da mesma forma, $\mathrm{VE} = e(\vb p^0, u^1) - e(\vb p^1, u^1)$ dá a segunda fórmula.
+
+Para a comparação, suponha que o preço caia ($p^1_1 < p^0_1$), de modo que $u^1 \geq u^0$, e seja $t \in [p^1_1, p^0_1]$. Como $v$ é não crescente no preço, $u^0 \leq v(t, \vb p_{-1}, w) \leq u^1$. Para um bem normal, $h_1(t, \vb p_{-1}, \bar u) = x_1(t, \vb p_{-1}, e(t, \vb p_{-1}, \bar u))$ é não decrescente em $\bar u$, porque $e$ é crescente em $\bar u$ e $x_1$ é não decrescente na renda. Usando $x_1(t, \vb p_{-1}, w) = h_1(t, \vb p_{-1}, v(t, \vb p_{-1}, w))$, obtemos $h_1(t, \cdot, u^0) \leq x_1(t, \cdot, w) \leq h_1(t, \cdot, u^1)$, e a integração preserva as desigualdades. Quando o preço sobe, os papéis de $u^0$ e $u^1$ se invertem, e as integrais trocam de sinal.
+:::
+
+O excedente do consumidor, área sob a demanda **observável**, fica entre as duas medidas exatas, que são áreas sob demandas **compensadas**. As três coincidem quando não há efeito renda (@prp-mic-g01-quase-linear) e ficam próximas quando o bem pesa pouco no orçamento — o que justifica o uso do excedente na análise de equilíbrio parcial. Para variações grandes de preços de bens importantes, como alimentos ou energia, a diferença pode ser relevante, e as medidas exatas são calculáveis desde que se especifique uma função dispêndio.
+
+## Índices de custo de vida {#sec-mic-m01-custo-de-vida}
+
+Quanto mais renda um consumidor precisa, depois de uma mudança de preços, para manter o padrão de vida? A resposta teórica é um quociente de funções dispêndio.
+
+::: {#def-mic-m01-indices}
+## Índices de preços
+Sejam $\vb x^0$ e $\vb x^1$ as cestas escolhidas aos preços $\vb p^0$ e $\vb p^1$, com utilidades $u^0$ e $u^1$. O **índice de custo de vida** (de Konüs) no nível de utilidade $\bar u$ é
+$$
+P_K(\vb p^0, \vb p^1; \bar u) \defeq \frac{e(\vb p^1, \bar u)}{e(\vb p^0, \bar u)},
+$$
+e os índices de **Laspeyres** e de **Paasche** são $P_L \defeq \frac{(\vb p^1)\T\vb x^0}{(\vb p^0)\T\vb x^0}$ e $P_P \defeq \frac{(\vb p^1)\T\vb x^1}{(\vb p^0)\T\vb x^1}$.
+:::
+
+O Laspeyres mede quanto custaria hoje a cesta do período-base; o Paasche, quanto a cesta de hoje teria custado no período-base. O IPCA é um índice do tipo Laspeyres: suas quantidades vêm da Pesquisa de Orçamentos Familiares e ficam fixas entre as revisões.
+
+::: {#thm-mic-m01-konus}
+## Limites de Konüs
+Com $u$ contínua e localmente não saciada,
+$$
+P_K(\vb p^0, \vb p^1; u^0) \leq P_L \qquad \text{e} \qquad P_K(\vb p^0, \vb p^1; u^1) \geq P_P .
+$$
+:::
+
+::: {.proof}
+Pela dualidade, $e(\vb p^0, u^0) = (\vb p^0)\T\vb x^0$, e, como $\vb x^0$ atinge $u^0$, $e(\vb p^1, u^0) \leq (\vb p^1)\T\vb x^0$; dividindo, obtemos a primeira desigualdade. Da mesma forma, $e(\vb p^1, u^1) = (\vb p^1)\T\vb x^1$ e $e(\vb p^0, u^1) \leq (\vb p^0)\T\vb x^1$, o que dá a segunda.
+:::
+
+O Laspeyres **superestima** o aumento do custo de vida no padrão de vida inicial: ele ignora que, diante dos novos preços, o consumidor substitui os bens que ficaram relativamente mais caros. É o **viés de substituição**. O Paasche, simetricamente, subestima o custo de vida no padrão final. Para medir o viés, é preciso especificar as preferências, e, com preferências homotéticas, a medida não depende do nível de utilidade.
+
+::: {#prp-mic-m01-ces}
+## Índices exatos para preferências CES
+Seja $u$ homogênea de grau 1. Então $e(\vb p, \bar u) = \bar u\,e(\vb p, 1)$, e $P_K$ não depende de $\bar u$. Em particular, se $u$ é CES com elasticidade de substituição $\sigma > 0$ e $s^0_i = p^0_ix^0_i/(\vb p^0)\T\vb x^0$ são as participações no orçamento no período-base, então
+$$
+P_K = \left[\sum_is^0_i\left(\frac{p^1_i}{p^0_i}\right)^{1-\sigma}\right]^{\frac{1}{1-\sigma}} \ (\sigma \neq 1), \qquad P_K = \prod_i\left(\frac{p^1_i}{p^0_i}\right)^{s^0_i} \ (\sigma = 1,\ \text{Cobb–Douglas}).
+$$
+:::
+
+::: {.proof}
+Se $u$ é homogênea de grau 1, então $u(\vb x) \geq \bar u \iff u(\vb x/\bar u) \geq 1$ para $\bar u > 0$, e o argumento da @prp-mic-g02-homotetica dá $e(\vb p, \bar u) = \bar u\,e(\vb p, 1)$; o fator $\bar u$ se cancela no quociente. Para a CES $u = (\sum_ia_ix_i^{\rho})^{1/\rho}$, com $\sigma = 1/(1 - \rho)$, o @exr-mic-g02-ces-custo dá $e(\vb p, 1) = (\sum_ia_i^{\sigma}p_i^{1-\sigma})^{1/(1-\sigma)}$. Pelo lema de Shephard, a participação do bem $i$ no orçamento é $p_ih_i/e = \partial\log e/\partial\log p_i = a_i^{\sigma}(p_i)^{1-\sigma}/\sum_ja_j^{\sigma}p_j^{1-\sigma}$; avaliada em $\vb p^0$, é $s^0_i$. Então
+$$
+\left(\frac{e(\vb p^1, 1)}{e(\vb p^0, 1)}\right)^{1-\sigma} = \frac{\sum_ia_i^{\sigma}(p^1_i)^{1-\sigma}}{\sum_ja_j^{\sigma}(p^0_j)^{1-\sigma}} = \sum_is^0_i\left(\frac{p^1_i}{p^0_i}\right)^{1-\sigma} .
+$$
+No caso Cobb–Douglas, pelo @exm-mic-m01-cobb-douglas, $e(\vb p^1, \bar u)/e(\vb p^0, \bar u) = \prod_i(p^1_i/p^0_i)^{\alpha_i}$, e $\alpha_i = s^0_i$.
+:::
+
+O índice exato da CES é uma **média de potência** de ordem $r = 1 - \sigma$ dos relativos de preços $z_i = p^1_i/p^0_i$, ponderada pelas participações do período-base: com $\sigma = 0$ (Leontief, sem substituição), é a média aritmética — o próprio Laspeyres; com $\sigma = 1$, a geométrica.
+
+::: {#cor-mic-m01-medias}
+## O viés de substituição cresce com a elasticidade
+Para $\sigma \in [0, 1]$, o índice exato da CES fica entre o índice geométrico ($\sigma = 1$) e o de Laspeyres ($\sigma = 0$):
+$$
+\prod_iz_i^{s^0_i} \leq \left[\sum_is^0_iz_i^{1-\sigma}\right]^{\frac{1}{1-\sigma}} \leq \sum_is^0_iz_i .
+$$
+:::
+
+::: {.proof}
+Seja $r = 1 - \sigma \in (0, 1)$ (os extremos são igualdades) e $Z$ uma variável que vale $z_i$ com probabilidade $s^0_i$. Como $t \mapsto t^r$ é côncava em $(0, \infty)$, a desigualdade de Jensen (@thm-est-g03-jensen, aplicada a $-t^r$) dá $\E[Z^r] \leq (\E Z)^r$, que é a desigualdade da direita após elevar a $1/r$. Como $\log$ é côncava, $\E[\log Z^r] \leq \log\E[Z^r]$, isto é, $r\sum_is^0_i\log z_i \leq \log\sum_is^0_iz_i^r$; dividindo por $r > 0$ e exponenciando, obtemos a da esquerda.
+:::
+
+Assim, para um consumidor cuja elasticidade de substituição entre os grupos de bens está entre 0 e 1, o viés de substituição do Laspeyres está entre zero e a diferença entre o Laspeyres e o índice geométrico. A aplicação deste capítulo calcula essa diferença para os grupos do IPCA.
+
+## Agregação {#sec-mic-m01-agregacao}
+
+A demanda de mercado é a soma das demandas individuais: com consumidores $i = 1, \dots, I$ e rendas $w_i$, $\vb X(\vb p, w_1, \dots, w_I) = \sum_ix^i(\vb p, w_i)$. Em geral, ela depende da **distribuição** da renda, e não só do total. Quando depende só do total?
+
+::: {#thm-mic-m01-gorman}
+## Agregação e a forma de Gorman
+Suponha as demandas individuais diferenciáveis e as rendas variando num conjunto aberto. A demanda agregada pode ser escrita como função de $(\vb p, \sum_iw_i)$ — isto é, não muda com redistribuições de renda que preservam o total — se e somente se existem funções $\vb a_i(\vb p)$ e $\vb b(\vb p)$, com $\vb b$ **comum** a todos os consumidores, tais que
+$$
+x^i(\vb p, w_i) = \vb a_i(\vb p) + \vb b(\vb p)\,w_i \quad \text{para todo } i .
+$$
+:::
+
+::: {.proof}
+A suficiência é imediata: $\sum_ix^i = \sum_i\vb a_i(\vb p) + \vb b(\vb p)\sum_iw_i$. Para a necessidade, fixe $\vb p$ e o bem $\ell$. Se a demanda agregada não muda com redistribuições, então, para toda variação $(\dd w_1, \dots, \dd w_I)$ com $\sum_i\dd w_i = 0$, vale $\sum_i(\partial x^i_{\ell}/\partial w_i)\,\dd w_i = 0$. Tomando $\dd w_i = 1$ e $\dd w_j = -1$, obtemos $\partial x^i_{\ell}/\partial w_i = \partial x^j_{\ell}/\partial w_j$ — em **qualquer** distribuição de rendas. Como $w_i$ e $w_j$ variam independentemente, a derivada de cada consumidor não depende da própria renda: $\partial x^i_{\ell}(\vb p, w_i)/\partial w_i = b_{\ell}(\vb p)$, a mesma para todos. Integrando em $w_i$, $x^i_{\ell}(\vb p, w_i) = a_{i\ell}(\vb p) + b_{\ell}(\vb p)w_i$.
+:::
+
+As curvas de Engel precisam ser **retas** e **paralelas** entre os consumidores: uma unidade de renda tirada de um e dada a outro muda a demanda de um na mesma medida, e no sentido oposto, que a do outro. Quais preferências geram demandas assim? Pela identidade de Roy, as que têm utilidade indireta na **forma de Gorman**
+$$
+v_i(\vb p, w_i) = a_i(\vb p) + b(\vb p)\,w_i,
+$$
+pois então $x^i_{\ell} = -(\partial a_i/\partial p_{\ell} + w_i\,\partial b/\partial p_{\ell})/b(\vb p)$, linear em $w_i$ com inclinação $-(\partial b/\partial p_{\ell})/b$ comum. Dois casos importantes: consumidores com **as mesmas preferências homotéticas** ($a_i = 0$, $v_i = b(\vb p)w_i$), e consumidores com preferências **quase-lineares** em relação ao mesmo numerário, com soluções interiores — o caso implícito na análise de equilíbrio parcial.
+
+Com a forma de Gorman, a demanda agregada é a de um **consumidor representativo** positivo, com utilidade indireta $V(\vb p, W) = \sum_ia_i(\vb p) + b(\vb p)W$: ela satisfaz todas as propriedades da teoria do consumidor, inclusive a simetria e a negatividade da matriz de Slutsky. Sem essas restrições, a agregação preserva muito pouco. A demanda agregada herda a continuidade, a homogeneidade de grau zero e a lei de Walras, mas não a simetria nem a negatividade, e o teorema de **Sonnenschein–Mantel–Debreu** (@sec-mic-m03) mostra que, fora disso, praticamente qualquer função pode ser o excesso de demanda de uma economia. Os modelos macroeconômicos com consumidor representativo fazem, implícita ou explicitamente, hipóteses de agregação desse tipo; os modelos de agentes heterogêneos (@sec-mac-d01) existem justamente para lidar com os casos em que a distribuição importa.
+
+## Pontes {#sec-mic-m01-pontes}
+
+- **Graduação (@sec-mic-g01, @sec-mic-g02).** As demandas, a decomposição de Slutsky e o excedente do consumidor; a dualidade é a da função custo, com a utilidade no lugar da produção.
+- **Estática comparativa (@sec-mat-m04).** O teorema do máximo de Berge generaliza o @thm-mic-m01-continuidade; o teorema do envelope dá Shephard, Roy e Hotelling de uma vez.
+- **Incerteza (@sec-mic-m02).** Preferências sobre loterias, a representação de von Neumann–Morgenstern e a aversão ao risco.
+- **Equilíbrio geral (@sec-mic-m03).** A demanda agregada e o excesso de demanda, a existência de equilíbrio e o teorema de Sonnenschein–Mantel–Debreu.
+- **Econometria de demanda (@sec-ecm-m01, @sec-ecm-m03).** Sistemas de demanda estimados com dados de orçamentos familiares e os testes de homogeneidade e simetria.
+- **Macroeconomia (@sec-mac-g01, @sec-mac-d01).** Índices de preços e o viés de substituição; o consumidor representativo e os modelos com heterogeneidade.
+
+## Interativo {#sec-mic-m01-interativo}
+
+::: {.content-visible when-format="html"}
+**Variação compensadora, variação equivalente e excedente.** Um consumidor com preferências CES entre dois bens (elasticidade de substituição $\sigma$; com $\sigma = 1$, Cobb–Douglas) e renda 100 enfrenta uma variação do preço do bem 1, com $p_2 = 1$. O gráfico mostra a demanda walrasiana do bem 1 e as hicksianas nas utilidades inicial e final. A VC e a VE são as áreas, entre os dois preços, à esquerda das hicksianas; a variação do excedente, à esquerda da walrasiana.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof sigmaM01 = controle("elasticidade de substituição σ", [0.1, 3], {valor: 1, passo: 0.1, casas: 1})
+viewof alfaM01 = controle("peso a₁ do bem 1 na CES", [0.05, 0.95], {valor: 0.3, passo: 0.05, casas: 2})
+viewof p0M01 = controle("preço inicial do bem 1", [0.2, 5], {valor: 1, passo: 0.1, casas: 1})
+viewof p1M01 = controle("preço final do bem 1", [0.2, 5], {valor: 2, passo: 0.1, casas: 1})
+```
+
+```{ojs}
+//| echo: false
+fmtM01 = (v, c) => v.toFixed(c).replace(".", ",")
+bemestarM01 = {
+  const s = sigmaM01, r = 1 - s, a = [alfaM01, 1 - alfaM01], w = 100
+  const P = p1 => {                       // e(p, 1): média de potência
+    const z = [p1 / a[0], 1 / a[1]]
+    return Math.abs(r) < 1e-9 ? Math.pow(z[0], a[0]) * Math.pow(z[1], a[1])
+      : Math.pow(a[0] * Math.pow(z[0], r) + a[1] * Math.pow(z[1], r), 1 / r)
+  }
+  const parte1 = p1 => {                  // participação do bem 1
+    if (Math.abs(r) < 1e-9) return a[0]
+    const t0 = a[0] * Math.pow(p1 / a[0], r), t1 = a[1] * Math.pow(1 / a[1], r)
+    return t0 / (t0 + t1)
+  }
+  const x1 = p1 => parte1(p1) * w / p1
+  const h1 = (p1, u) => parte1(p1) * u * P(p1) / p1
+  const u0 = w / P(p0M01), u1 = w / P(p1M01)
+  const vc = w - u0 * P(p1M01), ve = u1 * P(p0M01) - w
+  const lo = Math.min(p0M01, p1M01), hi = Math.max(p0M01, p1M01), N = 400
+  let dec = 0
+  for (let i = 0; i < N; i++) {
+    const t = lo + (hi - lo) * (i + 0.5) / N
+    dec += x1(t) * (hi - lo) / N
+  }
+  dec = p1M01 > p0M01 ? -dec : dec
+  const grade = d3.range(0, 301).map(i => 0.2 + 4.8 * i / 300)
+  const curvas = grade.flatMap(t => [
+    {p: t, q: x1(t), s: "walrasiana"},
+    {p: t, q: h1(t, u0), s: "hicksiana (u inicial)"},
+    {p: t, q: h1(t, u1), s: "hicksiana (u final)"}])
+  return {vc, ve, dec, curvas, qmax: 1.2 * Math.max(x1(lo), h1(lo, u0), h1(lo, u1))}
+}
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 600, height: 380, grid: true,
+  x: {label: "quantidade do bem 1", domain: [0, Math.min(bemestarM01.qmax, 400)]},
+  y: {label: "preço do bem 1", domain: [0, 5.2]},
+  color: {legend: true, domain: ["walrasiana", "hicksiana (u inicial)", "hicksiana (u final)"], range: ["#2F5D8A", "#4A7C59", "#8C2F39"]},
+  marks: [
+    Plot.ruleY([p0M01, p1M01], {stroke: "#5B6770", strokeDasharray: "4,3"}),
+    Plot.line(bemestarM01.curvas, {x: "q", y: "p", stroke: "s", strokeWidth: 2, clip: true})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+md`Variação compensadora **${fmtM01(bemestarM01.vc, 2)}**; variação do excedente do consumidor **${fmtM01(bemestarM01.dec, 2)}**; variação equivalente **${fmtM01(bemestarM01.ve, 2)}** (renda 100). Como o bem 1 é normal, VE ≤ ΔEC ≤ VC quando o preço sobe, e VC ≤ ΔEC ≤ VE quando cai.`
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+::: {.callout-note}
+A versão on-line deste capítulo traz um painel interativo com as demandas walrasiana e hicksianas de um consumidor CES e as variações compensadora e equivalente e a variação do excedente para uma mudança de preço.
+:::
+:::
+
+## Laboratório computacional {#sec-mic-m01-laboratorio}
+
+### Dualidade, Shephard e Roy numericamente
+
+Com uma utilidade CES de três bens, resolvemos numericamente os problemas de maximização da utilidade e de minimização do dispêndio e conferimos as identidades de dualidade, o lema de Shephard e a identidade de Roy por diferenças finitas.
+
+```{python}
+import numpy as np
+from scipy import optimize
+
+a, rho = np.array([0.5, 0.3, 0.2]), -0.5          # sigma = 2/3
+u = lambda x: (a @ np.maximum(x, 1e-12) ** rho) ** (1 / rho)
+
+def pmu(p, w):
+    restr = {"type": "eq", "fun": lambda x: w - p @ x}
+    res = optimize.minimize(lambda x: -u(x), np.full(3, w / p.sum()),
+                            constraints=restr, method="SLSQP",
+                            bounds=[(1e-9, None)] * 3,
+                            options={"ftol": 1e-14, "maxiter": 500})
+    return res.x, -res.fun
+
+def pmd(p, ubar):
+    restr = {"type": "ineq", "fun": lambda x: u(x) - ubar}
+    res = optimize.minimize(lambda x: p @ x, np.full(3, ubar),
+                            constraints=restr, method="SLSQP",
+                            bounds=[(1e-9, None)] * 3,
+                            options={"ftol": 1e-14, "maxiter": 500})
+    return res.x, res.fun
+
+p, w = np.array([1.0, 2.0, 3.0]), 100.0
+x, v = pmu(p, w)
+h, e = pmd(p, v)
+print("x(p, w)    =", np.round(x, 4), " v =", round(v, 6))
+print("h(p, v)    =", np.round(h, 4), " e(p, v) =", round(e, 4))
+d = 1e-4
+E = np.eye(3)
+grad_e = [(pmd(p + d * E[i], v)[1] - pmd(p - d * E[i], v)[1]) / (2 * d)
+          for i in range(3)]
+print("de/dp      =", np.round(grad_e, 4), "(Shephard: = h)")
+dv_dw = (pmu(p, w + d)[1] - pmu(p, w - d)[1]) / (2 * d)
+dv_dp = np.array([(pmu(p + d * np.eye(3)[i], w)[1]
+                   - pmu(p - d * np.eye(3)[i], w)[1]) / (2 * d)
+                  for i in range(3)])
+print("-dv/dp / dv/dw =", np.round(-dv_dp / dv_dw, 4), "(Roy: = x)")
+```
+
+### A matriz de Slutsky
+
+Usamos a demanda CES em forma fechada (@exr-mic-g01-ces) e calculamos a matriz de Slutsky por diferenças finitas; conferimos simetria, autovalores não positivos e $\vb S\vb p = \vb 0$.
+
+```{python}
+sig = 1 / (1 - rho)
+
+def x_ces(p, w):
+    return a**sig * p**(-sig) * w / np.sum(a**sig * p**(1 - sig))
+
+def slutsky(dem, p, w, d=1e-6):
+    x0 = dem(p, w)
+    n = len(p)
+    dx_dw = (dem(p, w + d) - dem(p, w - d)) / (2 * d)
+    S = np.zeros((n, n))
+    for k in range(n):
+        e_k = d * np.eye(n)[k]
+        S[:, k] = ((dem(p + e_k, w) - dem(p - e_k, w)) / (2 * d)
+                   + dx_dw * x0[k])
+    return S
+
+S = slutsky(x_ces, p, w)
+np.set_printoptions(suppress=True)
+print("S =\n", np.round(S, 4))
+print("assimetria max |S - S'| =", f"{np.abs(S - S.T).max():.1e}")
+print("autovalores:", np.round(np.linalg.eigvalsh((S + S.T) / 2), 4))
+print("S p =", np.round(S @ p, 6) + 0.0)
+```
+
+Um autovalor é zero — a direção $\vb p$, pela homogeneidade — e os outros são negativos.
+
+### Variações compensadora e equivalente
+
+Para a Cobb–Douglas, comparamos VC, VE e a variação do excedente para aumentos cada vez maiores do preço de um bem que absorve 30% do orçamento.
+
+```{python}
+from scipy import integrate
+
+alfa, w0 = 0.3, 100.0
+print("  p1/p0       VE     DEC      VC")
+for fator in [1.1, 1.5, 2.0, 4.0]:
+    ve = w0 * (fator ** -alfa - 1)           # e(p0, u1) - w
+    vc = w0 * (1 - fator ** alfa)            # w - e(p1, u0)
+    dec = -integrate.quad(lambda t: alfa * w0 / t, 1, fator)[0]
+    print(f"{fator:7.1f}  {ve:7.2f} {dec:7.2f} {vc:7.2f}")
+```
+
+As três medidas são próximas para variações pequenas e se afastam quando o choque é grande: VE $\leq$ $\Delta$EC $\leq$ VC, como na @prp-mic-m01-variacoes.
+
+### Limites de Konüs
+
+Com preferências CES ($\sigma = 2/3$) e uma mudança de preços sorteada, conferimos que o índice exato fica entre os de Paasche e Laspeyres.
+
+```{python}
+rng = np.random.default_rng(1)
+p0 = np.array([1.0, 1.0, 1.0])
+p1 = p0 * np.exp(rng.normal(0.1, 0.2, size=3))
+x0, x1 = x_ces(p0, w), x_ces(p1, w)
+laspeyres = p1 @ x0 / (p0 @ x0)
+paasche = p1 @ x1 / (p0 @ x1)
+custo_unit = lambda q: np.sum(a**sig * q**(1 - sig)) ** (1 / (1 - sig))
+exato = custo_unit(p1) / custo_unit(p0)   # nao depende de u
+s0 = p0 * x0 / w
+media = lambda r: (s0 @ (p1 / p0) ** r) ** (1 / r)
+print(f"Paasche {paasche:.5f} <= exato {exato:.5f} <= "
+      f"Laspeyres {laspeyres:.5f}")
+print(f"exato pela formula CES: {media(1 - sig):.5f}; geometrico "
+      f"{np.prod((p1 / p0) ** s0):.5f}")
+```
+
+Como $\sigma < 1$, o índice exato também fica acima do geométrico (@cor-mic-m01-medias).
+
+### Agregação: quando a distribuição importa
+
+Dois consumidores Cobb–Douglas com pesos diferentes no bem 1: transferir renda de um para o outro muda a demanda agregada. Com pesos iguais (preferências homotéticas idênticas), não muda.
+
+```{python}
+def agregada(pesos, rendas, p1=1.0):
+    return sum(al * wi / p1 for al, wi in zip(pesos, rendas))
+
+for pesos in [(0.2, 0.6), (0.4, 0.4)]:
+    antes = agregada(pesos, (50, 50))
+    depois = agregada(pesos, (80, 20))
+    print(f"pesos {pesos}: demanda agregada "
+          f"{antes:.1f} -> {depois:.1f}")
+```
+
+## Aplicação: o viés de substituição no IPCA {#sec-mic-m01-aplicacao}
+
+Os nove grupos do IPCA (tabela 7060 do SIDRA, desde janeiro de 2020) permitem calcular o viés de substituição **entre grupos**. A cada mês, o IPCA é, a menos de arredondamentos, a média aritmética das variações dos grupos ponderada pelos pesos do mês — um Laspeyres. Comparamos com o índice exato de um consumidor que, a cada mês, tem preferências CES calibradas para gastar nos grupos exatamente as frações dadas pelos pesos: com $\sigma = 1$, a média geométrica; com $\sigma = 0{,}5$, a média de potência de ordem $0{,}5$ (@prp-mic-m01-ces). Pelo @cor-mic-m01-medias, para elasticidades entre 0 e 1, o viés de substituição mensal fica entre zero e a diferença entre o Laspeyres e o geométrico. Encadeando os meses, obtemos a inflação acumulada por cada índice.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+CAMINHO = ("t/7060/n1/all/v/63,66/p/all/c315/"
+           "7169,7170,7445,7486,7558,7625,7660,7712,7766,7786")
+GRUPOS = ["7170", "7445", "7486", "7558", "7625", "7660", "7712",
+          "7766", "7786"]
+try:
+    tab = dados.sidra(CAMINHO)
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    col_g = [c for c in tab if c.startswith("Geral, grupo")
+             and c.endswith("(Código)")][0]
+    tab["mes"] = pd.to_datetime(tab["Mês (Código)"], format="%Y%m")
+
+    def painel(v):
+        sel = tab[tab["Variável (Código)"] == v]
+        return sel.pivot(index="mes", columns=col_g,
+                         values="Valor") / 100
+
+    var, peso = painel("63").dropna(), painel("66")
+    peso = peso.loc[var.index, GRUPOS]
+    s = peso.div(peso.sum(axis=1), axis=0)      # pesos somam 1
+    z = 1 + var[GRUPOS]                          # relativos de preco
+    r = 0.5                                      # sigma = 0,5
+    mensal = pd.DataFrame({
+        "IPCA": 1 + var["7169"],
+        "Laspeyres": (s * z).sum(axis=1),
+        "CES": ((s * z**r).sum(axis=1)) ** (1 / r),
+        "geometrico": np.exp((s * np.log(z)).sum(axis=1))})
+    dif = 100 * (mensal["Laspeyres"] - mensal["IPCA"]).abs()
+    print(f"{len(mensal)} meses; maior |Laspeyres dos grupos - IPCA| "
+          f"num mes: {dif.max():.3f} p.p.")
+    anual = mensal.groupby(mensal.index.year).prod() - 1
+    anual["meses"] = mensal.groupby(mensal.index.year).size()
+    print((100 * anual.drop(columns="meses")).round(2)
+          .assign(meses=anual["meses"]).to_string())
+```
+
+```{python}
+if disponivel:
+    acum = mensal.cumprod()
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+    for col, cor in [("Laspeyres", "azul"), ("CES", "verde"),
+                     ("geometrico", "vinho")]:
+        axs[0].plot(100 * acum[col], color=graficos.PALETA[cor],
+                    label=col)
+    axs[0].set_title("índices encadeados (dez/2019 = 100)")
+    axs[0].legend(frameon=False, fontsize=8)
+    gap = 100 * (acum["Laspeyres"] / acum["geometrico"] - 1)
+    axs[1].plot(gap, color=graficos.PALETA["ambar"])
+    axs[1].set_title("Laspeyres / geométrico − 1 (%)")
+    graficos.fonte(axs[0], "IBGE, SIDRA, tabela 7060.")
+    fig.tight_layout()
+    plt.show()
+```
+
+```{python}
+if disponivel:
+    br = lambda v, c=2: f"{v:.{c}f}".replace(".", ",")
+    anos = len(mensal) / 12
+    f = acum.iloc[-1]
+    anual_pct = lambda a, b: 100 * ((a / b) ** (1 / anos) - 1)
+    vies_geo = anual_pct(f["Laspeyres"], f["geometrico"])
+    vies_ces = anual_pct(f["Laspeyres"], f["CES"])
+    resumo = (
+        f"Em {len(mensal)} meses, a inflação acumulada pelo "
+        f"Laspeyres dos nove grupos foi de "
+        f"{br(100 * (f['Laspeyres'] - 1), 1)}%, contra "
+        f"{br(100 * (f['CES'] - 1), 1)}% pelo índice exato com "
+        f"$\\sigma = 0{{,}}5$ e "
+        f"{br(100 * (f['geometrico'] - 1), 1)}% pelo "
+        f"geométrico. Em termos anuais, o viés de substituição entre "
+        f"grupos fica entre zero e {br(vies_geo)} ponto percentual ao "
+        f"ano para elasticidades entre 0 e 1, e é de cerca de "
+        f"{br(vies_ces)} ponto com $\\sigma = 0{{,}}5$.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+O cálculo capta só a substituição **entre** grupos — agregados amplos, cujos preços relativos mudam devagar e entre os quais é difícil substituir: trocar alimentação por transporte não é simples. A maior parte da substituição acontece **dentro** dos grupos — trocar carne bovina por frango, uma marca por outra — e não aparece neste cálculo. A literatura sobre índices de preços identifica, além disso, vieses ligados à introdução de novos produtos, a mudanças de qualidade e à troca de locais de compra; a Comissão Boskin, nos Estados Unidos, estimou em cerca de 1,1 ponto percentual ao ano o viés total do índice de preços ao consumidor americano em meados dos anos 1990, com a maior parte vinda de qualidade e novos produtos. A teoria deste capítulo diz o que medir — a razão entre funções dispêndio —, e os limites de Konüs dizem em que direção os índices usuais erram.
+
+## Exercícios resolvidos {#sec-mic-m01-exercicios}
+
+::: {#exr-mic-m01-finito}
+Mostre que, se $X$ é finito e $\succsim$ é racional, então $u(\vb x) = \#\{\vb y \in X : \vb x \succsim \vb y\}$ representa $\succsim$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Seja $L(\vb x) = \{\vb y : \vb x \succsim \vb y\}$. Se $\vb x \succsim \vb z$, então $L(\vb z) \subseteq L(\vb x)$ pela transitividade, logo $u(\vb x) \geq u(\vb z)$. Se não vale $\vb x \succsim \vb z$, então, pela completude, $\vb z \succ \vb x$, e $L(\vb x) \subseteq L(\vb z)$ pelo mesmo argumento; além disso, $\vb z \in L(\vb z)$ (reflexividade) e $\vb z \notin L(\vb x)$. Logo $u(\vb z) > u(\vb x)$. As duas implicações dão $\vb x \succsim \vb z \iff u(\vb x) \geq u(\vb z)$. A construção estende-se a conjuntos enumeráveis com pesos $2^{-k}$, mas não a $\R^n_+$, como mostra a lexicográfica.
+:::
+
+::: {#exr-mic-m01-homotetica}
+Seja $u$ homogênea de grau 1, contínua e estritamente crescente. Mostre que $v(\vb p, w) = w\,v(\vb p, 1)$, $e(\vb p, \bar u) = \bar u\,e(\vb p, 1)$, $x(\vb p, w) = w\,x(\vb p, 1)$, e que $e(\vb p, 1) = 1/v(\vb p, 1)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\vb x \in B(\vb p, w) \iff \vb x/w \in B(\vb p, 1)$, e $u(\vb x) = w\,u(\vb x/w)$; logo maximizar $u$ em $B(\vb p, w)$ equivale a maximizar em $B(\vb p, 1)$ e escalar por $w$: $x(\vb p, w) = w\,x(\vb p, 1)$ e $v(\vb p, w) = w\,v(\vb p, 1)$. A identidade de dualidade $v(\vb p, e(\vb p, \bar u)) = \bar u$ dá $e(\vb p, \bar u)\,v(\vb p, 1) = \bar u$, isto é, $e(\vb p, \bar u) = \bar u/v(\vb p, 1)$. As curvas de Engel são raios, e consumidores com as mesmas preferências homotéticas satisfazem a condição de Gorman com $\vb a_i = \vb 0$ e $\vb b(\vb p) = x(\vb p, 1)$.
+:::
+
+::: {#exr-mic-m01-leontief}
+Para $u = \min\{x_1/a_1, x_2/a_2\}$, calcule $e$, $h$, $v$ e $x$ e a matriz de Slutsky.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Atingir $\bar u$ exige $x_i \geq a_i\bar u$, e o mínimo custo é $e(\vb p, \bar u) = \bar u(a_1p_1 + a_2p_2)$, com $h_i = a_i\bar u$, que não dependem dos preços. Logo $v = w/(a_1p_1 + a_2p_2)$ e $x_i = a_iw/(a_1p_1 + a_2p_2)$. A matriz de Slutsky é $\nabla^2_{\vb p}e = \vb 0$: não há efeito substituição, só efeito renda. Confere: $\partial x_1/\partial p_1 = -a_1^2w/(a_1p_1 + a_2p_2)^2$ e $(\partial x_1/\partial w)\,x_1 = a_1^2w/(a_1p_1 + a_2p_2)^2$, que se cancelam. É também o índice de custo de vida exato desse consumidor: o Laspeyres.
+:::
+
+::: {#exr-mic-m01-dois-bens}
+Mostre que, com dois bens, a simetria da matriz de Slutsky decorre da lei de Walras e da homogeneidade.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Derivando a lei de Walras $\sum_{\ell}p_{\ell}x_{\ell} = w$ em relação a $p_k$ e a $w$: $x_k + \sum_{\ell}p_{\ell}\,\partial x_{\ell}/\partial p_k = 0$ e $\sum_{\ell}p_{\ell}\,\partial x_{\ell}/\partial w = 1$. Multiplicando a segunda por $x_k$ e subtraindo-a da primeira, $\sum_{\ell}p_{\ell}s_{\ell k} = 0$: $\vb p\T\vb S = \vb 0$. Pela homogeneidade e pelo teorema de Euler, $\sum_kp_k\,\partial x_{\ell}/\partial p_k + w\,\partial x_{\ell}/\partial w = 0$; com $w = \sum_kp_kx_k$, isso é $\sum_kp_k(\partial x_{\ell}/\partial p_k + x_k\,\partial x_{\ell}/\partial w) = 0$, isto é, $\vb S\vb p = \vb 0$. Com dois bens, $\vb p\T\vb S = \vb 0$ dá $p_1s_{11} + p_2s_{21} = 0$, e $\vb S\vb p = \vb 0$ dá $s_{11}p_1 + s_{12}p_2 = 0$. Subtraindo, $p_2(s_{21} - s_{12}) = 0$, logo $s_{12} = s_{21}$.
+:::
+
+::: {#exr-mic-m01-ve-vc}
+Com $u = x_1^{1/2}x_2^{1/2}$, $w = 100$, $p_2 = 1$, o preço do bem 1 cai de 4 para 1. Calcule VC, VE e $\Delta$EC.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$v(\vb p, w) = w/(2\sqrt{p_1p_2})$ e $e(\vb p, \bar u) = 2\bar u\sqrt{p_1p_2}$. Antes, $u^0 = 100/4 = 25$; depois, $u^1 = 100/2 = 50$. $\mathrm{VC} = w - e(\vb p^1, u^0) = 100 - 2 \cdot 25 \cdot 1 = 50$. $\mathrm{VE} = e(\vb p^0, u^1) - w = 2 \cdot 50 \cdot 2 - 100 = 100$. $\Delta\mathrm{EC} = \int_1^4\frac{50}{t}\,\dd t = 50\log 4 \approx 69{,}3$. Como o preço cai e o bem é normal, $\mathrm{VC} \leq \Delta\mathrm{EC} \leq \mathrm{VE}$: $50 \leq 69{,}3 \leq 100$. A diferença é grande porque o bem absorve metade do orçamento e o preço cai 75%.
+:::
+
+::: {#exr-mic-m01-konus}
+Com $u = x_1^{1/2}x_2^{1/2}$, $\vb p^0 = (1, 1)$ e $\vb p^1 = (4, 1)$, calcule $P_L$, $P_P$ e o índice exato, e confira os limites de Konüs.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Com renda $w$, $\vb x^0 = (w/2, w/2)$ e $\vb x^1 = (w/8, w/2)$. $P_L = (4 \cdot w/2 + w/2)/w = 2{,}5$. $P_P = (4 \cdot w/8 + w/2)/(w/8 + w/2) = w/(5w/8) = 1{,}6$. O índice exato, que não depende da utilidade (homotética), é $\sqrt{4 \cdot 1}/\sqrt{1 \cdot 1} = 2$ — a média geométrica dos relativos com pesos $1/2$. De fato $1{,}6 \leq 2 \leq 2{,}5$.
+:::
+
+::: {#exr-mic-m01-gorman}
+Dois consumidores têm $u_i = x_1^{\alpha_i}x_2^{1-\alpha_i}$. Para que valores de $\alpha_1$ e $\alpha_2$ a demanda agregada do bem 1 depende só da renda total? Verifique a condição de Gorman.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$x^i_1 = \alpha_iw_i/p_1$: é linear na renda, com $a_i = 0$ e inclinação $\alpha_i/p_1$. A condição de Gorman exige inclinações iguais: $\alpha_1 = \alpha_2$. Se $\alpha_1 > \alpha_2$, transferir renda do consumidor 2 para o 1 aumenta a demanda agregada do bem 1 em $(\alpha_1 - \alpha_2)/p_1$ por real transferido. As utilidades indiretas são $v_i = w_i\prod_j(\alpha_{ij}/p_j)^{\alpha_{ij}}$, da forma de Gorman com $a_i = 0$, mas com $b_i(\vb p)$ diferentes — e Gorman exige um $b$ comum (a menos de transformações monótonas que não alteram as demandas).
+:::
+
+::: {#exr-mic-m01-quase-linear}
+Para $u = x_1 + \psi(x_2)$, com $\psi' > 0$, $\psi'' < 0$, e solução interior, calcule $e(\vb p, \bar u)$, mostre que $h_2$ não depende de $\bar u$ e que VC = VE = $\Delta$EC para mudanças de $p_2$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Na solução interior, a tangência $\psi'(x_2) = p_2/p_1$ fixa $x_2^* = (\psi')^{-1}(p_2/p_1)$, independentemente de $\bar u$ e de $w$: $h_2 = x_2$. A restrição $x_1 + \psi(x_2^*) = \bar u$ dá $x_1 = \bar u - \psi(x_2^*)$ e $e(\vb p, \bar u) = p_1(\bar u - \psi(x_2^*)) + p_2x_2^*$, linear em $\bar u$. Como $h_2(\cdot, u^0) = h_2(\cdot, u^1) = x_2(\cdot)$, as três integrais da @prp-mic-m01-variacoes coincidem. A ausência de efeito renda no bem 2 também se vê na equação de Slutsky: $\partial x_2/\partial w = 0$, e a derivada walrasiana é igual à hicksiana.
+:::
+
+## Flashcards {#sec-mic-m01-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## Toda preferência racional em $\R^n_+$ tem representação por utilidade?
+Não: a lexicográfica é racional e não tem representação (geraria uma injeção de $\R$ em $\Q$). Com continuidade (e monotonicidade), existe uma utilidade contínua.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se constrói a utilidade no teorema de representação?
+$u(\vb x) = \alpha$ tal que $\alpha\vb e \sim \vb x$, com $\vb e = (1, \dots, 1)$; existe pela continuidade e conexidade de $[0, \infty)$, e é única pela monotonicidade.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Que regularidade tem a demanda quando a utilidade é contínua?
+$v$ é contínua; limites de demandas ótimas são ótimos; se a demanda é única, é contínua (Berge), com $\vb p \gg \vb 0$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as propriedades da utilidade indireta?
+Homogênea de grau 0, estritamente crescente em $w$, não crescente em $\vb p$, quase-convexa e contínua.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o axioma fraco da preferência revelada?
+Se $\vb x'$ era viável quando $\vb x \neq \vb x'$ foi escolhida, então $\vb x$ não é viável quando $\vb x'$ é escolhida. Implica a lei da demanda compensada, mas não a simetria de Slutsky.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as propriedades da função dispêndio?
+Homogênea de grau 1 e côncava em $\vb p$, não decrescente em $\vb p$, estritamente crescente em $\bar u$; $\partial e/\partial p_i = h_i$ (Shephard).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as identidades de dualidade?
+$e(\vb p, v(\vb p, w)) = w$; $v(\vb p, e(\vb p, \bar u)) = \bar u$; $x(\vb p, w) = h(\vb p, v(\vb p, w))$; $h(\vb p, \bar u) = x(\vb p, e(\vb p, \bar u))$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a identidade de Roy, e como se prova?
+$x_i = -(\partial v/\partial p_i)/(\partial v/\partial w)$; derivando $v(\vb p, e(\vb p, \bar u)) = \bar u$ em $p_i$ e usando Shephard.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a equação de Slutsky na forma hicksiana?
+$\partial h_{\ell}/\partial p_k = \partial x_{\ell}/\partial p_k + (\partial x_{\ell}/\partial w)\,x_k$: deriva-se $h_{\ell}(\vb p, \bar u) = x_{\ell}(\vb p, e(\vb p, \bar u))$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as propriedades da matriz de Slutsky, e de onde vêm?
+$\vb S = \nabla^2_{\vb p}e$: simétrica (Schwarz), negativa semidefinida (concavidade de $e$) e $\vb S\vb p = \vb 0$ (homogeneidade de $h$).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se definem VC e VE, e como se comparam ao excedente?
+$\mathrm{VE} = e(\vb p^0, u^1) - w$, $\mathrm{VC} = w - e(\vb p^1, u^0)$; áreas sob hicksianas. Bem normal com preço em queda: $\mathrm{VC} \leq \Delta\mathrm{EC} \leq \mathrm{VE}$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que dizem os limites de Konüs?
+$P_K(u^0) \leq$ Laspeyres e $P_K(u^1) \geq$ Paasche: o Laspeyres superestima o aumento do custo de vida por ignorar a substituição.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é o índice exato de custo de vida para preferências CES?
+A média de potência de ordem $1 - \sigma$ dos relativos de preço, ponderada pelas participações-base; Cobb–Douglas: geométrica; Leontief: Laspeyres.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando a demanda agregada depende só da renda total?
+Quando as demandas individuais são $\vb a_i(\vb p) + \vb b(\vb p)w_i$ com $\vb b$ comum (forma de Gorman: $v_i = a_i(\vb p) + b(\vb p)w_i$). Ex.: preferências homotéticas idênticas; quase-lineares.
+:::
+
+## Ficha-resumo {#sec-mic-m01-ficha}
+
+::: {.ficha-resumo}
+**Representação.** Representável $\Rightarrow$ racional; finito: $u(\vb x) = \#L(\vb x)$. Lexicográfica: racional, sem representação. Contínua: limites preservam $\succsim$ (contornos fechados). Racional + contínua + monótona $\Rightarrow$ utilidade contínua ($\alpha\vb e \sim \vb x$). Convexa $\iff$ quase-côncava; homotética $\iff$ homogênea de grau 1.
+
+**Demanda.** $v$ contínua; limites de ótimos são ótimos; demanda única é contínua (Berge). $v$: homogênea 0, crescente em $w$, não crescente em $\vb p$, quase-convexa. AFrPR: $\vb p\T\vb x' \leq w$, $\vb x' \neq \vb x$ $\Rightarrow$ $(\vb p')\T\vb x > w'$.
+
+**Dispêndio.** $e(\vb p, \bar u) = \min\{\vb p\T\vb x : u(\vb x) \geq \bar u\}$; $u(h) = \bar u$; $e$ homogênea 1, côncava, crescente em $\bar u$; $h$ homogênea 0; $(\vb p' - \vb p)\T(\vb h' - \vb h) \leq 0$.
+
+**Dualidade.** $e(\vb p, v(\vb p, w)) = w$, $v(\vb p, e(\vb p, \bar u)) = \bar u$, $x = h(\cdot, v)$, $h = x(\cdot, e)$. Shephard $\nabla_{\vb p}e = h$; Roy $x_i = -v_{p_i}/v_w$. CD: $e = \bar u\prod(p_i/\alpha_i)^{\alpha_i}$.
+
+**Slutsky.** $\partial h_{\ell}/\partial p_k = \partial x_{\ell}/\partial p_k + x_k\,\partial x_{\ell}/\partial w$; $\vb S = \nabla^2_{\vb p}e$ simétrica, NSD, $\vb S\vb p = \vb 0$. Integrabilidade (Hurwicz–Uzawa). Dois bens: simetria automática.
+
+**Bem-estar.** $\mathrm{VE} = e(\vb p^0, u^1) - w$, $\mathrm{VC} = w - e(\vb p^1, u^0)$ = áreas sob $h_1(\cdot, u^1)$ e $h_1(\cdot, u^0)$; normal, preço cai: $\mathrm{VC} \leq \Delta\mathrm{EC} \leq \mathrm{VE}$.
+
+**Índices.** $P_K = e(\vb p^1, \bar u)/e(\vb p^0, \bar u)$; $P_P \leq P_K(u^1)$, $P_K(u^0) \leq P_L$. Homotética: $P_K$ independe de $\bar u$. CES: $[\sum s^0_iz_i^{1-\sigma}]^{1/(1-\sigma)}$; $\sigma \in [0, 1]$: geométrico $\leq P_K \leq$ Laspeyres.
+
+**Agregação.** $\sum_ix^i$ depende só de $\sum w_i$ $\iff$ $x^i = \vb a_i(\vb p) + \vb b(\vb p)w_i$ (Gorman: $v_i = a_i + bw_i$). Consumidor representativo. Sonnenschein–Mantel–Debreu.
+:::
+
+## Notas bibliográficas {#sec-mic-m01-notas}
+
+O capítulo segue @mwg1995 [cap. 1–4]: preferências e escolha (cap. 1), demanda walrasiana e preferência revelada (cap. 2), teoria clássica da demanda, dualidade e bem-estar (cap. 3) e agregação (cap. 4). @jehle2011 [cap. 1–2] cobre o mesmo material com uma exposição um pouco mais direta e bons exercícios, inclusive sobre integrabilidade e preferência revelada. O teorema de representação contínua sem monotonicidade é de Debreu (*Theory of Value*, 1959); o índice de custo de vida e seus limites, de Konüs (1924); a identidade de Roy, de 1947; a forma de Gorman, de 1953 e 1961; a solução do problema da integrabilidade, de Hurwicz e Uzawa (1971); e os teoremas de Sonnenschein (1973), Mantel (1974) e Debreu (1974) sobre o excesso de demanda agregado. Sobre índices de preços na prática, o manual internacional de índices de preços ao consumidor, publicado pela OIT, pelo FMI e por outros organismos, discute as fórmulas usadas pelos institutos de estatística, inclusive no nível elementar, onde aparece a substituição dentro dos grupos.

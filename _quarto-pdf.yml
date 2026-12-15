@@ -29,6 +29,14 @@ book:
     - partes/02-probabilidade-estatistica/est-m04-inferencia-estatistica-suficiencia-verossimilhanca-e.qmd
     - partes/02-probabilidade-estatistica/est-m05-testes-otimos-e-regioes-de-confianca.qmd
     - partes/02-probabilidade-estatistica/est-m06-inferencia-bayesiana.qmd
+  - part: partes/04-microfundamentos/index.qmd
+    chapters:
+    - partes/04-microfundamentos/mic-g01-escolha-do-consumidor-e-demanda.qmd
+    - partes/04-microfundamentos/mic-g02-producao-custos-e-a-firma.qmd
+    - partes/04-microfundamentos/mic-g03-mercados-competitivos-e-bem-estar.qmd
+    - partes/04-microfundamentos/mic-g04-escolha-intertemporal.qmd
+    - partes/04-microfundamentos/mic-g05-introducao-a-teoria-dos-jogos.qmd
+    - partes/04-microfundamentos/mic-m01-teoria-do-consumidor.qmd
   - part: partes/05-econometria/index.qmd
     chapters:
     - partes/05-econometria/ecm-g01-regressao-linear-simples.qmd
