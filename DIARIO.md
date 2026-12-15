@@ -37,6 +37,7 @@ Registro curto de cada sessão: o que foi feito, decisões e pendências. Entrad
 - Cada capítulo tem laboratório, 7 a 8 exercícios resolvidos e 12 a 14 flashcards (75 cartões no total).
 - Admitidos: teorema de Nash (prova em MIC-M05/MAT-M05); representação contínua sem monotonicidade (Debreu); diferenciabilidade de $e$ quando $h$ é única; integrabilidade (Hurwicz–Uzawa); Sonnenschein–Mantel–Debreu.
 - Infraestrutura: `sympy` entrou em `requirements.txt` (laboratórios simbólicos de MIC-G01 e MIC-G02); primeira tabela do SIDRA no livro (7060), documentada no apêndice de dados; apêndice A ganhou o alfabeto grego (sessão anterior) e a notação de ortantes e desigualdades entre vetores.
+- CI: a publicação falhou duas vezes porque a consulta anônima do Quarto à última versão do TinyTeX recebeu 403 da API do GitHub; o passo de instalação passou a usar o `GITHUB_TOKEN` do workflow, e a execução seguinte publicou normalmente.
 
 **Pendências**
 
