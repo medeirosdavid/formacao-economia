@@ -7,7 +7,7 @@ Da contabilidade nacional e do IS-LM aos modelos de agentes heterogêneos: cresc
 ::: {.content-visible when-format="html"}
 | Código | Nível | Capítulo | Status |
 |:--|:--|:--|:--|
-| MAC-G01 | G | [Contas nacionais e medidas macroeconômicas](mac-g01-contas-nacionais-e-medidas-macroeconomicas.qmd) | ○ planejado |
+| MAC-G01 | G | [Contas nacionais e medidas macroeconômicas](mac-g01-contas-nacionais-e-medidas-macroeconomicas.qmd) | ◔ rascunho |
 | MAC-G02 | G | [Crescimento de longo prazo: fatos e o modelo de Solow](mac-g02-crescimento-de-longo-prazo-fatos-e-o-modelo-de-solow.qmd) | ○ planejado |
 | MAC-G03 | G | [Mercado de trabalho e desemprego](mac-g03-mercado-de-trabalho-e-desemprego.qmd) | ○ planejado |
 | MAC-G04 | G | [Moeda, inflação e bancos centrais](mac-g04-moeda-inflacao-e-bancos-centrais.qmd) | ○ planejado |

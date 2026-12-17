@@ -2,6 +2,28 @@
 
 Registro curto de cada sessão: o que foi feito, decisões e pendências. Entradas mais recentes no topo.
 
+## 17/12/2026 — MAC-G01 Contas nacionais e medidas macroeconômicas
+
+**Feito** (primeiro capítulo da Parte 6, status rascunho; leituras padrão: Blanchard e Mankiw, mais as notas metodológicas do IBGE, o SNA 2008 e o BPM6)
+
+- Teoria:
+  - PIB por valor adicionado; tabela de insumo-produto com importações e prova de que as óticas da produção, da renda e da despesa coincidem (somando linhas e colunas); preços básicos × de mercado; RNB e RNDB; limites do PIB;
+  - índices de volume e de preços de Laspeyres, Paasche e Fisher, com a decomposição $V_t/V_{t-1} = Q^LP^P = Q^PP^L = Q^FP^F$ (o deflator de um PIB em Laspeyres é um Paasche de preços); encadeamento e não aditividade; contribuições para o crescimento (prova de que somam o crescimento); taxas trimestrais e carregamento estatístico;
+  - IPCA, INPC e IGPs; IPCA × deflator; acumulação de taxas (produto ≥ soma, por indução), anualização, 12 meses × dezembro a dezembro × média anual;
+  - conceitos da PNAD Contínua, identidade nível da ocupação = participação × (1 − u), desalento e subutilização; modelo de fluxos com $u^* = s/(s+f)$, convergência e meia-vida;
+  - balanço de pagamentos (BPM6), $\mathrm{TC} + \mathrm{CK} = \mathrm{CF}$, $S - I = \mathrm{TC}$ e déficits gêmeos como identidade; como o IBGE organiza o SCN anual e as Contas Nacionais Trimestrais.
+- Aplicação: PIB brasileiro pela ótica da despesa e da produção (SIDRA 1846), contribuições anuais para o crescimento (SIDRA 5932, taxa acumulada no ano do 4º trimestre), deflator × média anual do IPCA, e taxa de desocupação (SGS 24369). Os resumos em texto saem dos dados.
+- Interativos: índices de volume e de preços com dois bens; dinâmica do desemprego no modelo de fluxos.
+- Laboratório (tabela de insumo-produto, índices e contribuições, carregamento, acumulação de taxas, fluxos, poupança–investimento), 9 exercícios resolvidos, 14 flashcards.
+- Tabelas 1846 e 5932 do SIDRA documentadas no apêndice de dados (códigos conferidos nos metadados da API do IBGE).
+- A Parte 6 entra no PDF pela primeira vez.
+
+**Pendências**
+
+- [ ] David conferir no site a aplicação com dados reais (SIDRA 1846 e 5932, IPCA 433, desocupação 24369), testada aqui só com dados sintéticos — em especial o sinal das importações na tabela 1846 (o código usa o valor absoluto e subtrai) e a coluna "estoques e resíduo" das contribuições.
+- [ ] Pendências das sessões anteriores continuam (aplicações com dados reais de micro e estatística, revisões).
+- [ ] Próximos capítulos naturais na macro: MAC-G02 *Crescimento de longo prazo: fatos e o modelo de Solow* (já tem MAT-G08) ou MAC-G04 *Moeda, inflação e bancos centrais*.
+
 ## 15/12/2026 — MIC-G01 a MIC-G05 e MIC-M01 (microeconomia até a teoria do consumidor)
 
 **Feito** (seis capítulos, status rascunho; leituras padrão: Varian, Osborne–Rubinstein, MWG e Jehle–Reny)

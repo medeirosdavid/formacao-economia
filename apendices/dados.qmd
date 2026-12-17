@@ -39,6 +39,8 @@ Tabelas do SIDRA já usadas no livro:
 | Tabela | Conteúdo | Parâmetros usados |
 |:--|:--|:--|
 | 7060 | IPCA por grupos, subgrupos, itens e subitens, desde jan/2020: variação mensal (v63) e peso mensal (v66) | `c315`: 7169 (índice geral), 7170 (alimentação e bebidas), 7445, 7486, 7558, 7625, 7660, 7712, 7766, 7786 (demais grupos) |
+| 1846 | Contas Nacionais Trimestrais: valores a preços correntes (v585, milhões de reais), desde 1996 | `c11255`: 90707 (PIB), 90705 (valor adicionado), 90706 (impostos sobre produtos), 90687, 90691, 90696 (agropecuária, indústria, serviços), 93404 (consumo das famílias), 93405 (consumo do governo), 93406 (FBCF), 102880 (variação de estoque), 93407 (exportações), 93408 (importações) |
+| 5932 | Contas Nacionais Trimestrais: taxas de variação do volume; v6563 é a taxa acumulada ao longo do ano (no 4º trimestre, a taxa anual) | `c11255`: mesmos códigos da tabela 1846, exceto a variação de estoque |
 
 ## Outras fontes úteis
 

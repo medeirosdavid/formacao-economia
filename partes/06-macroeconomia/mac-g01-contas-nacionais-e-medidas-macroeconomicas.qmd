@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Graduação]{.nivel .nivel-G} · [planejado]{.status} · `MAC-G01`
+[Graduação]{.nivel .nivel-G} · [rascunho]{.status} · `MAC-G01`
 
 **Pré-requisitos:** nenhum
 
@@ -10,12 +10,842 @@
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mac-g01-motivacao}
 
-1. PIB: ótica da produção, renda e despesa
-2. Índices de preços e inflação
-3. Desemprego e mercado de trabalho
-4. Balanço de pagamentos
-5. As contas nacionais do IBGE
+"O PIB cresceu 0,4% no trimestre", "a inflação em doze meses ficou em 4,5%", "o desemprego caiu para 6%", "o déficit em transações correntes foi de 3% do PIB": a macroeconomia chega ao público por números como esses. Antes de explicar por que o produto cresce, por que os preços sobem ou por que há desemprego, é preciso saber o que exatamente esses números medem, como são construídos e que relações contábeis os amarram. É o objeto deste capítulo.
+
+O ponto central é que as contas nacionais formam um sistema fechado de **identidades**. O valor da produção, a renda gerada por ela e os gastos que a compram são três maneiras de medir a mesma coisa. A diferença entre o que um país poupa e o que investe é, por definição, o seu saldo com o resto do mundo. Identidades não explicam nada — dizem só o que precisa ser verdade em qualquer modelo —, mas descartam muitos raciocínios errados, e são a moldura de todos os modelos dos capítulos seguintes.
+
+O capítulo desenvolve:
+
+1. o PIB pelas óticas da produção, da renda e da despesa, e a prova, numa tabela de insumo-produto, de que as três coincidem;
+2. a passagem do PIB à renda nacional disponível;
+3. valores nominais e reais: índices de volume e de preços, o deflator e o encadeamento;
+4. contribuições para o crescimento e o carregamento estatístico;
+5. índices de preços ao consumidor e as medidas de inflação;
+6. o mercado de trabalho: os conceitos da PNAD Contínua e um modelo de fluxos;
+7. o balanço de pagamentos e a identidade entre poupança, investimento e transações correntes;
+8. como o IBGE organiza as contas nacionais brasileiras.
+
+## O PIB pelas três óticas {#sec-mac-g01-pib}
+
+::: {#def-mac-g01-pib}
+## Produto interno bruto
+O **valor bruto da produção** (VBP) de uma unidade produtiva é o valor de tudo o que ela produz num período; o **consumo intermediário** (CI) é o valor dos bens e serviços usados e esgotados na produção; o **valor adicionado bruto** é $\mathrm{VA} = \mathrm{VBP} - \mathrm{CI}$. O **produto interno bruto** (PIB) é a soma dos valores adicionados das unidades produtivas residentes no território econômico do país, num período — equivalentemente, o valor dos bens e serviços **finais** produzidos ali.
 :::
+
+Somar o valor bruto da produção de todas as empresas contaria várias vezes a mesma coisa: o trigo vendido ao moinho reaparece no preço da farinha, e a farinha, no do pão. O valor adicionado conta só o que cada etapa acrescenta. "Bruto" quer dizer que a depreciação do capital não foi descontada; descontando-a, obtém-se o produto **líquido**. "Interno" quer dizer que conta o que é produzido no território, seja por residentes ou por empresas estrangeiras instaladas aqui.
+
+::: {#exm-mac-g01-pao}
+## Trigo, farinha e pão
+Um agricultor produz trigo no valor de 100, sem insumos. O moinho compra o trigo e produz farinha no valor de 250. A padaria compra a farinha e vende pão aos consumidores por 600. O VBP total é $100 + 250 + 600 = 950$, mas o valor adicionado é $100 + (250 - 100) + (600 - 250) = 600$, exatamente o valor do único bem final, o pão. Se o agricultor paga 60 de salários, o moinho 90 e a padaria 200, e o resto é lucro, a soma de salários e lucros também é 600: o valor adicionado de cada etapa vira renda de alguém.
+:::
+
+O exemplo sugere que as três maneiras de medir o PIB — somando valores adicionados (**ótica da produção**), somando as rendas geradas (**ótica da renda**) e somando os gastos finais (**ótica da despesa**) — dão o mesmo resultado. Para mostrar isso em geral, organizamos a economia numa tabela de insumo-produto.
+
+::: {#def-mac-g01-insumo-produto}
+## Tabela de insumo-produto
+Uma economia com $n$ setores é descrita por:
+
+(a) os fluxos intermediários $z_{ij} \geq 0$: o valor dos bens do setor $i$ usados como insumo pelo setor $j$;
+
+(b) as importações de insumos $m_j$ do setor $j$;
+
+(c) o valor adicionado $v_j$ do setor $j$, que se reparte em remuneração dos empregados $w_j$, impostos líquidos de subsídios sobre a produção $\tau_j$ e excedente operacional bruto $e_j$ (lucros, juros, aluguéis e a renda dos autônomos), $v_j = w_j + \tau_j + e_j$;
+
+(d) a demanda final pelos bens do setor $i$, $f_i = c_i + k_i + g_i + \mathrm{ex}_i$: consumo das famílias, investimento (formação bruta de capital fixo e variação de estoques), consumo do governo e exportações;
+
+(e) as importações de bens finais, $M^F$, incluídas nos totais de consumo, investimento e consumo do governo.
+
+O valor bruto da produção $x_i$ do setor $i$ satisfaz duas identidades: pela venda (linha) e pelo custo (coluna),
+$$
+x_i = \sum_{j=1}^nz_{ij} + f_i, \qquad x_j = \sum_{i=1}^nz_{ij} + m_j + v_j .
+$$ {#eq-mac-g01-linhas-colunas}
+:::
+
+A identidade da coluna diz que o valor da produção de um setor é gasto com insumos nacionais e importados e com remunerações e lucros — o lucro é, por definição, o que sobra. A da linha diz que toda a produção é vendida a outros setores ou à demanda final; o que não é vendido vira variação de estoques, que conta como investimento.
+
+::: {#thm-mac-g01-oticas}
+## As três óticas do PIB coincidem
+Na tabela da @def-mac-g01-insumo-produto, sejam $C$, $I$, $G$ e $X$ os totais de consumo das famílias, investimento, consumo do governo e exportações (somando bens nacionais e importados) e $M = \sum_jm_j + M^F$ as importações totais. Então
+$$
+\underbrace{\sum_{j=1}^nv_j}_{\text{produção}} = \underbrace{\sum_{j=1}^n(w_j + \tau_j + e_j)}_{\text{renda}} = \underbrace{C + I + G + X - M}_{\text{despesa}} .
+$$
+:::
+
+::: {.proof}
+A primeira igualdade é a definição da repartição do valor adicionado. Para a segunda, somamos as identidades de linha em $i$ e as de coluna em $j$; os dois lados esquerdos dão o mesmo total $\sum_ix_i$, e a soma dupla $\sum_{i,j}z_{ij}$ aparece nos dois:
+$$
+\sum_{i,j}z_{ij} + \sum_if_i = \sum_{i,j}z_{ij} + \sum_jm_j + \sum_jv_j .
+$$
+Cancelando-a, $\sum_jv_j = \sum_if_i - \sum_jm_j$. Como os totais de consumo, investimento e consumo do governo incluem os bens finais importados, $\sum_if_i = C + I + G + X - M^F$, e portanto $\sum_jv_j = C + I + G + X - M^F - \sum_jm_j = C + I + G + X - M$.
+:::
+
+As importações entram com sinal negativo não porque "reduzam o PIB", mas porque $C$, $I$, $G$ e $X$ incluem gastos com bens produzidos fora: subtrair $M$ só retira o que não foi produzido no país. Um aumento das importações que substitui produção nacional reduz o PIB; um que substitui outra importação, ou que acompanha mais consumo, não reduz. A tabela de insumo-produto, com a matriz de coeficientes técnicos $a_{ij} = z_{ij}/x_j$, também é a base do modelo de Leontief (@sec-mat-g05).
+
+Na prática, o PIB a **preços de mercado** é a soma dos valores adicionados a **preços básicos** (os que os produtores recebem) com os **impostos líquidos sobre produtos** (ICMS, IPI, impostos de importação e outros, menos subsídios), que separam o preço básico do preço pago pelo comprador. É assim que o IBGE o apresenta pela ótica da produção.
+
+**O PIB e a renda nacional.** O PIB mede a produção no território. A renda dos residentes difere dele pelos fluxos de renda com o exterior. A **renda nacional bruta** é $\mathrm{RNB} = \mathrm{PIB} + \mathrm{RP}$, em que $\mathrm{RP}$ é a **renda primária** líquida recebida do exterior — salários, juros, lucros e dividendos recebidos menos os enviados. A **renda nacional disponível bruta** é $\mathrm{RNDB} = \mathrm{RNB} + \mathrm{RS}$, em que $\mathrm{RS}$ é a **renda secundária** líquida, as transferências correntes, como remessas de emigrantes. Num país que remunera muito capital estrangeiro, como o Brasil, a renda primária líquida costuma ser negativa, e a renda nacional fica abaixo do PIB.
+
+**O que o PIB não mede.** O PIB inclui valores imputados, como o aluguel que os proprietários "pagam a si mesmos" pela moradia própria e os serviços do governo, medidos pelo custo. Não inclui a produção doméstica não remunerada, o lazer, a depreciação do capital natural ou a distribuição da renda. Transferências (aposentadorias, Bolsa Família), compras de bens usados e operações financeiras não são produção e não entram. O PIB per capita é uma boa medida da capacidade produtiva média, e uma medida imperfeita do bem-estar.
+
+## Valores nominais e reais {#sec-mac-g01-real}
+
+O PIB **nominal** cresce porque se produz mais ou porque os preços sobem. Separar os dois efeitos exige índices de volume e de preços. Seja uma economia com bens $k = 1, \dots, K$ (ou componentes da despesa), com preços $p_{k,t}$ e quantidades $q_{k,t}$, e valor nominal $V_t = \vb p_t\T\vb q_t = \sum_kp_{k,t}q_{k,t}$.
+
+::: {#def-mac-g01-indices}
+## Índices de volume e de preços
+Entre $t - 1$ e $t$:
+
+(a) o índice de volume de **Laspeyres** valora as quantidades aos preços do período anterior, $Q^L_t = \dfrac{\vb p_{t-1}\T\vb q_t}{\vb p_{t-1}\T\vb q_{t-1}}$, e o de **Paasche**, aos preços correntes, $Q^P_t = \dfrac{\vb p_t\T\vb q_t}{\vb p_t\T\vb q_{t-1}}$;
+
+(b) os índices de preços correspondentes são $P^L_t = \dfrac{\vb p_t\T\vb q_{t-1}}{\vb p_{t-1}\T\vb q_{t-1}}$ e $P^P_t = \dfrac{\vb p_t\T\vb q_t}{\vb p_{t-1}\T\vb q_t}$;
+
+(c) os índices de **Fisher** são as médias geométricas: $Q^F_t = \sqrt{Q^L_tQ^P_t}$ e $P^F_t = \sqrt{P^L_tP^P_t}$.
+:::
+
+::: {#prp-mac-g01-decomposicao}
+## Decomposição do crescimento nominal
+$$
+\frac{V_t}{V_{t-1}} = Q^L_t\,P^P_t = Q^P_t\,P^L_t = Q^F_t\,P^F_t .
+$$
+:::
+
+::: {.proof}
+$Q^L_tP^P_t = \frac{\vb p_{t-1}\T\vb q_t}{\vb p_{t-1}\T\vb q_{t-1}}\cdot\frac{\vb p_t\T\vb q_t}{\vb p_{t-1}\T\vb q_t} = \frac{\vb p_t\T\vb q_t}{\vb p_{t-1}\T\vb q_{t-1}}$, e a conta para $Q^P_tP^L_t$ é análoga. Multiplicando as duas e tirando a raiz, $Q^F_tP^F_t = \sqrt{(V_t/V_{t-1})^2} = V_t/V_{t-1}$.
+:::
+
+Um índice de volume de Laspeyres vem casado com um índice de preços de Paasche, e vice-versa. O **deflator implícito** do PIB é a razão entre o PIB nominal e o real: se o volume é medido por Laspeyres, a variação do deflator é um índice de preços de Paasche, com as quantidades do período corrente — e não um índice com cesta fixa, como o IPCA. O índice de Fisher é o único dos três que trata os dois períodos de forma simétrica; é o usado pelos Estados Unidos nas suas contas nacionais.
+
+**Encadeamento.** Comparar períodos distantes com os preços de um único ano-base distorce o volume quando os preços relativos mudam muito: bens que ficaram muito mais baratos, como computadores, ganham peso excessivo nos anos seguintes. Por isso as contas nacionais **encadeiam** os índices: o volume de cada ano é medido aos preços do ano anterior, e o índice de longo prazo é o produto dos elos, $I_t = I_{t-1}\,Q^L_t$. O IBGE segue esse procedimento, com preços do ano anterior. Os valores "a preços de um ano de referência" obtidos de índices encadeados têm um custo: **não são aditivos** — o PIB encadeado não é a soma dos componentes encadeados (@exr-mac-g01-aditividade). Para decompor o crescimento, usam-se então contribuições.
+
+::: {#prp-mac-g01-contribuicoes}
+## Contribuições para o crescimento
+Suponha o agregado $V_t = \sum_kV_{k,t}$, em que cada componente $V_{k,t} = \vb p_{k,t}\T\vb q_{k,t}$ é um valor nominal (com sinal negativo para as importações), e o volume medido por Laspeyres a preços do período anterior. Sejam $s_{k,t-1} = V_{k,t-1}/V_{t-1}$ a participação nominal do componente no período anterior e $g_{k,t} = Q^L_{k,t} - 1$ seu crescimento em volume. Então o crescimento em volume do agregado é
+$$
+g_t = Q^L_t - 1 = \sum_ks_{k,t-1}\,g_{k,t} .
+$$
+:::
+
+::: {.proof}
+O numerador de $Q^L_t$ é $\sum_k\vb p_{k,t-1}\T\vb q_{k,t} = \sum_kV_{k,t-1}Q^L_{k,t}$. Dividindo por $V_{t-1}$, $Q^L_t = \sum_ks_{k,t-1}Q^L_{k,t}$, e, como $\sum_ks_{k,t-1} = 1$, $Q^L_t - 1 = \sum_ks_{k,t-1}(Q^L_{k,t} - 1)$.
+:::
+
+A **contribuição** do componente $k$ é $s_{k,t-1}g_{k,t}$: seu crescimento ponderado pelo seu peso. Se o investimento pesa um sexto do PIB, um crescimento de 10% dele contribui com 1,7 ponto; se as importações pesam 13% do PIB, um aumento de 10% delas **subtrai** 1,3 ponto da conta — o que, de novo, não significa que as importações tenham "destruído" produção, só que parte do gasto adicional foi atendida por produção estrangeira.
+
+**Taxas trimestrais.** Para o PIB trimestral, convivem quatro taxas: a variação sobre o trimestre anterior, com ajuste sazonal; sobre o mesmo trimestre do ano anterior; a acumulada em quatro trimestres (os últimos quatro contra os quatro anteriores); e a **anualizada**, $(1 + g_{\text{trim}})^4 - 1$, que diz quanto a economia cresceria num ano se mantivesse o ritmo do trimestre. A taxa anual depende também do ponto de partida.
+
+::: {#prp-mac-g01-carrego}
+## Carregamento estatístico
+Sejam $Y_{t,1}, \dots, Y_{t,4}$ os volumes trimestrais (com ajuste sazonal) do ano $t$, com o PIB anual proporcional a $\bar Y_t = \frac14\sum_qY_{t,q}$. Defina o **carregamento estatístico** (ou "carry-over") para $t + 1$ como $\kappa_{t+1} \defeq Y_{t,4}/\bar Y_t - 1$. Então o crescimento anual em $t + 1$ é
+$$
+\frac{\bar Y_{t+1}}{\bar Y_t} - 1 = (1 + \kappa_{t+1})\,\frac{\bar Y_{t+1}}{Y_{t,4}} - 1 .
+$$
+Em particular, se a economia ficar estagnada no nível do último trimestre de $t$, o crescimento anual de $t + 1$ será exatamente $\kappa_{t+1}$.
+:::
+
+::: {.proof}
+$\bar Y_{t+1}/\bar Y_t = (Y_{t,4}/\bar Y_t)(\bar Y_{t+1}/Y_{t,4})$. Se $Y_{t+1,q} = Y_{t,4}$ para todo $q$, o segundo fator é 1.
+:::
+
+Uma economia que cresceu ao longo do ano termina com o quarto trimestre acima da média anual e "carrega" esse crescimento para o ano seguinte, mesmo que fique parada; uma que caiu ao longo do ano começa o seguinte com um carregamento negativo. Por isso a taxa anual reage com atraso a mudanças de ritmo, e por isso analistas acompanham o carregamento ao fazer previsões.
+
+## Índices de preços e inflação {#sec-mac-g01-precos}
+
+A **inflação** é a taxa de variação de um índice de preços: com o índice $P_t$, a inflação do período é $\pi_t = P_t/P_{t-1} - 1$. O índice oficial de inflação no Brasil é o **IPCA**, do IBGE, que mede a variação do custo de uma cesta de consumo de famílias com renda de 1 a 40 salários mínimos em grandes áreas urbanas, com pesos da Pesquisa de Orçamentos Familiares. É o índice da meta de inflação. O **INPC**, também do IBGE, cobre famílias de 1 a 5 salários mínimos e corrige o salário mínimo e benefícios; os **IGPs**, da FGV, combinam preços ao produtor (com peso de 60%), ao consumidor (30%) e da construção (10%), e corrigem muitos contratos de aluguel.
+
+O IPCA é um índice de tipo Laspeyres: mede o custo de quantidades fixas, atualizadas só nas revisões da POF. Por isso superestima o aumento do custo de vida de quem substitui bens que encareceram (@thm-mic-m01-konus). Ele difere do deflator do PIB em três pontos: a cobertura (o IPCA só olha o consumo das famílias, inclusive de bens importados; o deflator olha toda a produção nacional, inclusive investimento, governo e exportações, e exclui importações), os pesos (fixos no IPCA, correntes no deflator, que é de tipo Paasche) e a periodicidade (mensal × trimestral). Uma alta do petróleo importado aparece no IPCA, pela gasolina, mas não diretamente no deflator; uma alta do minério exportado aparece no deflator, mas pouco no IPCA.
+
+::: {#prp-mac-g01-acumulacao}
+## Acumulação de taxas
+Sejam $\pi_1, \dots, \pi_m$ as inflações de $m$ meses consecutivos.
+
+(a) A inflação acumulada no período é $\Pi_m = \prod_{s=1}^m(1 + \pi_s) - 1$, e $\log(1 + \Pi_m) = \sum_s\log(1 + \pi_s)$.
+
+(b) Se todos os $\pi_s \geq 0$, então $\Pi_m \geq \sum_s\pi_s$.
+
+(c) A taxa mensal constante equivalente a $\Pi_{12}$ em doze meses é $(1 + \Pi_{12})^{1/12} - 1$, e a taxa mensal $\pi$ corresponde à taxa **anualizada** $(1 + \pi)^{12} - 1$.
+:::
+
+::: {.proof}
+Para (a), $P_m/P_0 = \prod_s(P_s/P_{s-1}) = \prod_s(1 + \pi_s)$; aplicando o logaritmo, o produto vira soma. Para (b), por indução: vale para $m = 1$; se $\prod_{s \leq m}(1 + \pi_s) \geq 1 + \sum_{s \leq m}\pi_s$, multiplicando por $1 + \pi_{m+1} \geq 1$,
+$$
+\prod_{s \leq m+1}(1 + \pi_s) \geq \Big(1 + \sum_{s \leq m}\pi_s\Big)(1 + \pi_{m+1}) \geq 1 + \sum_{s \leq m+1}\pi_s,
+$$
+porque o termo cruzado $\pi_{m+1}\sum_{s \leq m}\pi_s$ é não negativo. A parte (c) é (a) com $m = 12$ e taxas iguais.
+:::
+
+A inflação **em doze meses** é a acumulada nos doze meses encerrados no mês corrente; a inflação **anual**, a de dezembro a dezembro; a **média anual**, a variação do nível médio dos preços de um ano sobre o do ano anterior. Elas podem ser bem diferentes: num ano em que a inflação está caindo, a média anual fica acima da de dezembro a dezembro, porque carrega os preços altos do fim do ano anterior — o mesmo efeito do carregamento estatístico do PIB. O deflator do PIB é uma variação de nível médio anual e deve ser comparado com a média anual do IPCA, não com a de dezembro a dezembro.
+
+## Mercado de trabalho e desemprego {#sec-mac-g01-trabalho}
+
+O IBGE mede o mercado de trabalho com a **PNAD Contínua**, uma pesquisa domiciliar. Os conceitos seguem as recomendações da Organização Internacional do Trabalho:
+
+- a **população em idade de trabalhar** (PIT) são as pessoas de 14 anos ou mais;
+- **ocupadas** são as que trabalharam pelo menos uma hora na semana de referência, em atividade remunerada (em dinheiro, produtos ou benefícios) ou em ajuda não remunerada a um parente, ou que estavam temporariamente afastadas de um trabalho;
+- **desocupadas** são as que não estavam ocupadas, tomaram alguma providência efetiva para conseguir trabalho no período de referência de 30 dias e estavam disponíveis para assumi-lo na semana de referência;
+- a **força de trabalho** (FT) é a soma de ocupados e desocupados; quem está em idade de trabalhar e não está na força de trabalho — estudantes, aposentados, quem cuida da casa, **desalentados** que desistiram de procurar — está **fora da força de trabalho**.
+
+As taxas usuais são a **taxa de desocupação** $u = D/\mathrm{FT}$, a **taxa de participação** $\mathrm{FT}/\mathrm{PIT}$ e o **nível da ocupação** $O/\mathrm{PIT}$, relacionados por
+$$
+\frac{O}{\mathrm{PIT}} = \frac{\mathrm{FT}}{\mathrm{PIT}}\cdot\frac{O}{\mathrm{FT}} = \frac{\mathrm{FT}}{\mathrm{PIT}}\,(1 - u) .
+$$
+A taxa de desocupação pode cair sem que ninguém arrume emprego: basta que desocupados desistam de procurar e saiam da força de trabalho. Por isso o IBGE divulga também a **taxa composta de subutilização**, que soma aos desocupados os subocupados por insuficiência de horas e a força de trabalho potencial (que inclui os desalentados).
+
+Por trás da taxa de desocupação, que é um estoque, há grandes fluxos: a cada mês, muitos perdem o emprego e muitos são contratados. Um modelo simples liga os dois.
+
+::: {#thm-mac-g01-fluxos}
+## Desemprego de equilíbrio num modelo de fluxos
+Suponha a força de trabalho constante e que, a cada período, uma fração $s \in (0, 1)$ dos ocupados perca o emprego (taxa de separação) e uma fração $f \in (0, 1)$ dos desocupados o encontre (taxa de contratação). Então a taxa de desocupação evolui segundo
+$$
+u_{t+1} = s + (1 - s - f)\,u_t,
+$$
+e
+$$
+u_t = u^* + (1 - s - f)^t\,(u_0 - u^*), \qquad u^* = \frac{s}{s + f} .
+$$
+Assim, $u_t \to u^*$ para qualquer $u_0$, e, se $s + f < 1$, a convergência é monótona, com metade da distância ao equilíbrio percorrida em $\log 2/[-\log(1 - s - f)]$ períodos.
+:::
+
+::: {.proof}
+Com força de trabalho $L$, o número de desocupados no período seguinte é $U_{t+1} = U_t - fU_t + s(L - U_t)$; dividindo por $L$, $u_{t+1} = u_t - fu_t + s(1 - u_t) = s + (1 - s - f)u_t$. É uma equação em diferenças linear de primeira ordem, com ponto fixo $u^* = s + (1 - s - f)u^*$, isto é, $u^* = s/(s + f)$, e solução $u_t = u^* + (1 - s - f)^t(u_0 - u^*)$ (@prp-mat-g08-solucao-primeira). Como $s, f \in (0, 1)$, $\abs{1 - s - f} < 1$, e o termo transitório vai a zero; se $s + f < 1$, a base é positiva e a convergência é monótona. A meia-vida $h$ resolve $(1 - s - f)^h = 1/2$.
+:::
+
+O desemprego de equilíbrio depende da **razão** entre as taxas de entrada e de saída: dobrar a rotatividade, mantendo a razão, não muda $u^*$, mas acelera o ajuste. É a semente dos modelos de busca e pareamento (@sec-mac-m08), em que $s$ e $f$ deixam de ser constantes e passam a depender das decisões de firmas e trabalhadores. O desemprego observado flutua em torno de um nível que muda devagar; a relação entre seus desvios e os do produto é a lei de Okun (@sec-ecm-g01).
+
+## O balanço de pagamentos {#sec-mac-g01-bp}
+
+O **balanço de pagamentos** (BP) registra as transações entre residentes e não residentes num período. O Banco Central do Brasil o compila segundo a sexta edição do manual do FMI (BPM6), com três grandes contas:
+
+- **transações correntes** (TC): a balança comercial de bens ($X_b - M_b$), a de serviços (viagens, fretes, aluguel de equipamentos, serviços de tecnologia), a **renda primária** (salários, juros, lucros e dividendos) e a **renda secundária** (transferências correntes);
+- **conta capital** (CK): transferências de capital e compra e venda de ativos não financeiros não produzidos, como marcas e direitos;
+- **conta financeira** (CF): a aquisição líquida de ativos financeiros no exterior pelos residentes menos a emissão líquida de passivos para não residentes — investimento direto, investimento em carteira, derivativos, outros investimentos (empréstimos, depósitos, créditos comerciais) e ativos de reserva.
+
+Como cada transação tem duas pernas — quem exporta recebe um ativo (um depósito, uma promessa de pagamento) —, as contas satisfazem
+$$
+\mathrm{TC} + \mathrm{CK} = \mathrm{CF} + \text{erros e omissões},
+$$
+em que os erros e omissões só refletem imperfeições de registro. Um déficit em transações correntes (com conta capital desprezível) corresponde a uma conta financeira negativa: o país se financia vendendo ativos ou emitindo passivos ao resto do mundo — recebendo investimento direto, vendendo títulos, tomando empréstimos ou gastando reservas.
+
+::: {#thm-mac-g01-poupanca}
+## Poupança, investimento e transações correntes
+Sejam $Y = C + I + G + X - M$ o PIB pela ótica da despesa, $\mathrm{TC} = (X - M) + \mathrm{RP} + \mathrm{RS}$, $\mathrm{RNDB} = Y + \mathrm{RP} + \mathrm{RS}$ e a **poupança nacional bruta** $S = \mathrm{RNDB} - C - G$. Então
+$$
+S - I = \mathrm{TC} .
+$$
+Se $T$ são os impostos líquidos de transferências, a poupança se divide em privada, $S_p = \mathrm{RNDB} - T - C$, e pública, $S_g = T - G$, e
+$$
+\mathrm{TC} = (S_p - I) + (T - G) .
+$$
+:::
+
+::: {.proof}
+$S - I = Y + \mathrm{RP} + \mathrm{RS} - C - G - I = (C + I + G + X - M) + \mathrm{RP} + \mathrm{RS} - C - G - I = (X - M) + \mathrm{RP} + \mathrm{RS} = \mathrm{TC}$. Para a segunda forma, $S = S_p + S_g$ por definição, e basta substituir.
+:::
+
+Um país que investe mais do que poupa tem, necessariamente, déficit em transações correntes: a diferença é coberta pela **poupança externa**. A segunda forma, às vezes chamada de identidade dos **déficits gêmeos**, diz que um aumento do déficit público ($T - G$ menor) piora as transações correntes, a menos que a poupança privada suba ou o investimento caia. As identidades não dizem qual variável se ajusta; isso exige um modelo (@sec-mac-g07). Aqui, $G$ é o consumo do governo, e o investimento público está em $I$. A **posição internacional de investimento** — o estoque de ativos externos menos o de passivos — varia com a conta financeira e com as variações de preço e de câmbio sobre os estoques.
+
+## As contas nacionais do IBGE {#sec-mac-g01-ibge}
+
+O IBGE produz as contas nacionais brasileiras seguindo o manual das Nações Unidas (o *System of National Accounts*), em dois produtos principais:
+
+- o **Sistema de Contas Nacionais** anual, com as **tabelas de recursos e usos** — a versão detalhada da tabela de insumo-produto, por atividade e produto — e as **contas econômicas integradas**, por setor institucional (famílias, empresas financeiras e não financeiras, governo, resto do mundo), que mostram renda, poupança e financiamento de cada setor; ele é publicado com uma defasagem de cerca de dois anos, porque depende de pesquisas anuais e de registros administrativos;
+- as **Contas Nacionais Trimestrais**, divulgadas cerca de dois meses depois de cada trimestre, com o PIB pelas óticas da produção (valor adicionado por atividade e impostos sobre produtos) e da despesa, a preços correntes, e índices de volume encadeados a preços do ano anterior, com e sem ajuste sazonal.
+
+As estimativas trimestrais são **revistas**: a cada trimestre, com novos dados, e, mais amplamente, quando o sistema anual incorpora as pesquisas completas. Uma taxa de crescimento divulgada pode mudar alguns décimos — às vezes mais — nas revisões seguintes. O ajuste sazonal usa o método X-13ARIMA-SEATS e também é revisto a cada nova observação. Há ainda as contas regionais, com o PIB dos estados e municípios. Os dados estão no SIDRA, o sistema de recuperação de dados do IBGE, que é a fonte da aplicação deste capítulo.
+
+## Pontes {#sec-mac-g01-pontes}
+
+- **Índices de preços (@sec-mic-g01, @sec-mic-m01).** O IPCA como Laspeyres, os limites de Konüs e o viés de substituição; o índice de volume de Laspeyres das contas nacionais tem a mesma estrutura, com papéis trocados entre preços e quantidades.
+- **Insumo-produto (@sec-mat-g05).** A tabela da @def-mac-g01-insumo-produto, com coeficientes técnicos, é o modelo de Leontief; a inversa $(\vb I - \vb A)^{-1}$ dá a produção necessária para atender à demanda final.
+- **Crescimento (@sec-mac-g02).** O PIB per capita e a contabilidade do crescimento, que decompõe o produto em capital, trabalho e produtividade.
+- **Mercado de trabalho (@sec-mac-g03, @sec-mac-m08).** O desemprego natural e os modelos de busca, que tornam endógenas as taxas $s$ e $f$.
+- **Moeda e inflação (@sec-mac-g04).** O regime de metas de inflação com o IPCA e a relação entre moeda e preços.
+- **Economia aberta e política fiscal (@sec-mac-g07, @sec-mac-g08).** O balanço de pagamentos, o câmbio e a identidade dos déficits gêmeos em modelos com causalidade.
+- **Séries temporais (@sec-ecm-g08).** Sazonalidade, ajuste sazonal e as diferentes taxas de crescimento como filtros lineares.
+
+## Interativo {#sec-mac-g01-interativo}
+
+::: {.content-visible when-format="html"}
+**Volume, preço e deflator.** Uma economia produz dois bens, cada um com valor 50 no ano 1 (preços e quantidades iguais a 1 e 50). Escolha as variações de preço e quantidade de cada bem no ano 2 e compare os índices de volume de Laspeyres, Paasche e Fisher e os índices de preços correspondentes. Para ver o efeito da substituição, faça um bem ficar mais caro e menos consumido, e o outro mais barato e mais consumido.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof dp1Ma01 = controle("variação do preço do bem 1 (%)", [-50, 100], {valor: 40, passo: 5, casas: 0})
+viewof dq1Ma01 = controle("variação da quantidade do bem 1 (%)", [-50, 100], {valor: -10, passo: 5, casas: 0})
+viewof dp2Ma01 = controle("variação do preço do bem 2 (%)", [-50, 100], {valor: -20, passo: 5, casas: 0})
+viewof dq2Ma01 = controle("variação da quantidade do bem 2 (%)", [-50, 100], {valor: 30, passo: 5, casas: 0})
+```
+
+```{ojs}
+//| echo: false
+fmtMa01 = (v, c) => v.toFixed(c).replace(".", ",")
+indicesMa01 = {
+  const p0 = [1, 1], q0 = [50, 50]
+  const p1 = [1 + dp1Ma01 / 100, 1 + dp2Ma01 / 100]
+  const q1 = [50 * (1 + dq1Ma01 / 100), 50 * (1 + dq2Ma01 / 100)]
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1]
+  const QL = dot(p0, q1) / dot(p0, q0), QP = dot(p1, q1) / dot(p1, q0)
+  const PL = dot(p1, q0) / dot(p0, q0), PP = dot(p1, q1) / dot(p0, q1)
+  const nominal = dot(p1, q1) / dot(p0, q0)
+  return {nominal, QL, QP, QF: Math.sqrt(QL * QP), PL, PP, PF: Math.sqrt(PL * PP)}
+}
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 600, height: 300, grid: true, marginLeft: 150,
+  x: {label: "variação (%)"},
+  marks: [
+    Plot.barX(itensMa01.map(d => ({...d, v: 100 * (d.v - 1)})), {x: "v", y: "n", fill: "g"}),
+    Plot.ruleX([0])
+  ],
+  y: {label: null, domain: itensMa01.map(d => d.n)},
+  color: {domain: ["nominal", "volume", "preço"], range: ["#5B6770", "#2F5D8A", "#8C2F39"], legend: true}
+})
+```
+
+```{ojs}
+//| echo: false
+itensMa01 = [
+      {n: "valor nominal", v: indicesMa01.nominal, g: "nominal"},
+      {n: "volume Laspeyres", v: indicesMa01.QL, g: "volume"},
+      {n: "volume Paasche", v: indicesMa01.QP, g: "volume"},
+      {n: "volume Fisher", v: indicesMa01.QF, g: "volume"},
+      {n: "preço Laspeyres", v: indicesMa01.PL, g: "preço"},
+      {n: "preço Paasche (deflator)", v: indicesMa01.PP, g: "preço"},
+      {n: "preço Fisher", v: indicesMa01.PF, g: "preço"}
+    ]
+```
+
+```{ojs}
+//| echo: false
+md`Valor nominal: ${fmtMa01(100 * (indicesMa01.nominal - 1), 1)}%. Volume de Laspeyres × preço de Paasche: ${fmtMa01(100 * (indicesMa01.QL * indicesMa01.PP - 1), 1)}%; volume de Paasche × preço de Laspeyres: ${fmtMa01(100 * (indicesMa01.QP * indicesMa01.PL - 1), 1)}% — as duas decomposições reproduzem o valor nominal. O deflator implícito de um PIB medido por Laspeyres varia ${fmtMa01(100 * (indicesMa01.PP - 1), 1)}%.`
+```
+:::
+
+**Fluxos e desemprego.** Escolha as taxas mensais de separação $s$ e de contratação $f$ e o desemprego inicial. A linha tracejada é o desemprego de equilíbrio $s/(s + f)$.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof sMa01 = controle("taxa de separação s (% ao mês)", [0.2, 5], {valor: 1.5, passo: 0.1, casas: 1})
+viewof fMa01 = controle("taxa de contratação f (% ao mês)", [2, 60], {valor: 20, passo: 1, casas: 0})
+viewof u0Ma01 = controle("desemprego inicial (%)", [1, 25], {valor: 14, passo: 0.5, casas: 1})
+```
+
+```{ojs}
+//| echo: false
+fluxosMa01 = {
+  const s = sMa01 / 100, f = fMa01 / 100
+  const ue = s / (s + f)
+  let u = u0Ma01 / 100
+  const serie = [{t: 0, u: 100 * u}]
+  for (let t = 1; t <= 48; t++) {
+    u = s + (1 - s - f) * u
+    serie.push({t, u: 100 * u})
+  }
+  const meia = Math.log(2) / -Math.log(Math.abs(1 - s - f))
+  return {ue, serie, meia}
+}
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 600, height: 280, grid: true,
+  x: {label: "meses"}, y: {label: "taxa de desocupação (%)", domain: [0, Math.max(26, u0Ma01 + 1)]},
+  marks: [
+    Plot.ruleY([100 * fluxosMa01.ue], {stroke: "#8C2F39", strokeDasharray: "5,3"}),
+    Plot.line(fluxosMa01.serie, {x: "t", y: "u", stroke: "#2F5D8A", strokeWidth: 2}),
+    Plot.dot(fluxosMa01.serie, {x: "t", y: "u", fill: "#2F5D8A", r: 2})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+md`Desemprego de equilíbrio: **${fmtMa01(100 * fluxosMa01.ue, 2)}%**. Meia-vida do ajuste: ${fmtMa01(fluxosMa01.meia, 1)} meses. Multiplique s e f pelo mesmo fator: o equilíbrio não muda, mas o ajuste fica mais rápido.`
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+::: {.callout-note}
+A versão on-line deste capítulo traz dois painéis interativos: os índices de volume e de preços de Laspeyres, Paasche e Fisher numa economia com dois bens, e a dinâmica do desemprego no modelo de fluxos.
+:::
+:::
+
+## Laboratório computacional {#sec-mac-g01-laboratorio}
+
+### As três óticas numa tabela de insumo-produto
+
+Montamos uma economia com três setores e importações e conferimos o @thm-mac-g01-oticas.
+
+```{python}
+import numpy as np
+
+setores = ["agro", "industria", "servicos"]
+Z = np.array([[10.0, 40.0, 5.0],        # vendas de i para j
+              [15.0, 80.0, 30.0],
+              [5.0, 35.0, 60.0]])
+m_ins = np.array([3.0, 25.0, 7.0])      # insumos importados
+C = np.array([20.0, 90.0, 240.0])       # demanda final por origem
+I = np.array([2.0, 70.0, 10.0])
+G = np.array([0.0, 5.0, 90.0])
+X = np.array([30.0, 45.0, 10.0])
+M_final = 40.0                          # bens finais importados
+f = C + I + G + X
+x = Z.sum(axis=1) + f                   # producao pela linha
+v = x - Z.sum(axis=0) - m_ins           # valor adicionado pela coluna
+M = m_ins.sum() + M_final
+despesa = (C.sum() + M_final) + I.sum() + G.sum() + X.sum() - M
+print("producao por setor:", x)
+print("valor adicionado:  ", v)
+print(f"PIB (producao) = {v.sum():.1f}; PIB (despesa) = {despesa:.1f}")
+```
+
+O consumo das famílias, com os bens finais importados, é $\sum_ic_i + M^F$; ao subtrair as importações totais, a despesa reproduz a soma dos valores adicionados.
+
+### Índices, deflator e contribuições
+
+Simulamos cinco anos de uma economia com três componentes de demanda (consumo, investimento e exportações, todos medidos aos seus preços) e conferimos a decomposição de Fisher, a soma das contribuições e a não aditividade dos valores encadeados.
+
+```{python}
+rng = np.random.default_rng(5)
+T = 6
+p = np.cumprod(np.exp(rng.normal(0.05, 0.08, size=(T, 3))), axis=0)
+q = np.cumprod(np.exp(rng.normal(0.02, 0.06, size=(T, 3))), axis=0)
+q *= np.array([60.0, 20.0, 20.0])
+V = (p * q).sum(axis=1)
+
+QL = np.array([p[t-1] @ q[t] / (p[t-1] @ q[t-1]) for t in range(1, T)])
+PP = np.array([p[t] @ q[t] / (p[t-1] @ q[t]) for t in range(1, T)])
+print("V_t/V_{t-1}  :", np.round(V[1:] / V[:-1], 5))
+print("Q^L x P^P    :", np.round(QL * PP, 5))
+
+s = (p * q)[:-1] / V[:-1, None]          # participacoes do ano anterior
+g = q[1:] / q[:-1] - 1                    # volume por componente
+print("crescimento  :", np.round(QL - 1, 5))
+print("soma contrib.:", np.round((s * g).sum(axis=1), 5))
+
+encadeado = V[0] * np.concatenate([[1], np.cumprod(QL)])
+comp = np.column_stack([(p[0, k] * q[0, k])
+                        * np.concatenate([[1], np.cumprod(q[1:, k]
+                                                          / q[:-1, k])])
+                        for k in range(3)])
+print("PIB encadeado    :", np.round(encadeado, 1))
+print("soma dos compon. :", np.round(comp.sum(axis=1), 1))
+```
+
+Os valores encadeados dos componentes, a preços do ano 0, não somam o agregado encadeado a partir do segundo ano: a soma só bateria se os preços relativos não mudassem. Para um único componente, o encadeamento coincide com a variação da quantidade, porque cada componente aqui é um bem só.
+
+### Carregamento estatístico
+
+```{python}
+trim = np.array([100.0, 100.5, 101.2, 102.0])     # ano t (dessazonal.)
+kappa = trim[-1] / trim.mean() - 1
+print(f"carregamento para o ano seguinte: {100 * kappa:.2f}%")
+for g_trim in [0.0, 0.005, -0.005]:
+    prox = trim[-1] * (1 + g_trim) ** np.arange(1, 5)
+    anual = prox.mean() / trim.mean() - 1
+    print(f"crescimento trimestral de {100 * g_trim:+.1f}%: "
+          f"anual {100 * anual:.2f}%")
+```
+
+Com crescimento trimestral nulo no ano seguinte, a taxa anual é exatamente o carregamento.
+
+### Acumulação e anualização de taxas
+
+```{python}
+mensal = np.array([0.42, 0.83, 0.71, 0.38, 0.46, 0.26,
+                   0.12, 0.23, 0.44, 0.56, 0.39, 0.52]) / 100
+acum = np.prod(1 + mensal) - 1
+print(f"soma das taxas: {100 * mensal.sum():.2f}%")
+print(f"acumulada:      {100 * acum:.2f}%")
+print(f"via logaritmos: {100 * np.expm1(np.log1p(mensal).sum()):.2f}%")
+print(f"taxa mensal equivalente: "
+      f"{100 * ((1 + acum) ** (1 / 12) - 1):.3f}%")
+print(f"0,5% ao mes anualizado: {100 * (1.005 ** 12 - 1):.2f}%")
+```
+
+### Fluxos no mercado de trabalho
+
+Simulamos o modelo do @thm-mac-g01-fluxos para um choque que dobra a taxa de separação durante seis meses.
+
+```{python}
+s0, f0 = 0.015, 0.20
+u = [s0 / (s0 + f0)]
+for t in range(36):
+    s_t = 2 * s0 if 3 <= t < 9 else s0
+    u.append(s_t + (1 - s_t - f0) * u[-1])
+u = 100 * np.array(u)
+print(f"equilibrio inicial {u[0]:.2f}%, pico {u.max():.2f}% "
+      f"no mes {u.argmax()}, apos 36 meses {u[-1]:.2f}%")
+print(f"meia-vida: {np.log(2) / -np.log(1 - s0 - f0):.1f} meses")
+```
+
+### Poupança, investimento e transações correntes
+
+```{python}
+Y, C_, I_, G_, X_, M_ = 1000.0, 620.0, 180.0, 200.0, 150.0, 150.0
+RP, RS, T_ = -30.0, 3.0, 230.0
+assert abs(Y - (C_ + I_ + G_ + X_ - M_)) < 1e-9
+RNDB = Y + RP + RS
+S = RNDB - C_ - G_
+TC = (X_ - M_) + RP + RS
+Sp, Sg = RNDB - T_ - C_, T_ - G_
+print(f"RNDB = {RNDB:.0f}; S = {S:.0f}; I = {I_:.0f}")
+print(f"S - I = {S - I_:.0f} = TC = {TC:.0f}")
+print(f"(Sp - I) + (T - G) = {(Sp - I_) + Sg:.0f}")
+```
+
+Com balança comercial equilibrada, o déficit em transações correntes vem todo da renda primária: o país remunera capital estrangeiro e precisa de poupança externa equivalente.
+
+## Aplicação: o PIB brasileiro pela ótica da despesa {#sec-mac-g01-aplicacao}
+
+Usamos as Contas Nacionais Trimestrais do IBGE, no SIDRA: a tabela 1846, com os valores a preços correntes, e a tabela 5932, com as taxas de variação em volume. Somando os trimestres, obtemos o PIB anual e sua composição; com as taxas acumuladas no ano (variável 6563) do quarto trimestre, que são as taxas anuais, calculamos as contribuições de cada componente para o crescimento pela @prp-mac-g01-contribuicoes e o deflator implícito, que comparamos com a média anual do IPCA. Por fim, olhamos a taxa de desocupação da PNAD Contínua (série 24369 do SGS).
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+P1846 = ("t/1846/n1/all/v/585/p/all/c11255/90687,90691,90696,90705,"
+         "90706,90707,93404,93405,93406,102880,93407,93408")
+P5932 = ("t/5932/n1/all/v/6563/p/all/c11255/90707,93404,93405,93406,"
+         "93407,93408")
+NOMES = {"90707": "PIB", "93404": "C", "93405": "G", "93406": "FBCF",
+         "102880": "VE", "93407": "X", "93408": "M", "90687": "agro",
+         "90691": "industria", "90696": "servicos", "90705": "VA",
+         "90706": "impostos"}
+
+def painel(tab):
+    col_t = [c for c in tab if c.startswith("Trimestre")
+             and c.endswith("(Código)")][0]
+    col_s = [c for c in tab if c.startswith("Setores")
+             and c.endswith("(Código)")][0]
+    df = tab.pivot(index=col_t, columns=col_s, values="Valor")
+    df = df.rename(columns=NOMES)
+    df.index = pd.PeriodIndex([f"{c[:4]}Q{int(c[4:])}"
+                               for c in df.index], freq="Q")
+    return df.sort_index()
+
+try:
+    cor = painel(dados.sidra(P1846))
+    tx = painel(dados.sidra(P5932)) / 100
+    ipca = dados.sgs("ipca", inicio="1995-01-01")
+    desoc = dados.sgs("desocupacao")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    cor["M"] = cor["M"].abs()             # importacoes subtraem
+    n_trim = cor.groupby(cor.index.year).size()
+    anual = cor.groupby(cor.index.year).sum()[n_trim == 4]
+    erro_d = (anual["PIB"] - (anual[["C", "G", "FBCF", "VE", "X"]]
+                              .sum(axis=1) - anual["M"])).abs()
+    erro_p = (anual["PIB"] - anual["VA"] - anual["impostos"]).abs()
+    print(f"anos completos: {anual.index[0]} a {anual.index[-1]}")
+    print(f"maior discrepancia da despesa:  "
+          f"{100 * (erro_d / anual['PIB']).max():.3f}% do PIB")
+    print(f"maior discrepancia da producao: "
+          f"{100 * (erro_p / anual['PIB']).max():.3f}% do PIB")
+```
+
+```{python}
+if disponivel:
+    part = anual[["C", "G", "FBCF", "X", "M"]].div(anual["PIB"], axis=0)
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+    cores = {"C": "azul", "G": "verde", "FBCF": "ambar", "X": "vinho",
+             "M": "ardosia"}
+    rotulos = {"C": "consumo das famílias", "G": "consumo do governo",
+               "FBCF": "FBCF", "X": "exportações", "M": "importações"}
+    for k, cor_k in cores.items():
+        axs[0].plot(100 * part[k], color=graficos.PALETA[cor_k],
+                    label=rotulos[k])
+    axs[0].set_title("ótica da despesa (% do PIB)")
+    axs[0].legend(frameon=False, fontsize=7, ncol=2)
+    setores_va = ["agro", "industria", "servicos"]
+    va = anual[setores_va].div(anual["VA"], axis=0)
+    for k, cor_k, r in [("agro", "verde", "agropecuária"),
+                        ("industria", "ambar", "indústria"),
+                        ("servicos", "azul", "serviços")]:
+        axs[1].plot(100 * va[k], color=graficos.PALETA[cor_k], label=r)
+    axs[1].set_title("ótica da produção (% do valor adicionado)")
+    axs[1].legend(frameon=False, fontsize=7)
+    graficos.fonte(axs[0], "IBGE, Contas Nacionais Trimestrais "
+                           "(SIDRA 1846).")
+    fig.tight_layout()
+    plt.show()
+```
+
+```{python}
+if disponivel:
+    g = tx[tx.index.quarter == 4].copy()
+    g.index = g.index.year
+    anos = [a for a in g.index
+            if a - 1 in anual.index and a in anual.index]
+    s_ant = part.shift(1)         # participacoes do ano anterior
+    contrib = pd.DataFrame({k: s_ant.loc[anos, k] * g.loc[anos, k]
+                            for k in ["C", "G", "FBCF", "X"]})
+    contrib["M"] = -s_ant.loc[anos, "M"] * g.loc[anos, "M"]
+    resid = g.loc[anos, "PIB"] - contrib.sum(axis=1)
+    contrib["estoques e resíduo"] = resid
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    ultimos = contrib.tail(15)
+    base_pos = np.zeros(len(ultimos))
+    base_neg = np.zeros(len(ultimos))
+    paleta = ["azul", "verde", "ambar", "vinho", "ardosia", "cinza"]
+    for (k, serie), cor_k in zip(ultimos.items(), paleta):
+        v = 100 * serie.to_numpy()
+        base = np.where(v >= 0, base_pos, base_neg)
+        ax.bar(ultimos.index, v, bottom=base,
+               color=graficos.PALETA[cor_k], label=rotulos.get(k, k))
+        base_pos += np.where(v >= 0, v, 0)
+        base_neg += np.where(v < 0, v, 0)
+    ax.plot(ultimos.index, 100 * g.loc[ultimos.index, "PIB"], "o",
+            color="black", label="PIB")
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set_ylabel("pontos percentuais")
+    ax.legend(frameon=False, fontsize=7, ncol=4)
+    graficos.fonte(ax, "IBGE, SIDRA 1846 e 5932; cálculo próprio.")
+    fig.tight_layout()
+    plt.show()
+```
+
+```{python}
+if disponivel:
+    defl = (anual["PIB"] / anual["PIB"].shift(1)) / (1 + g["PIB"]) - 1
+    nivel = (1 + ipca / 100).cumprod()
+    n_mes = nivel.groupby(nivel.index.year).size()
+    media = nivel.groupby(nivel.index.year).mean()[n_mes == 12]
+    ipca_media = media.pct_change()
+    comp = pd.DataFrame({"deflator": defl, "IPCA": ipca_media}).dropna()
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+    axs[0].plot(100 * comp["deflator"], color=graficos.PALETA["vinho"],
+                marker="o", ms=3, label="deflator do PIB")
+    axs[0].plot(100 * comp["IPCA"], color=graficos.PALETA["azul"],
+                marker="o", ms=3, label="IPCA (média anual)")
+    axs[0].set_title("inflação anual (%)")
+    axs[0].legend(frameon=False, fontsize=8)
+    axs[1].plot(desoc, color=graficos.PALETA["ardosia"])
+    axs[1].set_title("taxa de desocupação (%)")
+    graficos.fonte(axs[1], "IBGE, PNAD Contínua (SGS 24369).")
+    fig.tight_layout()
+    plt.show()
+```
+
+```{python}
+if disponivel:
+    br = lambda v, c=1: f"{v:.{c}f}".replace(".", ",")
+    pp = lambda v: (f"{br(v)} pontos percentuais" if abs(v) >= 2
+                    else f"{br(v)} ponto percentual")
+    ult = anual.index[-1]
+    cg = contrib.loc[ult] if ult in contrib.index else contrib.iloc[-1]
+    ano_c = cg.name
+    maior = cg.drop("estoques e resíduo").abs().idxmax()
+    dif = 100 * (comp["deflator"] - comp["IPCA"])
+    u_ult = desoc.iloc[-1]
+    resumo = (
+        f"Em {ult}, o consumo das famílias respondeu por "
+        f"{br(100 * part.loc[ult, 'C'])}% do PIB, o consumo do governo "
+        f"por {br(100 * part.loc[ult, 'G'])}% e a formação bruta de "
+        f"capital fixo por {br(100 * part.loc[ult, 'FBCF'])}%; "
+        f"exportações e importações equivaleram a "
+        f"{br(100 * part.loc[ult, 'X'])}% e "
+        f"{br(100 * part.loc[ult, 'M'])}% do PIB. "
+        f"{'Nesse ano' if ano_c == ult else f'Em {ano_c}'}, o PIB "
+        f"variou {br(100 * g.loc[ano_c, 'PIB'])}%, e a maior "
+        f"contribuição em valor absoluto veio de "
+        f"{rotulos.get(maior, maior)} "
+        f"({pp(100 * cg[maior])}). Desde "
+        f"{comp.index[0]}, o deflator do PIB e a média anual do IPCA "
+        f"diferiram, em média, {pp(dif.abs().mean())} por ano, "
+        f"com a maior distância em {dif.abs().idxmax()} "
+        f"({pp(dif.loc[dif.abs().idxmax()])}). A taxa de "
+        f"desocupação mais recente é {br(u_ult)}% "
+        f"({desoc.index[-1]:%m/%Y}), entre um mínimo de "
+        f"{br(desoc.min())}% e um máximo de {br(desoc.max())}% desde "
+        f"{desoc.index[0]:%Y}.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+Três cuidados na leitura. Primeiro, as contribuições usam as participações **nominais** do ano anterior e as taxas de volume anuais do IBGE; a coluna "estoques e resíduo" recolhe a contribuição da variação de estoques, para a qual a tabela 5932 não traz taxa de volume, e eventuais diferenças de arredondamento. Segundo, os números mais recentes ainda serão revistos. Terceiro, a diferença entre o deflator e o IPCA não é erro de nenhum dos dois: em anos de alta das commodities que o Brasil exporta, o deflator tende a subir mais, e, em anos de alta de preços administrados e de bens importados de consumo, o IPCA.
+
+## Exercícios resolvidos {#sec-mac-g01-exercicios}
+
+::: {#exr-mac-g01-pao-importado}
+No @exm-mac-g01-pao, suponha que o moinho importe metade do trigo que usa, por 50, e compre a outra metade do agricultor nacional, por 50, e que a padaria exporte 100 do pão e venda 500 no país. Calcule o PIB pelas três óticas.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Produção: o agricultor adiciona 50; o moinho, $250 - 50 - 50 = 150$; a padaria, $600 - 250 = 350$. PIB $= 550$. Despesa: consumo de pão 500, exportações 100, importações 50 (trigo): $500 + 100 - 50 = 550$. Renda: os valores adicionados de cada etapa se repartem em salários e lucros, somando 550. O trigo importado não é produção nacional e sai do PIB, embora esteja embutido no valor do pão consumido e exportado.
+:::
+
+::: {#exr-mac-g01-renda}
+Um país tem PIB de 1.000, paga ao exterior 40 de juros e 30 de lucros e dividendos, recebe 10 de rendas e 5 de remessas de emigrantes. Calcule a RNB e a RNDB.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Renda primária líquida: $10 - 40 - 30 = -60$; $\mathrm{RNB} = 1.000 - 60 = 940$. Renda secundária: $+5$; $\mathrm{RNDB} = 945$. O país produz 1.000, mas a renda disponível dos residentes é 945, porque parte do que é produzido aqui remunera capital estrangeiro.
+:::
+
+::: {#exr-mac-g01-deflator}
+Dois bens: no ano 1, preços $(1, 1)$ e quantidades $(50, 50)$; no ano 2, preços $(2, 1)$ e quantidades $(40, 70)$. Calcule o crescimento nominal, os volumes de Laspeyres e Paasche e o deflator implícito de um PIB medido por Laspeyres.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$V_1 = 100$, $V_2 = 80 + 70 = 150$: crescimento nominal de 50%. $Q^L = (40 + 70)/100 = 1{,}10$; $Q^P = 150/(2 \cdot 50 + 50) = 1$. O deflator implícito é $V_2/(V_1Q^L) = 150/110 = 1{,}364$, que é o Paasche de preços: $(\vb p_2\T\vb q_2)/(\vb p_1\T\vb q_2) = 150/110$. O Laspeyres de preços é $150/100 = 1{,}5$. O volume de Laspeyres pesa os dois bens igualmente (preços do ano 1) e mostra crescimento de 10%; o de Paasche dá peso dobrado ao bem 1, que encareceu e cuja quantidade caiu, e não mostra crescimento. A escolha do índice importa quando os preços relativos mudam muito.
+:::
+
+::: {#exr-mac-g01-contribuicoes}
+No ano anterior, consumo, investimento, governo, exportações e importações representaram 63%, 17%, 19%, 15% e 14% do PIB. No ano corrente, cresceram 3%, 6%, 1%, 4% e 8% em volume. Qual foi o crescimento do PIB, ignorando estoques?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Contribuições: $0{,}63 \cdot 3 = 1{,}89$; $0{,}17 \cdot 6 = 1{,}02$; $0{,}19 \cdot 1 = 0{,}19$; $0{,}15 \cdot 4 = 0{,}60$; importações $-0{,}14 \cdot 8 = -1{,}12$. Total: $2{,}58\%$. As participações somam $63 + 17 + 19 + 15 - 14 = 100$, como deve ser.
+:::
+
+::: {#exr-mac-g01-aditividade}
+Com os dados do @exr-mac-g01-deflator, acrescente um ano 3 com preços $(2, 1)$ e quantidades $(50, 60)$. Encadeie, a preços do ano 1, os volumes de cada bem e o do agregado, e mostre que, no ano 3, a soma dos componentes encadeados difere do agregado encadeado.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+No ano 2, a preços do ano 1, os componentes valem 40 e 70 e o agregado, $100 \cdot 1{,}10 = 110$: a soma bate, porque o primeiro elo é a própria base. Do ano 2 para o 3, os elos dos componentes são $50/40$ e $60/70$, que levam os valores encadeados a 50 e 60, com soma 110. O elo do agregado, a preços do ano 2, é $(2 \cdot 50 + 60)/(2 \cdot 40 + 70) = 160/150$, e o agregado encadeado vai a $110 \cdot 160/150 = 117{,}3$. A soma dos componentes (110) difere do agregado (117,3): o agregado pondera o bem 1 pelo preço do ano 2, que dobrou, e a soma dos componentes encadeados, pelo do ano 1.
+:::
+
+::: {#exr-mac-g01-carrego}
+Os volumes trimestrais dessazonalizados de um ano foram 100, 101, 102 e 103. Qual é o carregamento para o ano seguinte? Se, no ano seguinte, a economia cair 0,5% em cada trimestre, qual será o crescimento anual?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+A média é 101,5, e $\kappa = 103/101{,}5 - 1 = 1{,}48\%$. Com quedas de 0,5% por trimestre, os trimestres seguintes valem $103 \cdot 0{,}995^q$, $q = 1, \dots, 4$, com média $103 \cdot 0{,}98757 = 101{,}72$, e o crescimento anual é $101{,}72/101{,}5 - 1 = 0{,}22\%$: positivo, embora a economia tenha encolhido o ano todo.
+:::
+
+::: {#exr-mac-g01-desemprego}
+Com taxas mensais de separação $s = 1\%$ e de contratação $f = 19\%$: (a) qual é o desemprego de equilíbrio? (b) partindo de 10%, quantos meses leva para chegar a 6%? (c) se metade dos desocupados desistir de procurar, o que acontece com a taxa de desocupação medida?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+(a) $u^* = 0{,}01/0{,}20 = 5\%$. (b) $u_t - u^* = 0{,}8^t \cdot 5$ pontos; queremos $0{,}8^t \cdot 5 \leq 1$, $t \geq \log 5/\log 1{,}25 = 7{,}2$: oito meses. (c) Com força de trabalho 100, ocupados 90 e desocupados 10, se 5 desistem, a força de trabalho vai a 95 e a taxa a $5/95 = 5{,}3\%$, sem que ninguém tenha arrumado emprego. A participação cai, e o nível da ocupação não muda.
+:::
+
+::: {#exr-mac-g01-gemeos}
+Um país tem $\mathrm{RNDB} = 950$, consumo das famílias 600, consumo do governo 200, investimento 190 e impostos líquidos de transferências 180. Calcule a poupança privada, a pública, a nacional e as transações correntes. Se o governo reduzir seu consumo em 20 e nada mais mudar, o que acontece com as transações correntes?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$S_p = 950 - 180 - 600 = 170$; $S_g = 180 - 200 = -20$; $S = 150$; $\mathrm{TC} = S - I = 150 - 190 = -40$, um déficit. Com $G$ menor em 20 e o resto constante, $S_g = 0$, $S = 170$ e $\mathrm{TC} = -20$. Mas "nada mais mudar" é uma hipótese forte: um corte de gastos reduz a renda e pode reduzir a poupança privada ou o investimento; a identidade vale sempre, mas a magnitude do efeito depende de um modelo (@sec-mac-g07).
+:::
+
+::: {#exr-mac-g01-ipca}
+Um índice de preços subiu 0,5% em cada mês de um ano. (a) Qual foi a inflação de dezembro a dezembro? (b) Se, no ano seguinte, a inflação mensal for zero, qual será a inflação média anual desse ano seguinte?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+(a) $1{,}005^{12} - 1 = 6{,}17\%$. (b) Normalize o nível de dezembro do ano anterior ao primeiro como 1. No primeiro ano, os níveis são $1{,}005^m$, $m = 1, \dots, 12$, com média $\frac{1}{12}\sum_m1{,}005^m = 1{,}0331$. No ano seguinte, o nível fica em $1{,}005^{12} = 1{,}0617$ todos os meses. A inflação média anual é $1{,}0617/1{,}0331 - 1 = 2{,}77\%$, embora os preços não tenham subido nenhum mês: é o carregamento da inflação passada.
+:::
+
+## Flashcards {#sec-mac-g01-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é o valor adicionado, e por que o PIB soma valores adicionados?
+$\mathrm{VA} = \mathrm{VBP} - \mathrm{CI}$. Somar o valor bruto da produção contaria os insumos várias vezes; somar os valores adicionados dá o valor dos bens finais.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que as óticas da produção e da despesa coincidem?
+Somando as identidades de linha e de coluna da tabela de insumo-produto, os fluxos intermediários se cancelam: $\sum v_j = \sum f_i - \sum m_j = C + I + G + X - M$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que as importações aparecem com sinal negativo no PIB pela despesa?
+Porque $C$, $I$, $G$ e $X$ incluem bens produzidos no exterior; subtrair $M$ retira o que não foi produzido no país.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual a diferença entre PIB, RNB e RNDB?
+$\mathrm{RNB} = \mathrm{PIB} + \mathrm{RP}$, com a renda primária líquida do exterior; $\mathrm{RNDB} = \mathrm{RNB} + \mathrm{RS}$, com as transferências correntes líquidas.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Que índice de preços vem "casado" com o volume de Laspeyres?
+O de Paasche: $V_t/V_{t-1} = Q^L_tP^P_t$. O deflator implícito de um PIB medido por Laspeyres varia como um índice de preços de Paasche.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que encadear índices, e qual é o custo?
+Com preços do ano anterior, os pesos acompanham os preços relativos. O custo: valores encadeados a preços de um ano de referência não são aditivos.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se calcula a contribuição de um componente para o crescimento do PIB?
+Participação nominal no ano anterior × crescimento em volume: $s_{k,t-1}g_{k,t}$; as contribuições somam o crescimento do PIB.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é o carregamento estatístico?
+$\kappa = Y_{t,4}/\bar Y_t - 1$: o crescimento anual de $t + 1$ se a economia ficar parada no nível do último trimestre de $t$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se acumulam taxas mensais de inflação?
+Multiplicando os fatores: $\prod(1 + \pi_s) - 1$, que supera a soma das taxas quando elas são positivas. Anualizada: $(1 + \pi)^{12} - 1$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Em que o IPCA difere do deflator do PIB?
+IPCA: consumo das famílias, inclusive importados, pesos fixos (Laspeyres), mensal. Deflator: toda a produção nacional, sem importados, pesos correntes (Paasche), anual ou trimestral.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quem é desocupado na PNAD Contínua, e como se calcula a taxa de desocupação?
+Quem não estava ocupado, procurou trabalho nos 30 dias e estava disponível. $u = D/(O + D)$; desalentados ficam fora da força de trabalho.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é o desemprego de equilíbrio no modelo de fluxos?
+$u^* = s/(s + f)$; $u_t - u^* = (1 - s - f)^t(u_0 - u^*)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a identidade básica do balanço de pagamentos?
+$\mathrm{TC} + \mathrm{CK} = \mathrm{CF}$ (mais erros e omissões): um déficit corrente é financiado por venda de ativos ou emissão de passivos ao exterior.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual a relação entre poupança, investimento e transações correntes?
+$S - I = \mathrm{TC}$, com $S = \mathrm{RNDB} - C - G$; e $\mathrm{TC} = (S_p - I) + (T - G)$ (déficits gêmeos, como identidade).
+:::
+
+## Ficha-resumo {#sec-mac-g01-ficha}
+
+::: {.ficha-resumo}
+**PIB.** $\mathrm{VA} = \mathrm{VBP} - \mathrm{CI}$; PIB $= \sum\mathrm{VA}$ = valor dos bens finais. Insumo-produto: $x_i = \sum_jz_{ij} + f_i$ (linha), $x_j = \sum_iz_{ij} + m_j + v_j$ (coluna) $\Rightarrow$ $\sum v_j = C + I + G + X - M$ = remunerações + impostos sobre a produção + excedente operacional. Preços de mercado = VA a preços básicos + impostos líquidos sobre produtos. $\mathrm{RNB} = \mathrm{PIB} + \mathrm{RP}$; $\mathrm{RNDB} = \mathrm{RNB} + \mathrm{RS}$.
+
+**Nominal e real.** $Q^L = \vb p_{t-1}\T\vb q_t/\vb p_{t-1}\T\vb q_{t-1}$, $P^P = \vb p_t\T\vb q_t/\vb p_{t-1}\T\vb q_t$; $V_t/V_{t-1} = Q^LP^P = Q^PP^L = Q^FP^F$. Deflator implícito (Laspeyres) = Paasche de preços. Encadeamento a preços do ano anterior; valores encadeados não aditivos. Contribuição: $s_{k,t-1}g_{k,t}$, somam $g_t$. Carregamento $\kappa = Y_{t,4}/\bar Y_t - 1$. Anualizada $(1 + g)^4 - 1$.
+
+**Inflação.** $\pi_t = P_t/P_{t-1} - 1$; acumulada $\prod(1 + \pi_s) - 1 \geq \sum\pi_s$ (taxas positivas); 12 meses, dezembro a dezembro, média anual. IPCA (1–40 SM, Laspeyres, POF), INPC (1–5 SM), IGP (FGV: 60/30/10). Deflator × IPCA: cobertura, pesos, importados.
+
+**Trabalho.** PIT (14+), FT = ocupados + desocupados; $u = D/\mathrm{FT}$; $O/\mathrm{PIT} = (\mathrm{FT}/\mathrm{PIT})(1 - u)$; desalento reduz $u$; subutilização. Fluxos: $u_{t+1} = s + (1 - s - f)u_t$, $u^* = s/(s + f)$, meia-vida $\log 2/[-\log(1 - s - f)]$.
+
+**Setor externo.** TC = bens + serviços + renda primária + renda secundária; $\mathrm{TC} + \mathrm{CK} = \mathrm{CF}$ + erros e omissões (BPM6). $S = \mathrm{RNDB} - C - G$; $S - I = \mathrm{TC}$; $\mathrm{TC} = (S_p - I) + (T - G)$.
+
+**IBGE.** SCN anual (tabelas de recursos e usos, contas por setor institucional) e trimestral (produção e despesa, volume encadeado a preços do ano anterior, X-13); revisões frequentes; SIDRA 1846 (correntes) e 5932 (taxas de volume).
+:::
+
+## Notas bibliográficas {#sec-mac-g01-notas}
+
+@blanchard2021 e @mankiw2019 abrem os seus livros com os capítulos sobre a medida do produto, da inflação e do desemprego, que são a referência de graduação para este capítulo; Mankiw dedica um capítulo também às contas externas. Os conceitos e métodos oficiais estão nas notas metodológicas do IBGE para o Sistema de Contas Nacionais e as Contas Nacionais Trimestrais e para a PNAD Contínua, no manual internacional *System of National Accounts 2008* e na sexta edição do manual de balanço de pagamentos do FMI (BPM6), que o Banco Central do Brasil adotou em 2015. A tabela de insumo-produto é de Leontief, e a ideia de índices encadeados de Fisher é discutida em detalhe no manual internacional de índices de preços ao consumidor e no de contas nacionais.

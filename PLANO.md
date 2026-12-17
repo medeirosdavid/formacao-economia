@@ -15,9 +15,9 @@ Legenda de status: ○ planejado · ◔ rascunho · ◑ em revisão · ● compl
 | Computação | 11 | 3 | 4 | 4 | 0 | 0 |
 | Microfundamentos | 12 | 5 | 6 | 1 | 6 | 0 |
 | Econometria | 30 | 9 | 11 | 10 | 1 | 0 |
-| Macroeconomia | 33 | 10 | 13 | 10 | 0 | 0 |
+| Macroeconomia | 33 | 10 | 13 | 10 | 1 | 0 |
 | Finanças | 24 | 8 | 9 | 7 | 0 | 0 |
-| **Total** | **148** | 49 | 59 | 40 | 29 | 0 |
+| **Total** | **148** | 49 | 59 | 40 | 30 | 0 |
 
 ## Trilhas de leitura
 
@@ -238,7 +238,7 @@ Da contabilidade nacional e do IS-LM aos modelos de agentes heterogêneos: cresc
 
 | Código | Nível | Capítulo | Pré-requisitos | Status |
 |:--|:--|:--|:--|:--|
-| MAC-G01 | G | [Contas nacionais e medidas macroeconômicas](partes/06-macroeconomia/mac-g01-contas-nacionais-e-medidas-macroeconomicas.qmd) | — | ○ planejado |
+| MAC-G01 | G | [Contas nacionais e medidas macroeconômicas](partes/06-macroeconomia/mac-g01-contas-nacionais-e-medidas-macroeconomicas.qmd) | — | ◔ rascunho |
 | MAC-G02 | G | [Crescimento de longo prazo: fatos e o modelo de Solow](partes/06-macroeconomia/mac-g02-crescimento-de-longo-prazo-fatos-e-o-modelo-de-solow.qmd) | MAC-G01, MAT-G08 | ○ planejado |
 | MAC-G03 | G | [Mercado de trabalho e desemprego](partes/06-macroeconomia/mac-g03-mercado-de-trabalho-e-desemprego.qmd) | MAC-G01 | ○ planejado |
 | MAC-G04 | G | [Moeda, inflação e bancos centrais](partes/06-macroeconomia/mac-g04-moeda-inflacao-e-bancos-centrais.qmd) | MAC-G01 | ○ planejado |

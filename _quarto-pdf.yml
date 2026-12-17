@@ -40,6 +40,9 @@ book:
   - part: partes/05-econometria/index.qmd
     chapters:
     - partes/05-econometria/ecm-g01-regressao-linear-simples.qmd
+  - part: partes/06-macroeconomia/index.qmd
+    chapters:
+    - partes/06-macroeconomia/mac-g01-contas-nacionais-e-medidas-macroeconomicas.qmd
   - referencias.qmd
   appendices:
   - apendices/notacao.qmd

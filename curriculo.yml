@@ -684,7 +684,8 @@ partes:
         nivel: G
         prereq: []
         leituras: [blanchard2021, mankiw2019]
-        topicos: ["PIB: ótica da produção, renda e despesa", "Índices de preços e inflação", "Desemprego e mercado de trabalho", "Balanço de pagamentos", "As contas nacionais do IBGE"]
+        status: rascunho
+        topicos: ["O PIB pelas óticas da produção, da renda e da despesa", "Tabela de insumo-produto e a igualdade das três óticas", "Do PIB à renda nacional disponível", "Valores nominais e reais: índices de volume, deflator e encadeamento", "Contribuições para o crescimento e carregamento estatístico", "Índices de preços e medidas de inflação", "Mercado de trabalho: conceitos da PNAD Contínua e fluxos", "Balanço de pagamentos e a identidade poupança–investimento", "As contas nacionais do IBGE", "Aplicação: o PIB brasileiro pela ótica da despesa"]
       - id: MAC-G02
         titulo: "Crescimento de longo prazo: fatos e o modelo de Solow"
         nivel: G
