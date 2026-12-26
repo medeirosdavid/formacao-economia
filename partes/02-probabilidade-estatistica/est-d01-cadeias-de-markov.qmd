@@ -903,21 +903,39 @@ if disponivel:
     y_est = y.loc[:"2019Q4"]
     mod = sm.tsa.MarkovRegression(y_est.to_numpy(), k_regimes=2,
                                   switching_variance=True)
+    mod_tot = sm.tsa.MarkovRegression(y.to_numpy(), k_regimes=2,
+                                      switching_variance=True)
 
-    def ajusta(modelo):
-        # a busca de valores iniciais e aleatoria: fixamos a semente
-        # e, se o EM falhar numericamente, tentamos outra
-        for semente in range(10):
-            np.random.seed(semente)
-            try:
-                r = modelo.fit(search_reps=30, disp=False)
-            except (np.linalg.LinAlgError, ValueError):
-                continue
-            if np.all(np.isfinite(r.params)):
-                return r
-        return modelo.fit(disp=False)
+    def tentativa(**opcoes):
+        # aceita a estimativa so se for interior (probabilidades de
+        # transicao longe de 0 e 1) e se o suavizador funcionar
+        try:
+            r = mod.fit(disp=False, **opcoes)
+            P = r.regime_transition[:, :, 0]
+            if not (np.all(np.isfinite(r.params))
+                    and np.all((P > 1e-4) & (P < 1 - 1e-4))):
+                return None, None
+            s_ = mod_tot.smooth(r.params)
+            s_ = np.asarray(s_.smoothed_marginal_probabilities)
+            if np.all(np.isfinite(s_)):
+                return r, s_
+        except (np.linalg.LinAlgError, ValueError):
+            pass
+        return None, None
 
-    res = ajusta(mod)
+    # primeiro, valores iniciais fixos; depois, buscas aleatorias com
+    # sementes fixas (a busca usa o gerador global do NumPy)
+    res, suav = tentativa(start_params=[0.75, 0.1, -0.5, 0.8, 1.0, 0.5])
+    for semente in range(20):
+        if res is not None:
+            break
+        np.random.seed(semente)
+        res, suav = tentativa(search_reps=30)
+    if res is None:
+        disponivel = False
+        print("O EM nao encontrou uma solucao interior nesta amostra.")
+
+if disponivel:
     par = dict(zip(mod.param_names, res.params))
     medias = np.array([par["const[0]"], par["const[1]"]])
     rec = int(np.argmin(medias))
@@ -936,9 +954,6 @@ if disponivel:
           f"{dur_exp:.1f} trimestres")
     print(f"fracao do tempo em recessao: {pi_rec:.2f}")
 
-    mod_tot = sm.tsa.MarkovRegression(y.to_numpy(), k_regimes=2,
-                                      switching_variance=True)
-    suav = mod_tot.smooth(res.params).smoothed_marginal_probabilities
     prob = pd.Series(np.asarray(suav)[:, rec], index=y.index)
 
     datas = y.index.to_timestamp(how="end")
