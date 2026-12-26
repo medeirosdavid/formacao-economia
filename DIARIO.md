@@ -47,7 +47,7 @@ Registro curto de cada sessão: o que foi feito, decisões e pendências. Entrad
   - Aplicação: VAR(1) de inflação em 12 meses e Selic (433/432): raio espectral, meia-vida, estado estacionário implícito, diagrama de fase e respostas a impulso de forma reduzida. Interativos: retratos de fase com o plano traço–determinante e diagrama de Ramsey.
 - Cada capítulo tem laboratório, 7 a 9 exercícios resolvidos e 12 a 15 flashcards.
 - Admitidos: Stone–Weierstrass e a derivação no limite sem $C^1$ (M07); teorema fundamental da álgebra, Jordan, matrizes normais, Eckart–Young em Frobenius, Perron–Frobenius (M02); separação própria (Rockafellar 11.3) e Hahn–Banach (M08); diferenciabilidade quando o subdiferencial é unitário e Rademacher (M09); equivalência hessiana orlada × hessiana no tangente e o teorema completo da PL (M03); Topkis multidimensional (M04); existência de subdivisões finas, teorema de Mazur, completude do reticulado de pontos fixos de Tarski (M05); Hartman–Grobman, variedade estável, intervalo maximal (M06).
-- Infraestrutura: oito referências novas no `referencias.bib`; o verificador headless passou a aceitar `|` dentro do valor das ações.
+- Infraestrutura: oito referências novas no `referencias.bib`.
 
 **Pendências**
 
