@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Teoria assintótica do MQO e inferência robusta* (ECM-M02); *Processos estacionários, ergodicidade e representação de Wold* (EST-D02)
+**Pré-requisitos:** *Teoria assintótica do MQO e inferência robusta* (ECM-M02); @sec-est-d02 (*Processos estacionários, ergodicidade e representação de Wold*)
 :::
 
 **Leituras principais:** @hamilton1994

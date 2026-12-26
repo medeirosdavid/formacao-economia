@@ -29,6 +29,10 @@ book:
     - partes/02-probabilidade-estatistica/est-m04-inferencia-estatistica-suficiencia-verossimilhanca-e.qmd
     - partes/02-probabilidade-estatistica/est-m05-testes-otimos-e-regioes-de-confianca.qmd
     - partes/02-probabilidade-estatistica/est-m06-inferencia-bayesiana.qmd
+    - partes/02-probabilidade-estatistica/est-d01-cadeias-de-markov.qmd
+    - partes/02-probabilidade-estatistica/est-d02-processos-estacionarios-ergodicidade-e-representacao-de-wold.qmd
+    - partes/02-probabilidade-estatistica/est-d03-martingais.qmd
+    - partes/02-probabilidade-estatistica/est-d04-movimento-browniano-e-calculo-de-ito.qmd
   - part: partes/04-microfundamentos/index.qmd
     chapters:
     - partes/04-microfundamentos/mic-g01-escolha-do-consumidor-e-demanda.qmd

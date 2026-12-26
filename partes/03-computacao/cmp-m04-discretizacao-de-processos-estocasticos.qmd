@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Simulação e Monte Carlo* (CMP-M03); *Cadeias de Markov* (EST-D01)
+**Pré-requisitos:** *Simulação e Monte Carlo* (CMP-M03); @sec-est-d01 (*Cadeias de Markov*)
 :::
 
 **Leituras principais:** @quantecon, @heer2009

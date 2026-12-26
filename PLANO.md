@@ -11,13 +11,13 @@ Legenda de status: ○ planejado · ◔ rascunho · ◑ em revisão · ● compl
 | Parte | Capítulos | G | M | D | Escritos | Completos |
 |:--|--:|--:|--:|--:|--:|--:|
 | Matemática | 22 | 8 | 10 | 4 | 10 | 0 |
-| Probabilidade e Estatística | 16 | 6 | 6 | 4 | 12 | 0 |
+| Probabilidade e Estatística | 16 | 6 | 6 | 4 | 16 | 0 |
 | Computação | 11 | 3 | 4 | 4 | 0 | 0 |
 | Microfundamentos | 12 | 5 | 6 | 1 | 6 | 0 |
 | Econometria | 30 | 9 | 11 | 10 | 1 | 0 |
 | Macroeconomia | 33 | 10 | 13 | 10 | 1 | 0 |
 | Finanças | 24 | 8 | 9 | 7 | 0 | 0 |
-| **Total** | **148** | 49 | 59 | 40 | 30 | 0 |
+| **Total** | **148** | 49 | 59 | 40 | 34 | 0 |
 
 ## Trilhas de leitura
 
@@ -153,10 +153,10 @@ Da probabilidade elementar à teoria da medida, inferência estatística e proce
 | EST-M04 | M | [Inferência estatística: suficiência, verossimilhança e eficiência](partes/02-probabilidade-estatistica/est-m04-inferencia-estatistica-suficiencia-verossimilhanca-e.qmd) | EST-G05, EST-M03 | ◔ rascunho |
 | EST-M05 | M | [Testes ótimos e regiões de confiança](partes/02-probabilidade-estatistica/est-m05-testes-otimos-e-regioes-de-confianca.qmd) | EST-M04 | ◔ rascunho |
 | EST-M06 | M | [Inferência bayesiana](partes/02-probabilidade-estatistica/est-m06-inferencia-bayesiana.qmd) | EST-M04 | ◔ rascunho |
-| EST-D01 | D | [Cadeias de Markov](partes/02-probabilidade-estatistica/est-d01-cadeias-de-markov.qmd) | EST-G03, MAT-M02 | ○ planejado |
-| EST-D02 | D | [Processos estacionários, ergodicidade e representação de Wold](partes/02-probabilidade-estatistica/est-d02-processos-estacionarios-ergodicidade-e-representacao-de-wold.qmd) | EST-M03, MAT-D04 | ○ planejado |
-| EST-D03 | D | [Martingais](partes/02-probabilidade-estatistica/est-d03-martingais.qmd) | EST-M02 | ○ planejado |
-| EST-D04 | D | [Movimento browniano e cálculo de Itô](partes/02-probabilidade-estatistica/est-d04-movimento-browniano-e-calculo-de-ito.qmd) | EST-D03 | ○ planejado |
+| EST-D01 | D | [Cadeias de Markov](partes/02-probabilidade-estatistica/est-d01-cadeias-de-markov.qmd) | EST-G03, MAT-M02 | ◔ rascunho |
+| EST-D02 | D | [Processos estacionários, ergodicidade e representação de Wold](partes/02-probabilidade-estatistica/est-d02-processos-estacionarios-ergodicidade-e-representacao-de-wold.qmd) | EST-M03, MAT-D04 | ◔ rascunho |
+| EST-D03 | D | [Martingais](partes/02-probabilidade-estatistica/est-d03-martingais.qmd) | EST-M02 | ◔ rascunho |
+| EST-D04 | D | [Movimento browniano e cálculo de Itô](partes/02-probabilidade-estatistica/est-d04-movimento-browniano-e-calculo-de-ito.qmd) | EST-D03 | ◔ rascunho |
 
 ### Parte 3 — Computação
 

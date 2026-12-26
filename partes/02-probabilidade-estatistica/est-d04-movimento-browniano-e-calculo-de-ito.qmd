@@ -2,26 +2,914 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Doutorado]{.nivel .nivel-D} · [planejado]{.status} · `EST-D04`
+[Doutorado]{.nivel .nivel-D} · [rascunho]{.status} · `EST-D04`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-est-d03 (*Martingais*)
-:::
 
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Martingais* (EST-D03)
-:::
-
-**Leituras principais:** @shreve2004, @oksendal2003
+**Leituras principais:** @shreve2004, @oksendal2003, @morters2010
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-est-d04-motivacao}
 
-1. Movimento browniano
-2. Integral de Itô
-3. Lema de Itô
-4. Equações diferenciais estocásticas
-5. Mudança de medida e Girsanov
+O passeio aleatório do @sec-est-d01, com passos de tamanho $1/\sqrt n$ a cada $1/n$ unidades de tempo, converge — quando $n \to \infty$ — para um processo em tempo contínuo com trajetórias contínuas e incrementos independentes e normais: o **movimento browniano**. Ele é o bloco de construção dos modelos em tempo contínuo da economia e das finanças:
+
+- **Apreçamento de opções.** No modelo de Black, Scholes e Merton, o preço da ação segue um movimento browniano geométrico, $\dd S_t = \mu S_t\,\dd t + \sigma S_t\,\dd B_t$, e o preço de uma opção é uma esperança sob uma medida modificada.
+- **Juros.** Os modelos de Vasicek e de Cox, Ingersoll e Ross descrevem a taxa de juros de curto prazo como um processo com reversão à média.
+- **Macroeconomia em tempo contínuo.** Problemas de consumo e poupança com renda estocástica levam a equações de Hamilton–Jacobi–Bellman e de Kolmogorov que se resolvem com grande eficiência (@achdou2022).
+
+O cálculo com esses processos exige uma ferramenta nova. As trajetórias brownianas são contínuas, mas não têm derivada em nenhum ponto e têm variação total infinita em qualquer intervalo; integrais como $\int H\,\dd B$ não podem ser definidas trajetória a trajetória pela teoria de Riemann–Stieltjes. A solução de Itô é definir a integral como um limite em $L^2$ das transformadas de martingal do @sec-est-d03. O resultado é um cálculo com uma regra da cadeia diferente — o **lema de Itô** —, em que aparece um termo de segunda ordem porque $(\dd B_t)^2 = \dd t$. Esse termo explica, por exemplo, por que o retorno logarítmico esperado de um ativo é $\mu - \sigma^2/2$, e não $\mu$.
+
+O capítulo desenvolve:
+
+1. o movimento browniano, sua construção (Lévy) e suas propriedades básicas;
+2. as trajetórias: variação quadrática, variação total infinita, princípio da reflexão;
+3. a integral de Itô e suas propriedades;
+4. o lema de Itô;
+5. equações diferenciais estocásticas: existência e unicidade, o browniano geométrico e o processo de Ornstein–Uhlenbeck;
+6. a fórmula de Feynman–Kac;
+7. a mudança de medida de Girsanov e a fórmula de Black–Scholes.
+
+## Movimento browniano {#sec-est-d04-browniano}
+
+::: {#def-est-d04-browniano}
+## Movimento browniano
+Um processo $(B_t)_{t \geq 0}$ é um **movimento browniano** (padrão) se (a) $B_0 = 0$; (b) para $0 \leq t_0 < t_1 < \dots < t_k$, os incrementos $B_{t_1} - B_{t_0}, \dots, B_{t_k} - B_{t_{k-1}}$ são independentes; (c) $B_t - B_s \sim \Normal(0, t - s)$ para $s < t$; (d) as trajetórias $t \mapsto B_t(\omega)$ são contínuas, quase certamente. Dada uma filtração $(\mathcal F_t)$, $B$ é um browniano **em relação a ela** se é adaptado e $B_t - B_s$ é independente de $\mathcal F_s$ para $s < t$.
 :::
+
+::: {#prp-est-d04-gaussiano}
+## Caracterização gaussiana
+Um processo com trajetórias contínuas e $B_0 = 0$ é um movimento browniano se, e somente se, é um processo gaussiano centrado com $\Cov(B_s, B_t) = s \wedge t$.
+:::
+
+::: {.proof}
+Se $B$ é browniano e $s \leq t$, $\Cov(B_s, B_t) = \Cov(B_s, B_s + (B_t - B_s)) = \Var B_s = s$, e todo vetor $(B_{t_1}, \dots, B_{t_k})$ é uma transformação linear do vetor de incrementos independentes e normais, logo é normal (@def-est-g03-normal-multivariada). Reciprocamente, se $B$ é gaussiano com essa covariância, os incrementos são conjuntamente normais; para $s \leq t \leq r \leq u$, $\Cov(B_t - B_s, B_u - B_r) = t - t - s + s = 0$ e $\Var(B_t - B_s) = t - 2s + s = t - s$. Incrementos conjuntamente normais e não correlacionados são independentes (@sec-est-g03).
+:::
+
+Não é óbvio que um processo assim exista: as condições (a)–(c) determinam as distribuições finito-dimensionais, e o teorema de Kolmogorov dá um processo com elas, mas não garante a continuidade das trajetórias — que é uma propriedade de uma quantidade não enumerável de variáveis. A construção de Lévy produz as trajetórias contínuas diretamente.
+
+::: {#thm-est-d04-levy}
+## Existência (construção de Lévy)
+Existe um movimento browniano.
+:::
+
+::: {.proof}
+Basta construir o processo em $[0, 1]$: com cópias independentes em $[0, 1]$, $[1, 2], \dots$, emendadas pelos extremos, obtém-se um browniano em $[0, \infty)$. Seja $\mathcal D_n = \{k/2^n : 0 \leq k \leq 2^n\}$ o conjunto dos diádicos de nível $n$ e $\mathcal D = \bigcup_n\mathcal D_n$. Sejam $(Z_d)_{d \in \mathcal D}$ normais padrão independentes (@cor-est-m01-iid).
+
+*Valores nos diádicos.* Defina $B(0) = 0$, $B(1) = Z_1$ e, para $d \in \mathcal D_n \setminus \mathcal D_{n-1}$,
+$$
+B(d) = \frac{B(d - 2^{-n}) + B(d + 2^{-n})}{2} + \frac{Z_d}{2^{(n+1)/2}} ,
+$$
+a média dos vizinhos do nível anterior mais uma perturbação independente. Mostramos por indução em $n$ que os incrementos $B(d) - B(d - 2^{-n})$, $d \in \mathcal D_n \setminus \{0\}$, são independentes e $\Normal(0, 2^{-n})$. Para $n = 0$, é a definição de $B(1)$. Suponha a afirmação para $n - 1$ e seja $d \in \mathcal D_n \setminus \mathcal D_{n-1}$. Com $\Delta = B(d + 2^{-n}) - B(d - 2^{-n})$, um incremento do nível $n - 1$, distribuído como $\Normal(0, 2^{-(n-1)})$ e independente de $Z_d$,
+$$
+B(d) - B(d - 2^{-n}) = \frac\Delta2 + \frac{Z_d}{2^{(n+1)/2}}, \qquad B(d + 2^{-n}) - B(d) = \frac\Delta2 - \frac{Z_d}{2^{(n+1)/2}} .
+$$
+As duas parcelas são normais independentes com variância $2^{-(n+1)}$; a soma e a diferença de duas normais independentes de mesma variância $v$ são normais independentes de variância $2v$, aqui $2^{-n}$. Incrementos de intervalos-pais diferentes dependem de conjuntos disjuntos de variáveis independentes (os incrementos do nível $n - 1$ e os $Z_d$ correspondentes). O vetor de todos os incrementos do nível $n$ é normal, e as covariâncias entre incrementos distintos são nulas; logo eles são independentes.
+
+*Convergência uniforme.* Seja $F_0$ a função linear por partes que vale $0$ em 0 e $Z_1$ em 1 e, para $n \geq 1$, $F_n$ a função linear por partes nos intervalos de $\mathcal D_n$ que vale $Z_d/2^{(n+1)/2}$ em $d \in \mathcal D_n \setminus \mathcal D_{n-1}$ e $0$ em $\mathcal D_{n-1}$. Por indução, $B(d) = \sum_{i=0}^nF_i(d)$ para $d \in \mathcal D_n$ (a interpolação linear do nível $n - 1$ vale, em $d$, a média dos vizinhos). Pela cota da cauda normal $\Prob(\abs Z \geq x) \leq e^{-x^2/2}$ para $x \geq 1$, com $c > \sqrt{2\log 2}$,
+$$
+\sum_n\Prob\big(\max_{d \in \mathcal D_n}\abs{Z_d} \geq c\sqrt n\big) \leq \sum_n(2^n + 1)e^{-c^2n/2} < \infty .
+$$
+Pelo @lem-est-m03-borel-cantelli, quase certamente $\max_{d \in \mathcal D_n}\abs{Z_d} < c\sqrt n$ para todo $n$ grande, e então $\sup_t\abs{F_n(t)} < c\sqrt n\,2^{-(n+1)/2}$, que é somável. A série $B(t) = \sum_nF_n(t)$ converge uniformemente em $[0, 1]$, e o limite é contínuo; nos diádicos, ele coincide com a construção anterior.
+
+*Distribuições.* Sejam $0 \leq t_1 < \dots < t_k \leq 1$ e diádicos $t_i^{(m)} \to t_i$, ordenados da mesma forma. Os incrementos $B(t_{i+1}^{(m)}) - B(t_i^{(m)})$ são normais independentes com variâncias $t_{i+1}^{(m)} - t_i^{(m)}$; pela continuidade das trajetórias, convergem quase certamente para os incrementos $B(t_{i+1}) - B(t_i)$. As funções características dos vetores de incrementos convergem (@thm-est-m01-tcd) para as de normais independentes com variâncias $t_{i+1} - t_i$; pela unicidade (@cor-est-m03-unicidade e @thm-est-m03-cramer-wold), essa é a distribuição limite.
+:::
+
+::: {#prp-est-d04-propriedades}
+## Propriedades básicas
+Seja $B$ um movimento browniano.
+
+(a) **Escala:** para $c > 0$, $\big(c^{-1/2}B_{ct}\big)_{t \geq 0}$ é um browniano.
+(b) **Simetria:** $-B$ é um browniano.
+(c) **Recomeço:** para $s \geq 0$ fixo, $(B_{s+t} - B_s)_{t \geq 0}$ é um browniano independente de $\sigma(B_u : u \leq s)$.
+(d) **Martingais:** na filtração natural, $B_t$, $B_t^2 - t$ e $\exp(\theta B_t - \theta^2t/2)$ são martingais.
+:::
+
+::: {.proof}
+As partes (a)–(c) seguem da @prp-est-d04-gaussiano: os processos são contínuos, gaussianos e centrados, com covariâncias $c^{-1}(cs \wedge ct) = s \wedge t$, $s \wedge t$ e $(s + u) \wedge (s + t) - s = u \wedge t$; a independência em (c) vem da dos incrementos. Para (d), com $s < t$ e $\Delta = B_t - B_s$ independente de $\mathcal F_s$ e $\Normal(0, t - s)$: $\E[B_t \mid \mathcal F_s] = B_s + \E\Delta = B_s$; $\E[B_t^2 \mid \mathcal F_s] = B_s^2 + 2B_s\E\Delta + \E\Delta^2 = B_s^2 + t - s$; e $\E[e^{\theta B_t} \mid \mathcal F_s] = e^{\theta B_s}\E e^{\theta\Delta} = e^{\theta B_s + \theta^2(t - s)/2}$ (@thm-est-m02-propriedades).
+:::
+
+A escala diz que o browniano é **autossimilar**: ampliar o tempo por um fator $c$ equivale a ampliar o espaço por $\sqrt c$. É por isso que os deslocamentos em $t$ unidades de tempo são da ordem de $\sqrt t$ — a escala difusiva já vista na duração do jogo ($k_i = i(N - i)$, @exr-est-d01-tempo-esperado) — e por isso que as trajetórias são tão irregulares: num intervalo de comprimento $h$, a variação é da ordem de $\sqrt h \gg h$.
+
+O **princípio da invariância de Donsker**, que admitimos (@durrett2019), torna precisa a relação com o passeio aleatório: se $S_k$ é a soma de $k$ variáveis iid com média 0 e variância 1, o processo $t \mapsto S_{\lfloor nt\rfloor}/\sqrt n$ converge em distribuição para o browniano, no espaço das funções em $[0, 1]$. Funcionais contínuos das trajetórias — o máximo, o tempo passado acima de zero — convergem para os funcionais correspondentes do browniano.
+
+## As trajetórias {#sec-est-d04-trajetorias}
+
+::: {#thm-est-d04-variacao-quadratica}
+## Variação quadrática
+Seja $\Pi = \{0 = t_0 < t_1 < \dots < t_m = t\}$ uma partição de $[0, t]$ com malha $\abs\Pi = \max_j(t_{j+1} - t_j)$, e $Q_\Pi = \sum_j(B_{t_{j+1}} - B_{t_j})^2$. Então $\E Q_\Pi = t$ e $\Var Q_\Pi \leq 2t\abs\Pi$. Em particular, $Q_\Pi \to t$ em $L^2$ quando $\abs\Pi \to 0$, e quase certamente ao longo das partições diádicas $t_j = jt/2^n$.
+:::
+
+::: {.proof}
+Os incrementos $\Delta_j$ são independentes, com $\E\Delta_j^2 = t_{j+1} - t_j$ e $\Var(\Delta_j^2) = 2(t_{j+1} - t_j)^2$ (o quarto momento da normal é $3\sigma^4$). Logo $\E Q_\Pi = t$ e $\Var Q_\Pi = 2\sum_j(t_{j+1} - t_j)^2 \leq 2\abs\Pi\,t$. Para as partições diádicas, $\Var Q_n \leq 2t^2/2^n$, e $\sum_n\Prob(\abs{Q_n - t} > \varepsilon) \leq \sum_n2t^2/(2^n\varepsilon^2) < \infty$ (desigualdade de Chebyshev); pelo @lem-est-m03-borel-cantelli, $Q_n \to t$ quase certamente.
+:::
+
+::: {#cor-est-d04-irregularidade}
+## Irregularidade das trajetórias
+(a) Quase certamente, a trajetória browniana tem **variação total infinita** em todo intervalo $[s, t]$ com $s < t$.
+(b) Para cada $t$ fixo, a trajetória não é diferenciável em $t$, quase certamente.
+:::
+
+::: {.proof}
+Para (a), basta considerar intervalos de extremos racionais (uma quantidade enumerável). Ao longo das partições diádicas de $[s, t]$, $Q_n \leq \max_j\abs{\Delta_j}\cdot\sum_j\abs{\Delta_j}$. Como a trajetória é uniformemente contínua em $[s, t]$, $\max_j\abs{\Delta_j} \to 0$; se a variação total $V = \sup_\Pi\sum_j\abs{\Delta_j}$ fosse finita, teríamos $Q_n \leq V\max_j\abs{\Delta_j} \to 0$, contra $Q_n \to t - s > 0$ (quase certamente, pelo @thm-est-d04-variacao-quadratica). Para (b), se a trajetória fosse diferenciável em $t$, o quociente $(B_{t+h} - B_t)/h$ seria limitado para $h$ pequeno; mas ele tem distribuição $\Normal(0, 1/h)$, e $\Prob(\abs{B_{t+h} - B_t}/h \leq K) \to 0$ quando $h \to 0$, para todo $K$; logo $\Prob(\sup_{h \in (0, \delta)}\abs{B_{t+h} - B_t}/h \leq K) = 0$ para todos $K$ e $\delta$.
+:::
+
+Um resultado mais forte, de Paley, Wiener e Zygmund, diz que quase toda trajetória não é diferenciável em **nenhum** ponto; admitimos (@morters2010). A variação total infinita é a razão pela qual a integral $\int H\,\dd B$ não pode ser uma integral de Stieltjes; a variação quadrática finita é o que torna possível a integral de Itô. A regra mnemônica do cálculo de Itô resume a escala dos incrementos:
+$$
+(\dd B_t)^2 = \dd t, \qquad \dd B_t\,\dd t = 0, \qquad (\dd t)^2 = 0 .
+$$
+
+### O princípio da reflexão
+
+A **propriedade de Markov forte** do browniano — se $\tau$ é um tempo de parada finito, $(B_{\tau + t} - B_\tau)_{t \geq 0}$ é um browniano independente de $\mathcal F_\tau$ — é a versão em tempo contínuo do @thm-est-d01-forte; admitimos a prova (@morters2010), que aproxima $\tau$ por tempos de parada com valores diádicos.
+
+::: {#thm-est-d04-reflexao}
+## Princípio da reflexão
+Seja $M_t = \max_{s \leq t}B_s$ e $a > 0$. Então $\Prob(M_t \geq a) = 2\,\Prob(B_t \geq a)$. Em particular, $M_t$ tem a mesma distribuição que $\abs{B_t}$.
+:::
+
+::: {.proof}
+Seja $\tau_a = \inf\{s : B_s = a\}$, um tempo de parada; pela continuidade, $\{M_t \geq a\} = \{\tau_a \leq t\}$ e $B_{\tau_a} = a$. Pela propriedade de Markov forte e pela simetria, o processo $B_{\tau_a + s} - a$ é um browniano independente de $\mathcal F_{\tau_a}$, logo, em $\{\tau_a \leq t\}$, $B_t - a$ tem a mesma probabilidade de ser positivo e negativo:
+$$
+\Prob(\tau_a \leq t, B_t \geq a) = \Prob(\tau_a \leq t, B_t \leq a) = \tfrac12\Prob(\tau_a \leq t) .
+$$
+Como $\{B_t \geq a\} \subseteq \{\tau_a \leq t\}$, o lado esquerdo é $\Prob(B_t \geq a)$. Logo $\Prob(M_t \geq a) = 2\Prob(B_t \geq a) = \Prob(\abs{B_t} \geq a)$.
+:::
+
+O nome vem do argumento: cada trajetória que atinge $a$ e termina abaixo de $a$ corresponde, refletindo-se o trecho posterior a $\tau_a$, a uma trajetória que termina acima. Consequências: $\Prob(\tau_a \leq t) = 2(1 - \Phi(a/\sqrt t))$, de modo que o browniano atinge todo nível com probabilidade 1, mas $\E\tau_a = \infty$ (@exr-est-d04-reflexao) — exatamente como o passeio simétrico do @sec-est-d03.
+
+## A integral de Itô {#sec-est-d04-ito}
+
+Fixe um horizonte $T$, um browniano $B$ em relação a uma filtração $(\mathcal F_t)$ e o espaço $\mathcal H^2$ dos processos $H$ adaptados (e conjuntamente mensuráveis em $(t, \omega)$) com
+$$
+\norm H_{\mathcal H^2}^2 = \E\int_0^TH_t^2\,\dd t < \infty .
+$$
+$\mathcal H^2$ é um subespaço fechado de $L^2(\Prob \otimes \dd t)$, logo um espaço de Hilbert.
+
+::: {#def-est-d04-simples}
+## Processos simples e sua integral
+Um processo é **simples** se $H_t = \sum_{j=0}^{m-1}\xi_j\,\mathbf 1_{(t_j, t_{j+1}]}(t)$ para uma partição $0 = t_0 < \dots < t_m = T$ e variáveis $\xi_j$ limitadas e $\mathcal F_{t_j}$-mensuráveis. Sua integral de Itô é
+$$
+I_t(H) = \int_0^tH_s\,\dd B_s = \sum_j\xi_j\big(B_{t_{j+1} \wedge t} - B_{t_j \wedge t}\big) .
+$$
+:::
+
+É a transformada de martingal do @sec-est-d03: a "aposta" $\xi_j$ é decidida no início do intervalo, com a informação disponível então.
+
+::: {#lem-est-d04-isometria}
+## Isometria de Itô para processos simples
+Para $H$ simples, $I_t(H)$ é um martingal contínuo, $\E I_T(H) = 0$ e
+$$
+\E\Big[\Big(\int_0^TH_s\,\dd B_s\Big)^2\Big] = \E\int_0^TH_s^2\,\dd s .
+$$ {#eq-est-d04-isometria}
+:::
+
+::: {.proof}
+A continuidade vem da do browniano, e a propriedade de martingal, do @thm-est-d03-transformada aplicado num refinamento da partição que contenha os instantes considerados. Seja $\Delta_j = B_{t_{j+1}} - B_{t_j}$, independente de $\mathcal F_{t_j}$. Para $i < j$, $\xi_i\xi_j\Delta_i$ é $\mathcal F_{t_j}$-mensurável, logo $\E[\xi_i\xi_j\Delta_i\Delta_j] = \E[\xi_i\xi_j\Delta_i\,\E[\Delta_j \mid \mathcal F_{t_j}]] = 0$; e $\E[\xi_j^2\Delta_j^2] = \E[\xi_j^2\,\E[\Delta_j^2 \mid \mathcal F_{t_j}]] = \E[\xi_j^2](t_{j+1} - t_j)$. Somando, $\E I_T(H)^2 = \sum_j\E[\xi_j^2](t_{j+1} - t_j) = \E\int_0^TH_s^2\,\dd s$.
+:::
+
+A isometria diz que a aplicação $H \mapsto I_T(H)$, dos processos simples em $L^2(\Prob)$, preserva normas. Ela se estende, por continuidade, a todo o fecho dos processos simples.
+
+::: {#lem-est-d04-densidade}
+## Aproximação por processos simples
+Se $H \in \mathcal H^2$ tem trajetórias contínuas e é limitado, os processos simples $H^{(n)}_t = \sum_jH_{t_j}\mathbf 1_{(t_j, t_{j+1}]}(t)$, para partições com malha tendendo a zero, convergem para $H$ em $\mathcal H^2$. Mais geralmente, os processos simples são densos em $\mathcal H^2$.
+:::
+
+::: {.proof}
+Para cada $(t, \omega)$, $H^{(n)}_t(\omega) \to H_t(\omega)$ pela continuidade da trajetória, e $\abs{H^{(n)} - H}^2 \leq 4\sup\abs H^2$; pelo @thm-est-m01-tcd em $\Prob \otimes \dd t$, $\norm{H^{(n)} - H}_{\mathcal H^2} \to 0$. A densidade geral se prova aproximando $H \in \mathcal H^2$ primeiro por processos limitados (truncamento) e depois por processos contínuos e adaptados, como as médias $\frac1\varepsilon\int_{t-\varepsilon}^tH_s\,\dd s$; admitimos esse passo (@karatzas1991).
+:::
+
+::: {#thm-est-d04-ito}
+## A integral de Itô
+Para $H \in \mathcal H^2$, seja $(H^{(n)})$ uma sequência de processos simples com $H^{(n)} \to H$ em $\mathcal H^2$. Então $I_t(H^{(n)})$ converge em $L^2$, para cada $t \leq T$, para um limite $\int_0^tH_s\,\dd B_s$ que não depende da sequência escolhida, e:
+
+(a) a integral é linear em $H$, com $\E\int_0^tH\,\dd B = 0$ e a isometria @eq-est-d04-isometria;
+(b) $t \mapsto \int_0^tH\,\dd B$ é um martingal de quadrado integrável com uma versão de trajetórias contínuas;
+(c) $\big(\int_0^tH\,\dd B\big)^2 - \int_0^tH_s^2\,\dd s$ é um martingal.
+:::
+
+::: {.proof}
+Pela @eq-est-d04-isometria aplicada a $H^{(n)} - H^{(m)}$, $\E\big(I_t(H^{(n)}) - I_t(H^{(m)})\big)^2 \leq \norm{H^{(n)} - H^{(m)}}_{\mathcal H^2}^2 \to 0$: a sequência é de Cauchy em $L^2$, que é completo (@thm-est-m02-riesz-fischer); duas sequências aproximantes podem ser intercaladas, logo o limite é o mesmo. A linearidade, a média zero e a isometria passam ao limite por continuidade em $L^2$, e a propriedade de martingal também, porque a esperança condicional é contínua em $L^2$ (@thm-est-m02-jensen).
+
+Para a continuidade, os martingais contínuos $M^{(n)}_t = I_t(H^{(n)})$ satisfazem a desigualdade $L^2$ de Doob em tempo contínuo, $\E\sup_{t \leq T}\abs{M_t}^2 \leq 4\E M_T^2$, que se obtém do @thm-est-d03-lp aplicado aos diádicos de $[0, T]$ e da continuidade das trajetórias, por convergência monótona. Escolha uma subsequência com $\norm{H^{(n_{k+1})} - H^{(n_k)}}_{\mathcal H^2} \leq 4^{-k}$. Então
+$$
+\E\sup_{t \leq T}\abs{M^{(n_{k+1})}_t - M^{(n_k)}_t}^2 \leq 4\cdot 16^{-k},
+$$
+e, pela desigualdade de Chebyshev e pelo @lem-est-m03-borel-cantelli, quase certamente $\sup_t\abs{M^{(n_{k+1})}_t - M^{(n_k)}_t} \leq 2^{-k}$ para $k$ grande. A sequência converge uniformemente em $[0, T]$, e o limite é contínuo; para cada $t$, ele coincide com o limite em $L^2$. A parte (c) sai da mesma forma de sua versão para processos simples, que é a isometria condicional $\E[(I_u - I_t)^2 \mid \mathcal F_t] = \E[\int_t^uH^2\,\dd s \mid \mathcal F_t]$, provada como no @lem-est-d04-isometria.
+:::
+
+::: {#exm-est-d04-bdb}
+## $\int_0^tB\,\dd B = \frac12(B_t^2 - t)$
+Para uma partição de $[0, t]$, a identidade algébrica $B_{t_{j+1}}^2 - B_{t_j}^2 = 2B_{t_j}\Delta_j + \Delta_j^2$ dá
+$$
+\sum_jB_{t_j}\Delta_j = \frac12B_t^2 - \frac12\sum_j\Delta_j^2 \to \frac12(B_t^2 - t) \quad\text{em } L^2,
+$$
+pelo @thm-est-d04-variacao-quadratica. O lado esquerdo é a integral do processo simples $\sum_jB_{t_j}\mathbf 1_{(t_j, t_{j+1}]}$, que converge para $B$ em $\mathcal H^2$ porque $\E\int_0^t(B_s - B_{t_j(s)})^2\,\dd s = \sum_j(t_{j+1} - t_j)^2/2 \to 0$. Logo $\int_0^tB\,\dd B = \frac12(B_t^2 - t)$. No cálculo ordinário, $\int_0^tb\,\dd b = b_t^2/2$; o termo $-t/2$ vem da variação quadrática. Se a integral fosse definida com o extremo **direito** de cada intervalo, o limite seria $\frac12(B_t^2 + t)$; com o ponto médio, $\frac12B_t^2$ (a integral de Stratonovich, @exr-est-d04-stratonovich). A escolha do extremo esquerdo é a única que preserva a propriedade de martingal — a aposta é decidida antes de se observar o resultado —, e por isso é a natural em economia e finanças.
+:::
+
+Um **processo de Itô** é um processo da forma
+$$
+X_t = X_0 + \int_0^t\mu_s\,\dd s + \int_0^t\sigma_s\,\dd B_s, \qquad\text{abreviadamente}\qquad \dd X_t = \mu_t\,\dd t + \sigma_t\,\dd B_t,
+$$
+com $\mu$ adaptado e integrável nas trajetórias e $\sigma \in \mathcal H^2$. O termo $\mu_t\,\dd t$ é a **deriva** (a tendência previsível), e $\sigma_t\,\dd B_t$, a parte martingal. Sua variação quadrática é $\langle X\rangle_t = \int_0^t\sigma_s^2\,\dd s$: a parte de variação finita não contribui.
+
+## O lema de Itô {#sec-est-d04-lema}
+
+::: {#thm-est-d04-lema}
+## Lema de Itô
+Seja $f \in C^2(\R)$ com $f'$ e $f''$ limitadas e $f''$ uniformemente contínua. Então, quase certamente, para todo $t$,
+$$
+f(B_t) = f(B_0) + \int_0^tf'(B_s)\,\dd B_s + \frac12\int_0^tf''(B_s)\,\dd s .
+$$
+:::
+
+::: {.proof}
+Fixe $t$ e uma sequência de partições $\Pi_n$ de $[0, t]$ com malha tendendo a zero; escreva $\Delta_j = B_{t_{j+1}} - B_{t_j}$ e $\delta_j = t_{j+1} - t_j$. Pela fórmula de Taylor, $f(B_{t_{j+1}}) - f(B_{t_j}) = f'(B_{t_j})\Delta_j + \frac12f''(\eta_j)\Delta_j^2$, com $\eta_j$ entre $B_{t_j}$ e $B_{t_{j+1}}$. Somando,
+$$
+f(B_t) - f(B_0) = \underbrace{\sum_jf'(B_{t_j})\Delta_j}_{(1)} + \underbrace{\frac12\sum_jf''(B_{t_j})\Delta_j^2}_{(2)} + \underbrace{\frac12\sum_j\big(f''(\eta_j) - f''(B_{t_j})\big)\Delta_j^2}_{(3)} .
+$$
+*Termo (1).* É a integral do processo simples $\sum_jf'(B_{t_j})\mathbf 1_{(t_j, t_{j+1}]}$, que converge para $f'(B)$ em $\mathcal H^2$ pelo @lem-est-d04-densidade ($f'(B)$ é contínuo e limitado); pela isometria, (1) $\to \int_0^tf'(B_s)\,\dd B_s$ em $L^2$.
+
+*Termo (2).* Escreva $\sum_jf''(B_{t_j})\Delta_j^2 = \sum_jf''(B_{t_j})\delta_j + \sum_jf''(B_{t_j})(\Delta_j^2 - \delta_j)$. A primeira soma é uma soma de Riemann da função contínua $s \mapsto f''(B_s)$ e converge para $\int_0^tf''(B_s)\,\dd s$ para cada trajetória. A segunda tem parcelas ortogonais — dado $\mathcal F_{t_j}$, $\Delta_j^2 - \delta_j$ tem média zero e é independente de $f''(B_{t_j})$ —, logo seu segundo momento é $\sum_j\E[f''(B_{t_j})^2]\,\E(\Delta_j^2 - \delta_j)^2 \leq \norm{f''}_\infty^2\sum_j2\delta_j^2 \leq 2\norm{f''}_\infty^2\,t\abs{\Pi_n} \to 0$.
+
+*Termo (3).* Seja $w(\varepsilon) = \sup\{\abs{f''(x) - f''(y)} : \abs{x - y} \leq \varepsilon\}$, que tende a zero com $\varepsilon$ pela continuidade uniforme. Então $\abs{(3)} \leq \frac12w(\max_j\abs{\Delta_j})\sum_j\Delta_j^2$. Pela continuidade uniforme da trajetória em $[0, t]$, $\max_j\abs{\Delta_j} \to 0$, e $\sum_j\Delta_j^2 \to t$ em probabilidade; logo (3) $\to 0$ em probabilidade.
+
+As três parcelas convergem em probabilidade, e a identidade vale para cada $n$; logo vale no limite, quase certamente, para cada $t$. Como os dois lados são contínuos em $t$, vale simultaneamente para todo $t$ racional e, por continuidade, para todo $t$.
+:::
+
+As hipóteses de limitação se removem por **localização**: parando o browniano na saída de $[-K, K]$, aplica-se o teorema a uma função que coincide com $f$ nesse intervalo, e faz-se $K \to \infty$ (a integral estocástica passa a ser definida para integrandos com $\int_0^TH^2 < \infty$ quase certamente, e deixa de ser necessariamente um martingal). Admitimos as extensões que se provam da mesma forma (@oksendal2003, @karatzas1991):
+
+- **Dependência do tempo e processos de Itô.** Se $\dd X_t = \mu_t\,\dd t + \sigma_t\,\dd B_t$ e $f(t, x)$ é $C^1$ em $t$ e $C^2$ em $x$,
+$$
+\dd f(t, X_t) = f_t\,\dd t + f_x\,\dd X_t + \frac12f_{xx}\,\sigma_t^2\,\dd t = \Big(f_t + \mu_tf_x + \frac12\sigma_t^2f_{xx}\Big)\dd t + \sigma_tf_x\,\dd B_t .
+$$ {#eq-est-d04-ito}
+- **Várias dimensões.** Com brownianos independentes $B^1, \dots, B^d$, vale a regra $\dd B^i\,\dd B^j = \delta_{ij}\,\dd t$, e $\dd f(X_t) = \sum_if_i\,\dd X^i + \frac12\sum_{i,j}f_{ij}\,\dd X^i\,\dd X^j$. Em particular, a **regra do produto** é $\dd(XY) = X\,\dd Y + Y\,\dd X + \dd X\,\dd Y$.
+
+::: {#exm-est-d04-gbm}
+## O browniano geométrico e o arrasto da volatilidade
+Seja $S_t = S_0\exp\big((\mu - \sigma^2/2)t + \sigma B_t\big)$. Pela @eq-est-d04-ito com $f(t, x) = S_0e^{(\mu - \sigma^2/2)t + \sigma x}$, $f_t = (\mu - \sigma^2/2)f$, $f_x = \sigma f$ e $f_{xx} = \sigma^2f$:
+$$
+\dd S_t = \Big(\mu - \frac{\sigma^2}{2} + \frac{\sigma^2}{2}\Big)S_t\,\dd t + \sigma S_t\,\dd B_t = \mu S_t\,\dd t + \sigma S_t\,\dd B_t .
+$$
+$S$ é o **browniano geométrico**, solução da equação $\dd S = \mu S\,\dd t + \sigma S\,\dd B$. Sua média é $\E S_t = S_0e^{\mu t}$ (@prp-est-d04-propriedades (d)), mas sua mediana é $S_0e^{(\mu - \sigma^2/2)t}$, e $\log S_t$ cresce à taxa $\mu - \sigma^2/2$: a volatilidade reduz o crescimento típico. Com $\mu = 6\%$ e $\sigma = 30\%$ ao ano, o crescimento mediano é $1{,}5\%$ ao ano, e, em 20 anos, a probabilidade de terminar abaixo do valor inicial é $\Phi(-0{,}015\sqrt{20}/0{,}3) \approx 41\%$ — embora o valor esperado mais que triplique. O segundo interativo explora esse arrasto.
+:::
+
+## Equações diferenciais estocásticas {#sec-est-d04-ede}
+
+Uma **equação diferencial estocástica** (EDE) é uma equação $\dd X_t = b(X_t)\,\dd t + \sigma(X_t)\,\dd B_t$, $X_0 = x$, entendida na forma integral: $X$ é um processo contínuo e adaptado com $X_t = x + \int_0^tb(X_s)\,\dd s + \int_0^t\sigma(X_s)\,\dd B_s$.
+
+::: {#thm-est-d04-ede}
+## Existência e unicidade
+Suponha que $b$ e $\sigma$ sejam lipschitzianas: $\abs{b(x) - b(y)} + \abs{\sigma(x) - \sigma(y)} \leq K\abs{x - y}$. Então, para cada $x \in \R$ e $T > 0$, a EDE tem uma solução contínua e adaptada com $\E\sup_{t \leq T}X_t^2 < \infty$, e duas soluções com essa propriedade coincidem quase certamente para todo $t \leq T$.
+:::
+
+::: {.proof}
+*Iteração de Picard.* Seja $X^{(0)}_t = x$ e $X^{(n+1)}_t = x + \int_0^tb(X^{(n)}_s)\,\dd s + \int_0^t\sigma(X^{(n)}_s)\,\dd B_s$. Seja $D_n(t) = \E\sup_{s \leq t}\abs{X^{(n+1)}_s - X^{(n)}_s}^2$. Usando $(u + v)^2 \leq 2u^2 + 2v^2$, a desigualdade de Cauchy–Schwarz na integral em $\dd s$, e a desigualdade de Doob com a isometria na integral estocástica,
+$$
+D_n(t) \leq 2t\,\E\int_0^t\abs{b(X^{(n)}_s) - b(X^{(n-1)}_s)}^2\dd s + 8\,\E\int_0^t\abs{\sigma(X^{(n)}_s) - \sigma(X^{(n-1)}_s)}^2\dd s \leq C\int_0^tD_{n-1}(s)\,\dd s,
+$$
+com $C = 2K^2(T + 4)$. Como $D_0(T) = \E\sup_{s \leq T}\abs{b(x)s + \sigma(x)B_s}^2 < \infty$, por indução $D_n(t) \leq D_0(T)(Ct)^n/n!$. Então $\sum_n\sqrt{D_n(T)} < \infty$, e $X^{(n)}$ converge uniformemente em $[0, T]$, quase certamente e na norma $(\E\sup_t\abs\cdot^2)^{1/2}$, para um processo contínuo e adaptado $X$ (os argumentos de Borel–Cantelli são os da prova do @thm-est-d04-ito). Pela condição de Lipschitz e pela isometria, $\int_0^tb(X^{(n)})\,\dd s \to \int_0^tb(X)\,\dd s$ e $\int_0^t\sigma(X^{(n)})\,\dd B \to \int_0^t\sigma(X)\,\dd B$ em $L^2$; passando ao limite na recursão, $X$ resolve a equação.
+
+*Unicidade.* Se $X$ e $Y$ são soluções, $\phi(t) = \E\sup_{s \leq t}\abs{X_s - Y_s}^2$ é finita e, pela mesma estimativa, $\phi(t) \leq C\int_0^t\phi(s)\,\dd s$. Iterando, $\phi(t) \leq \sup_{[0,T]}\phi\,(Ct)^n/n! \to 0$ (é a desigualdade de Grönwall); logo $\phi \equiv 0$.
+:::
+
+A prova é a do teorema de Picard–Lindelöf para equações ordinárias (@sec-mat-m06), com a isometria de Itô e a desigualdade de Doob no lugar da desigualdade triangular para a integral.
+
+::: {#prp-est-d04-ou}
+## O processo de Ornstein–Uhlenbeck
+A EDE $\dd X_t = \kappa(\theta - X_t)\,\dd t + \sigma\,\dd B_t$, com $\kappa, \sigma > 0$, tem a solução
+$$
+X_t = \theta + (X_0 - \theta)e^{-\kappa t} + \sigma\int_0^te^{-\kappa(t - s)}\,\dd B_s .
+$$
+Dado $X_0$, $X_t$ é normal com média $\theta + (X_0 - \theta)e^{-\kappa t}$ e variância $\frac{\sigma^2}{2\kappa}(1 - e^{-2\kappa t})$. A distribuição $\Normal(\theta, \sigma^2/(2\kappa))$ é estacionária, e, amostrado em intervalos de comprimento $\Delta$, o processo é um AR(1) gaussiano com coeficiente $\rho = e^{-\kappa\Delta}$:
+$$
+X_{t+\Delta} = \theta(1 - \rho) + \rho X_t + \eta_{t+\Delta}, \qquad \eta_{t+\Delta} \sim \Normal\Big(0, \frac{\sigma^2(1 - \rho^2)}{2\kappa}\Big)\ \text{independente de } \mathcal F_t .
+$$
+:::
+
+::: {.proof}
+Pela @eq-est-d04-ito com $f(t, x) = e^{\kappa t}x$, $\dd(e^{\kappa t}X_t) = \kappa e^{\kappa t}X_t\,\dd t + e^{\kappa t}\,\dd X_t = \kappa\theta e^{\kappa t}\,\dd t + \sigma e^{\kappa t}\,\dd B_t$. Integrando de 0 a $t$ e multiplicando por $e^{-\kappa t}$, obtém-se a fórmula. A integral estocástica de uma função determinística $g$ é normal com média zero e variância $\int g^2$: as integrais dos processos simples (determinísticos) aproximantes são normais, e limites em $L^2$ de normais centradas são normais centradas (as funções características convergem). Aqui $\int_0^te^{-2\kappa(t - s)}\,\dd s = (1 - e^{-2\kappa t})/(2\kappa)$. Se $X_0 \sim \Normal(\theta, \sigma^2/(2\kappa))$ independente de $B$, então $X_t$ é normal com média $\theta$ e variância $\frac{\sigma^2}{2\kappa}e^{-2\kappa t} + \frac{\sigma^2}{2\kappa}(1 - e^{-2\kappa t}) = \frac{\sigma^2}{2\kappa}$. A forma AR(1) é a mesma fórmula aplicada entre $t$ e $t + \Delta$; o termo $\eta$ depende apenas dos incrementos de $B$ depois de $t$.
+:::
+
+O processo de Ornstein–Uhlenbeck é o AR(1) em tempo contínuo: $\kappa$ é a velocidade de reversão à média $\theta$, a **meia-vida** de um desvio é $\log 2/\kappa$, e a variância estacionária é $\sigma^2/(2\kappa)$ — a @prp-est-d01-ar1 com $\rho = e^{-\kappa\Delta}$. Como modelo da taxa de juros de curto prazo, é o modelo de @vasicek1977; ele permite taxas negativas, e o modelo de @cox1985 troca $\sigma$ por $\sigma\sqrt{X_t}$ para mantê-las positivas (o coeficiente deixa de ser lipschitziano em zero, e a existência exige outro argumento, que admitimos). Para EDEs sem solução explícita, o **esquema de Euler–Maruyama**, $X_{k+1} = X_k + b(X_k)\Delta + \sigma(X_k)(B_{(k+1)\Delta} - B_{k\Delta})$, converge com erro forte da ordem de $\sqrt\Delta$ (laboratório).
+
+### A fórmula de Feynman–Kac
+
+O lema de Itô liga EDEs e equações diferenciais parciais. Seja $X$ a solução de $\dd X = b(X)\,\dd t + \sigma(X)\,\dd B$, com coeficientes lipschitzianos, e
+$$
+\mathcal Lu = b(x)\,u_x + \frac12\sigma^2(x)\,u_{xx}
+$$
+o seu **gerador**: pela @eq-est-d04-ito, $\dd u(t, X_t) = (u_t + \mathcal Lu)\,\dd t + \sigma u_x\,\dd B_t$.
+
+::: {#prp-est-d04-feynman-kac}
+## Feynman–Kac
+Seja $u(t, x)$, $C^1$ em $t$ e $C^2$ em $x$, com $u_x$ limitada, solução de
+$$
+u_t + b(x)u_x + \frac12\sigma^2(x)u_{xx} - ru = 0, \qquad u(T, x) = g(x),
+$$
+com $r \geq 0$ constante. Então $u(t, X_t) = \E\big[e^{-r(T - t)}g(X_T) \mid \mathcal F_t\big]$ para $t \leq T$.
+:::
+
+::: {.proof}
+Pela @eq-est-d04-ito aplicada a $e^{-rs}u(s, X_s)$, $\dd\big(e^{-rs}u(s, X_s)\big) = e^{-rs}(u_s + \mathcal Lu - ru)\,\dd s + e^{-rs}\sigma(X_s)u_x\,\dd B_s = e^{-rs}\sigma(X_s)u_x\,\dd B_s$. Como $u_x$ é limitada, $\sigma$ tem crescimento linear e $\E\sup_sX_s^2 < \infty$, o integrando está em $\mathcal H^2$, e a integral estocástica é um martingal (@thm-est-d04-ito). Logo $e^{-rs}u(s, X_s)$ é um martingal em $[0, T]$, e $e^{-rt}u(t, X_t) = \E[e^{-rT}u(T, X_T) \mid \mathcal F_t] = \E[e^{-rT}g(X_T) \mid \mathcal F_t]$.
+:::
+
+A fórmula se lê nos dois sentidos: para resolver uma equação diferencial parcial, simule a EDE e tire médias; para calcular uma esperança, resolva a equação. Em finanças, é a equação de apreçamento — o preço de um título que paga $g(X_T)$ em $T$ —; em macroeconomia, as equações de Hamilton–Jacobi–Bellman em tempo contínuo têm exatamente o operador $\mathcal L$, e a equação de Kolmogorov para a evolução da distribuição dos agentes tem o seu adjunto (@achdou2022). O preço de um título de desconto no modelo de Vasicek é o caso $g = 1$ com a taxa de desconto $r = X_t$ variando no tempo, e tem forma fechada (@exr-est-d04-vasicek).
+
+## Mudança de medida e a fórmula de Black–Scholes {#sec-est-d04-girsanov}
+
+No @exr-est-m02-girsanov, mudar a medida pela densidade $e^{\theta Z - \theta^2/2}$ deslocava a média de uma normal sem alterar sua variância. O teorema de Girsanov é a versão para trajetórias inteiras: mudar a medida acrescenta uma deriva ao browniano.
+
+::: {#thm-est-d04-girsanov}
+## Girsanov (deriva constante)
+Seja $B$ um browniano em $[0, T]$ sob $\Prob$, $\theta \in \R$, e $\mathbb Q$ definida por
+$$
+\frac{\dd\mathbb Q}{\dd\Prob} = Z_T = \exp\Big(-\theta B_T - \frac{\theta^2}{2}T\Big).
+$$
+Então $W_t = B_t + \theta t$ é um browniano em $[0, T]$ sob $\mathbb Q$.
+:::
+
+::: {.proof}
+$Z_T > 0$ e $\E_{\Prob}Z_T = 1$ (@prp-est-d04-propriedades (d)), logo $\mathbb Q$ é uma probabilidade equivalente a $\Prob$, e as trajetórias de $W$ continuam contínuas $\mathbb Q$-quase certamente. Seja $0 = t_0 < t_1 < \dots < t_k = T$ (incluir $T$ entre os pontos não restringe nada), com incrementos $\Delta B_j$, $\Delta W_j = \Delta B_j + \theta\delta_j$ e $\delta_j = t_j - t_{j-1}$. Para $u_1, \dots, u_k$ reais, como $B_T = \sum_j\Delta B_j$ e $T = \sum_j\delta_j$, a independência dos incrementos sob $\Prob$ dá
+$$
+\E_{\mathbb Q}\Big[e^{\sum_ju_j\Delta W_j}\Big] = \prod_j\E_{\Prob}\Big[e^{(u_j - \theta)\Delta B_j + u_j\theta\delta_j - \theta^2\delta_j/2}\Big] = \prod_je^{\big((u_j - \theta)^2/2 + u_j\theta - \theta^2/2\big)\delta_j} = \prod_je^{u_j^2\delta_j/2}.
+$$
+Essa é a função geradora conjunta de incrementos independentes $\Normal(0, \delta_j)$; pela unicidade da função geradora (@cor-est-m03-fgm e @thm-est-m03-cramer-wold), sob $\mathbb Q$ os incrementos de $W$ são independentes e normais com as variâncias certas, e $W$ é um browniano (@prp-est-d04-gaussiano).
+:::
+
+A versão geral troca $\theta$ por um processo adaptado $\theta_t$: se $\E\exp(\frac12\int_0^T\theta_t^2\,\dd t) < \infty$ (condição de Novikov), sob $\dd\mathbb Q/\dd\Prob = \exp(-\int_0^T\theta\,\dd B - \frac12\int_0^T\theta^2\,\dd t)$ o processo $W_t = B_t + \int_0^t\theta_s\,\dd s$ é um browniano; admitimos (@oksendal2003). O ponto essencial já está no caso constante: **a mudança de medida muda a deriva e não a volatilidade**.
+
+::: {#thm-est-d04-black-scholes}
+## A fórmula de Black–Scholes
+Suponha que, sob $\Prob$, o preço de uma ação siga $\dd S_t = \mu S_t\,\dd t + \sigma S_t\,\dd B_t$ e que haja um ativo sem risco com retorno contínuo $r$. Seja $\theta = (\mu - r)/\sigma$, o **preço de mercado do risco**, e $\mathbb Q$ a medida do @thm-est-d04-girsanov. Então:
+
+(a) sob $\mathbb Q$, $\dd S_t = rS_t\,\dd t + \sigma S_t\,\dd W_t$, e o preço descontado $e^{-rt}S_t$ é um martingal;
+(b) o valor neutro ao risco de uma opção de compra europeia com preço de exercício $K$ e vencimento $T$, $C_0 = e^{-rT}\E_{\mathbb Q}[(S_T - K)^+]$, é
+$$
+C_0 = S_0\Phi(d_1) - Ke^{-rT}\Phi(d_2), \qquad d_{1,2} = \frac{\log(S_0/K) + (r \pm \sigma^2/2)T}{\sigma\sqrt T} .
+$$ {#eq-est-d04-black-scholes}
+:::
+
+::: {.proof}
+Para (a), substitua $B_t = W_t - \theta t$: $\dd S = \mu S\,\dd t + \sigma S(\dd W - \theta\,\dd t) = (\mu - \sigma\theta)S\,\dd t + \sigma S\,\dd W = rS\,\dd t + \sigma S\,\dd W$. Pelo @exm-est-d04-gbm, $S_t = S_0\exp((r - \sigma^2/2)t + \sigma W_t)$, e $e^{-rt}S_t = S_0\exp(\sigma W_t - \sigma^2t/2)$ é um martingal sob $\mathbb Q$ (@prp-est-d04-propriedades (d)). Para (b), $S_T = S_0\exp((r - \sigma^2/2)T + \sigma\sqrt TZ)$ com $Z \sim \Normal(0, 1)$ sob $\mathbb Q$, e $S_T > K$ se, e somente se, $Z > -d_2$. Logo $\mathbb Q(S_T > K) = \Phi(d_2)$. Além disso, com $\phi$ a densidade normal e a identidade $e^{\sigma\sqrt Tz - \sigma^2T/2}\phi(z) = \phi(z - \sigma\sqrt T)$,
+$$
+\E_{\mathbb Q}\big[S_T\ind{S_T > K}\big] = S_0e^{rT}\int_{-d_2}^\infty\phi(z - \sigma\sqrt T)\,\dd z = S_0e^{rT}\Phi(d_2 + \sigma\sqrt T) = S_0e^{rT}\Phi(d_1) .
+$$
+Então $C_0 = e^{-rT}\big(\E_{\mathbb Q}[S_T\ind{S_T > K}] - K\,\mathbb Q(S_T > K)\big)$ é a @eq-est-d04-black-scholes.
+:::
+
+A deriva $\mu$ não aparece na fórmula: dois investidores que discordam sobre o retorno esperado da ação concordam sobre o preço da opção, desde que concordem sobre a volatilidade. A justificativa econômica do valor neutro ao risco — a opção pode ser replicada por uma carteira dinâmica de ação e ativo sem risco, e o preço da carteira é o da opção, sob pena de arbitragem — é o tema do @sec-fin-d02, que usa exatamente as ferramentas deste capítulo: a carteira autofinanciada é uma integral de Itô, e o seu valor descontado é um martingal sob $\mathbb Q$. Pela @prp-est-d04-feynman-kac, o preço $C(t, s)$ resolve a equação de Black–Scholes, $C_t + rsC_s + \frac12\sigma^2s^2C_{ss} - rC = 0$, com $C(T, s) = (s - K)^+$.
+
+## Pontes {#sec-est-d04-pontes}
+
+- **Finanças em tempo contínuo (@sec-fin-d02).** Não arbitragem, replicação e a medida neutra ao risco; Black–Scholes–Merton e suas extensões.
+- **Estrutura a termo (@sec-fin-m08, @sec-fin-d03).** Modelos de Vasicek e CIR, modelos afins: o preço de um título é uma esperança de Feynman–Kac com forma exponencial afim.
+- **Controle ótimo estocástico e macro em tempo contínuo (@sec-mat-d01, @sec-mac-d01).** A equação de Hamilton–Jacobi–Bellman com o gerador $\mathcal L$; a distribuição estacionária pela equação de Kolmogorov; @achdou2022.
+- **Escolha de portfólio intertemporal (@sec-fin-m09).** O problema de Merton (@exr-est-d04-merton) é o protótipo.
+- **Martingais (@sec-est-d03).** A integral de Itô é o limite das transformadas de martingal; Doob dá a continuidade; Girsanov é a fórmula de Bayes abstrata (@prp-est-m02-bayes-abstrata) para trajetórias.
+- **Econometria financeira (@sec-ecm-d06).** A variação quadrática realizada estima a volatilidade integrada $\int\sigma_t^2\,\dd t$ a partir de dados de alta frequência.
+- **Cadeias de Markov e processos estacionários (@sec-est-d01, @sec-est-d02).** O processo de Ornstein–Uhlenbeck é um AR(1) amostrado; o browniano, o limite do passeio aleatório.
+
+## Interativo {#sec-est-d04-interativo}
+
+::: {.content-visible when-format="html"}
+**Variação quadrática e variação total.** Uma trajetória browniana em $[0, 1]$ simulada com $2^{14}$ passos, observada em partições com $2^k$ intervalos. Ao refinar a partição, a soma dos quadrados dos incrementos se estabiliza perto de 1 — a variação quadrática —, enquanto a soma dos valores absolutos cresce sem limite, como $\sqrt{2^{k+1}/\pi}$. Com o controle "passeio aleatório", a trajetória é substituída por um passeio de $\pm 1$ escalado por $1/\sqrt n$: o princípio de Donsker em ação.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof kD04 = controle("resolução: 2ᵏ intervalos, k", [2, 14], {valor: 8, passo: 1, casas: 0})
+viewof passeioD04 = alternador("passeio aleatório ±1/√n no lugar do browniano", {valor: false})
+viewof sementeD04 = controle("semente", [1, 30], {valor: 4, passo: 1, casas: 0})
+```
+
+```{ojs}
+//| echo: false
+md`Com 2^${kD04} = ${Math.pow(2, kD04)} intervalos: variação quadrática **${fmtD04(qvD04[kD04 - 2].qv, 3)}**; soma dos |incrementos| **${fmtD04(qvD04[kD04 - 2].vt, 1)}** (valor esperado para o browniano: ${fmtD04(Math.sqrt(Math.pow(2, kD04 + 1) / Math.PI), 1)}).`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 260, grid: true,
+  x: {label: "t", domain: [0, 1]}, y: {label: "B_t"},
+  marks: [Plot.line(caminhoD04, {x: "t", y: "b", stroke: "#2F5D8A", strokeWidth: 1.2})]
+})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 220, grid: true,
+  x: {label: "k (partição com 2ᵏ intervalos)"}, y: {label: "valor (escala log)", type: "log"},
+  color: {legend: true, domain: ["variação quadrática", "soma dos |incrementos|"], range: ["#8C2F39", "#B7791F"]},
+  marks: [
+    Plot.line(qvD04.flatMap(d => [{k: d.k, v: d.qv, s: "variação quadrática"}, {k: d.k, v: d.vt, s: "soma dos |incrementos|"}]), {x: "k", y: "v", stroke: "s", strokeWidth: 2}),
+    Plot.dot(qvD04.flatMap(d => [{k: d.k, v: d.qv, s: "variação quadrática"}, {k: d.k, v: d.vt, s: "soma dos |incrementos|"}]), {x: "k", y: "v", fill: "s"}),
+    Plot.ruleX([kD04], {stroke: "#5B6770", strokeDasharray: "4,3"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+fmtD04 = (v, c) => v.toFixed(c).replace(".", ",")
+geradorD04 = semente => {
+  let s = semente * 15485863 + 11
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+finoD04 = {
+  const r = geradorD04(sementeD04), N = 16384, b = [0]
+  for (let i = 0; i < N; i++) {
+    const inc = passeioD04 ? (r() < 0.5 ? -1 : 1) / Math.sqrt(N) : Math.sqrt(-2 * Math.log(Math.max(r(), 1e-12))) * Math.cos(2 * Math.PI * r()) / Math.sqrt(N)
+    b.push(b[i] + inc)
+  }
+  return b
+}
+qvD04 = d3.range(2, 15).map(k => {
+  const passo = 16384 / Math.pow(2, k)
+  let qv = 0, vt = 0
+  for (let i = 0; i < Math.pow(2, k); i++) { const d = finoD04[(i + 1) * passo] - finoD04[i * passo]; qv += d * d; vt += Math.abs(d) }
+  return {k, qv, vt}
+})
+caminhoD04 = {
+  const n = Math.pow(2, kD04), passo = 16384 / n
+  return d3.range(n + 1).map(i => ({t: i / n, b: finoD04[i * passo]}))
+}
+```
+:::
+
+**O arrasto da volatilidade.** Duzentas trajetórias do browniano geométrico $\dd S = \mu S\,\dd t + \sigma S\,\dd B$ com $S_0 = 100$. A linha tracejada é a média $100e^{\mu t}$; a contínua, a mediana $100e^{(\mu - \sigma^2/2)t}$. Com volatilidade alta, a média cresce, mas a maior parte das trajetórias termina abaixo dela — e muitas abaixo do valor inicial.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof muD04 = controle("μ (retorno esperado ao ano)", [-0.05, 0.15], {valor: 0.06, passo: 0.005, casas: 3})
+viewof sigD04 = controle("σ (volatilidade ao ano)", [0.05, 0.6], {valor: 0.3, passo: 0.01, casas: 2})
+viewof horD04 = controle("horizonte (anos)", [1, 40], {valor: 20, passo: 1, casas: 0})
+```
+
+```{ojs}
+//| echo: false
+md`Crescimento mediano: **${fmtD04(100 * (muD04 - sigD04 * sigD04 / 2), 2)}%** ao ano. Probabilidade de terminar abaixo de 100: **${fmtD04(100 * normcdfD04(-(muD04 - sigD04 * sigD04 / 2) * Math.sqrt(horD04) / sigD04), 1)}%** (nas simulações: ${fmtD04(100 * gbmD04.abaixo, 1)}%). Média teórica no fim: ${fmtD04(100 * Math.exp(muD04 * horD04), 0)}; mediana teórica: ${fmtD04(100 * Math.exp((muD04 - sigD04 * sigD04 / 2) * horD04), 0)}.`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 320, grid: true,
+  x: {label: "anos"}, y: {label: "S_t (escala log)", type: "log"},
+  marks: [
+    Plot.line(gbmD04.trajs, {x: "t", y: "s", z: "k", stroke: "#9AA5B1", strokeOpacity: 0.35, strokeWidth: 0.8}),
+    Plot.line(d3.range(0, horD04 + 0.01, horD04 / 100).map(t => ({t, s: 100 * Math.exp(muD04 * t)})), {x: "t", y: "s", stroke: "#8C2F39", strokeWidth: 2, strokeDasharray: "6,4"}),
+    Plot.line(d3.range(0, horD04 + 0.01, horD04 / 100).map(t => ({t, s: 100 * Math.exp((muD04 - sigD04 * sigD04 / 2) * t)})), {x: "t", y: "s", stroke: "#2F5D8A", strokeWidth: 2}),
+    Plot.ruleY([100], {stroke: "black", strokeOpacity: 0.6})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+normcdfD04 = x => {
+  const t = 1 / (1 + 0.2316419 * Math.abs(x))
+  const d = 0.3989422804014327 * Math.exp(-x * x / 2)
+  const p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))))
+  return x >= 0 ? 1 - p : p
+}
+gbmD04 = {
+  const r = geradorD04(12), passos = 100, dt = horD04 / passos, trajs = []
+  let abaixo = 0
+  for (let k = 0; k < 200; k++) {
+    let logS = Math.log(100)
+    trajs.push({t: 0, s: 100, k})
+    for (let i = 1; i <= passos; i++) {
+      const z = Math.sqrt(-2 * Math.log(Math.max(r(), 1e-12))) * Math.cos(2 * Math.PI * r())
+      logS += (muD04 - sigD04 * sigD04 / 2) * dt + sigD04 * Math.sqrt(dt) * z
+      trajs.push({t: i * dt, s: Math.exp(logS), k})
+    }
+    if (logS < Math.log(100)) abaixo++
+  }
+  return {trajs, abaixo: abaixo / 200}
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — a variação quadrática e a variação total de uma trajetória browniana em partições cada vez mais finas, com a comparação com o passeio aleatório escalado, e o arrasto da volatilidade no browniano geométrico — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-est-d04-laboratorio}
+
+### A construção de Lévy
+
+Implementamos a construção da prova do @thm-est-d04-levy até o nível 10 e verificamos a covariância $\Cov(B_s, B_t) = s \wedge t$ em 10 000 trajetórias.
+
+```{python}
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(6)
+
+
+def levy(niveis, rep, rng):
+    B = np.zeros((rep, 2))
+    B[:, 1] = rng.standard_normal(rep)
+    for n in range(1, niveis + 1):
+        meio = (B[:, :-1] + B[:, 1:]) / 2
+        meio += rng.standard_normal(meio.shape) / 2 ** ((n + 1) / 2)
+        novo = np.empty((rep, 2 * B.shape[1] - 1))
+        novo[:, ::2], novo[:, 1::2] = B, meio
+        B = novo
+    return B
+
+
+B = levy(10, 10_000, rng)
+grade = np.linspace(0, 1, B.shape[1])
+for s, t in [(0.25, 0.5), (0.5, 0.75), (0.3, 0.9)]:
+    i, j = np.searchsorted(grade, [s, t])
+    print(f"Cov(B_{s}, B_{t}) = {np.cov(B[:, i], B[:, j])[0, 1]:.4f} "
+          f"(min = {min(grade[i], grade[j]):.4f})")
+inc = np.diff(B, axis=1)
+print(f"incrementos: media {inc.mean():+.5f}, variancia x 2^10 = "
+      f"{inc.var() * 2 ** 10:.4f}")
+```
+
+### Variação quadrática, variação total e o princípio da reflexão
+
+Numa mesma trajetória fina, a soma dos quadrados dos incrementos se estabiliza em $t = 1$, e a soma dos valores absolutos cresce como $\sqrt{2n/\pi}$. Em seguida, comparamos $\Prob(\max_{s \leq 1}B_s \geq a)$ com $2\Prob(B_1 \geq a)$; o máximo numa grade discreta subestima ligeiramente o máximo contínuo.
+
+```{python}
+n_fino = 2 ** 16
+caminho = np.r_[0, np.cumsum(rng.standard_normal(n_fino))
+                / np.sqrt(n_fino)]
+for k in [4, 8, 12, 16]:
+    sub = caminho[:: n_fino // 2 ** k]
+    d = np.diff(sub)
+    esp = np.sqrt(2 * 2 ** k / np.pi)
+    qv, vt = np.sum(d ** 2), np.sum(np.abs(d))
+    print(f"k = {k:>2}: QV = {qv:.4f}; soma |d| = {vt:7.2f}; "
+          f"sqrt(2n/pi) = {esp:7.2f}")
+
+rep, n = 10_000, 1000
+W = np.cumsum(rng.standard_normal((rep, n)), axis=1) / np.sqrt(n)
+maximo = np.maximum(W.max(axis=1), 0)
+for a in [0.5, 1.0, 2.0]:
+    print(f"a = {a}: P(max >= a) = {np.mean(maximo >= a):.4f}; "
+          f"2 P(B_1 >= a) = {2 * stats.norm.sf(a):.4f}")
+```
+
+### Itô, Stratonovich e o extremo da soma
+
+Para $\int_0^1B\,\dd B$, somas com o extremo esquerdo convergem para $(B_1^2 - 1)/2$; com o direito, para $(B_1^2 + 1)/2$; com o ponto médio, para $B_1^2/2$.
+
+```{python}
+d = np.diff(caminho)
+esq = np.sum(caminho[:-1] * d)
+dir_ = np.sum(caminho[1:] * d)
+medio = np.sum(0.5 * (caminho[:-1] + caminho[1:]) * d)
+B1 = caminho[-1]
+ito, cont = (B1 ** 2 - 1) / 2, (B1 ** 2 + 1) / 2
+print(f"esquerda {esq:+.4f}  vs (B1^2 - 1)/2 = {ito:+.4f}")
+print(f"direita  {dir_:+.4f}  vs (B1^2 + 1)/2 = {cont:+.4f}")
+print(f"ponto medio {medio:+.4f}  vs B1^2 / 2 = {B1 ** 2 / 2:+.4f}")
+```
+
+### Euler–Maruyama: ordem forte $1/2$
+
+Para o browniano geométrico, comparamos o esquema de Euler–Maruyama com a solução exata, usando os mesmos incrementos brownianos, e estimamos o erro forte $\E\abs{X^\Delta_T - X_T}$ para passos cada vez menores. A inclinação em escala log-log é próxima de $1/2$.
+
+```{python}
+mu, sig, T, x0 = 0.06, 0.3, 1.0, 1.0
+rep = 10_000
+n_max = 2 ** 10
+dB = rng.standard_normal((rep, n_max)) * np.sqrt(T / n_max)
+exata = x0 * np.exp((mu - sig ** 2 / 2) * T + sig * dB.sum(axis=1))
+erros, passos = [], []
+for m in [2 ** 2, 2 ** 4, 2 ** 6, 2 ** 8, 2 ** 10]:
+    dt = T / m
+    incr = dB.reshape(rep, m, n_max // m).sum(axis=2)
+    x = np.full(rep, x0)
+    for k in range(m):
+        x = x + mu * x * dt + sig * x * incr[:, k]
+    erros.append(np.mean(np.abs(x - exata)))
+    passos.append(dt)
+incl = np.polyfit(np.log(passos), np.log(erros), 1)[0]
+for dt, e in zip(passos, erros):
+    print(f"dt = {dt:.5f}: erro forte {e:.5f}")
+print(f"inclinacao log-log: {incl:.3f}")
+```
+
+### Girsanov e Black–Scholes por Monte Carlo
+
+Calculamos o preço de uma opção de compra de três maneiras: pela @eq-est-d04-black-scholes, simulando $S_T$ diretamente sob $\mathbb Q$, e simulando sob a medida física $\Prob$ (com deriva $\mu$) e reponderando cada trajetória pela densidade $Z_T$ do @thm-est-d04-girsanov.
+
+```{python}
+S0, K, r_, sig, T, mu = 100.0, 105.0, 0.10, 0.25, 0.5, 0.18
+
+
+def black_scholes(S0, K, r, sig, T):
+    d1 = (np.log(S0 / K) + (r + sig ** 2 / 2) * T) / (sig * np.sqrt(T))
+    d2 = d1 - sig * np.sqrt(T)
+    Phi = stats.norm.cdf
+    return S0 * Phi(d1) - K * np.exp(-r * T) * Phi(d2)
+
+
+rep = 1_000_000
+Z = rng.standard_normal(rep)
+ST_q = S0 * np.exp((r_ - sig ** 2 / 2) * T + sig * np.sqrt(T) * Z)
+mc_q = np.exp(-r_ * T) * np.maximum(ST_q - K, 0)
+BT = np.sqrt(T) * rng.standard_normal(rep)
+ST_p = S0 * np.exp((mu - sig ** 2 / 2) * T + sig * BT)
+theta = (mu - r_) / sig
+peso = np.exp(-theta * BT - theta ** 2 * T / 2)
+mc_p = np.exp(-r_ * T) * np.maximum(ST_p - K, 0) * peso
+bs = black_scholes(S0, K, r_, sig, T)
+print(f"formula de Black-Scholes: {bs:.4f}")
+print(f"Monte Carlo sob Q: {mc_q.mean():.4f} "
+      f"(ep {mc_q.std() / np.sqrt(rep):.4f})")
+print(f"Monte Carlo sob P reponderado: {mc_p.mean():.4f} "
+      f"(ep {mc_p.std() / np.sqrt(rep):.4f})")
+print(f"sob P sem reponderar (errado): "
+      f"{np.exp(-r_ * T) * np.maximum(ST_p - K, 0).mean():.4f}")
+```
+
+## Aplicação: a Selic como processo de Ornstein–Uhlenbeck {#sec-est-d04-aplicacao}
+
+A meta da taxa Selic (SGS 432) é decidida pelo Copom e muda em degraus, mas, vista de longe, oscila em torno de um nível com reversão à média: altas são seguidas, cedo ou tarde, de cortes. Descrevemos a série mensal (fim de mês, desde 2004) por um processo de Ornstein–Uhlenbeck para a taxa contínua $x_t = \log(1 + \mathrm{Selic}_t/100)$, estimado pela forma AR(1) exata da @prp-est-d04-ou: uma regressão de $x_{t+\Delta}$ em $x_t$, com $\Delta = 1/12$ ano, dá $\hat\rho$, de onde $\hat\kappa = -\log\hat\rho/\Delta$, $\hat\theta = \hat\alpha/(1 - \hat\rho)$ e $\hat\sigma^2 = 2\hat\kappa\,s^2/(1 - \hat\rho^2)$, em que $s^2$ é a variância dos resíduos. Com os parâmetros, projetamos a distribuição da taxa para os próximos três anos (as quantis vêm da distribuição normal exata da @prp-est-d04-ou) e calculamos a curva de juros implícita pelo modelo de Vasicek, **sob a hipótese de prêmio de risco nulo** (@exr-est-d04-vasicek).
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+resumo = None
+try:
+    selic = dados.sgs("selic_meta", inicio="2004-01-01")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    mensal = selic.resample("ME").last().dropna()
+    x = np.log(1 + mensal.to_numpy() / 100)
+    Dt = 1 / 12
+    X = np.column_stack([np.ones(len(x) - 1), x[:-1]])
+    (alfa, rho), *_ = np.linalg.lstsq(X, x[1:], rcond=None)
+    res = x[1:] - X @ np.array([alfa, rho])
+    s2 = res.var(ddof=2)
+    print(f"{len(x)} meses: rho = {rho:.4f}")
+    disponivel = 0 < rho < 1
+    if not disponivel:
+        resumo = (f"O coeficiente AR(1) estimado é {rho:.3f}".replace(
+            ".", ",") + ": sem reversão à média na amostra, o "
+            "processo de Ornstein–Uhlenbeck não se aplica.")
+
+if disponivel:
+    kappa = -np.log(rho) / Dt
+    theta = alfa / (1 - rho)
+    sigma = np.sqrt(2 * kappa * s2 / (1 - rho ** 2))
+    meia = np.log(2) / kappa
+    dp_est = sigma / np.sqrt(2 * kappa)
+    print(f"kappa = {kappa:.3f} ao ano; theta = {100 * theta:.2f}% "
+          "(taxa continua)")
+    print(f"sigma = {100 * sigma:.2f}% ao ano")
+    print(f"meia-vida {meia:.2f} anos")
+
+    h = np.arange(0, 37) * Dt
+    x0 = x[-1]
+    media = theta + (x0 - theta) * np.exp(-kappa * h)
+    dp = sigma * np.sqrt((1 - np.exp(-2 * kappa * h)) / (2 * kappa))
+    em_pct = lambda v: 100 * (np.exp(v) - 1)
+    datas = pd.date_range(mensal.index[-1], periods=37, freq="ME")
+
+    tau = np.linspace(0.25, 10, 40)
+    Bv = (1 - np.exp(-kappa * tau)) / kappa
+    Av = ((theta - sigma ** 2 / (2 * kappa ** 2)) * (Bv - tau)
+          - sigma ** 2 * Bv ** 2 / (4 * kappa))
+    curva = -(Av - Bv * x0) / tau
+
+    fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.5),
+                           gridspec_kw={"width_ratios": [1.6, 1]})
+    ax[0].plot(mensal.index, mensal.to_numpy(), color="black", lw=1.1,
+               label="meta Selic")
+    for z, a in [(1.645, 0.18), (0.674, 0.3)]:
+        ax[0].fill_between(datas, em_pct(media - z * dp),
+                           em_pct(media + z * dp),
+                           color=graficos.PALETA["azul"], alpha=a, lw=0)
+    ax[0].plot(datas, em_pct(media), color=graficos.PALETA["azul"],
+               label="média projetada (OU)")
+    ax[0].axhline(em_pct(theta), color=graficos.PALETA["ambar"],
+                  ls="--", lw=1, label="média de longo prazo θ")
+    ax[0].set_ylabel("% ao ano")
+    ax[0].legend(frameon=False, fontsize=8)
+    ax[1].plot(tau, em_pct(curva), color=graficos.PALETA["vinho"])
+    ax[1].axhline(em_pct(x0), color="black", lw=0.8, ls=":")
+    ax[1].set_xlabel("prazo (anos)")
+    ax[1].set_ylabel("taxa (% ao ano)")
+    graficos.fonte(ax[0], "BCB, meta da taxa Selic, série 432 do SGS. "
+                   "Faixas: intervalos de 50% e 90%.")
+    plt.tight_layout()
+    plt.show()
+
+    br = lambda v, c=2: f"{v:.{c}f}".replace(".", ",")
+    kap = br(kappa).replace(",", "{,}")
+    pp = lambda v: (f"{br(v, 1)} ponto percentual" if abs(v) < 2
+                    else f"{br(v, 1)} pontos percentuais")
+    lo3, hi3 = em_pct(media[-1] - 1.645 * dp[-1]), em_pct(
+        media[-1] + 1.645 * dp[-1])
+    inclin = "positiva" if curva[-1] > x0 else "negativa"
+    resumo = (f"Com dados mensais de {mensal.index[0]:%m/%Y} a "
+              f"{mensal.index[-1]:%m/%Y}, o coeficiente AR(1) é "
+              f"{br(rho, 3)}, o que dá $\\kappa = {kap}$ ao ano "
+              f"e uma meia-vida de {br(meia, 1)} anos: metade de um "
+              f"desvio em relação à média de longo prazo, estimada em "
+              f"{br(em_pct(theta), 1)}% ao ano, se desfaz nesse prazo. "
+              f"O desvio padrão estacionário é de "
+              f"{pp(100 * dp_est)}. Partindo de "
+              f"{br(em_pct(x0), 2)}%, o intervalo de 90% para daqui a "
+              f"três anos vai de {br(lo3, 1)}% a {br(hi3, 1)}%. A "
+              "curva "
+              f"de Vasicek com prêmio de risco nulo tem inclinação "
+              f"{inclin}, porque a taxa corrente está "
+              f"{'abaixo' if x0 < theta else 'acima'} da média de "
+              f"longo prazo estimada.")
+if resumo is None:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+O exercício é deliberadamente simples, e três limitações devem estar claras. Primeiro, a média de longo prazo $\theta$ é estimada com muita imprecisão: com reversão lenta, poucas "meias-vidas" cabem na amostra, e o estimador de $\rho$ tem viés para baixo em amostras curtas (@sec-ecm-m10). Segundo, a meta Selic não é um processo de difusão: ela muda em saltos discretos, nas reuniões do Copom, em resposta à inflação e às expectativas — um modelo estrutural de política monetária é uma regra de Taylor (@sec-mac-m11), e o processo de Ornstein–Uhlenbeck é, no máximo, a sua forma reduzida. Terceiro, a curva de Vasicek supõe prêmio de risco nulo; as curvas de mercado (a estrutura a termo dos contratos de DI) embutem prêmios de prazo, que os modelos afins do @sec-fin-d03 estimam conjuntamente com a dinâmica da taxa curta.
+
+## Exercícios resolvidos {#sec-est-d04-exercicios}
+
+::: {#exr-est-d04-saida}
+Seja $\tau$ o primeiro instante em que o browniano sai de $(-a, b)$, com $a, b > 0$. Supondo que a parada opcional vale para martingais contínuos com processo parado limitado, mostre que $\Prob(B_\tau = b) = a/(a + b)$ e $\E\tau = ab$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$B_{\tau \wedge t}$ é limitado por $a \vee b$ e $\tau < \infty$ (o browniano atinge $b$ com probabilidade 1, pelo @thm-est-d04-reflexao). Logo $0 = \E B_\tau = b\,h - a(1 - h)$, com $h = \Prob(B_\tau = b)$, e $h = a/(a + b)$. Para a duração, $B_t^2 - t$ é um martingal; parando em $\tau \wedge t$, $\E B_{\tau \wedge t}^2 = \E(\tau \wedge t)$. Fazendo $t \to \infty$, a convergência limitada à esquerda e a convergência monótona à direita dão $\E\tau = \E B_\tau^2 = b^2\frac{a}{a + b} + a^2\frac{b}{a + b} = ab$ — exatamente o resultado do passeio aleatório (@exm-est-d03-ruina), como prevê o princípio de Donsker.
+:::
+
+::: {#exr-est-d04-ito}
+Use o lema de Itô para calcular $\dd(B_t^3)$, $\dd(e^{B_t})$ e $\dd(tB_t)$. Conclua que $\int_0^ts\,\dd B_s = tB_t - \int_0^tB_s\,\dd s$ e que $e^{B_t - t/2}$ é um martingal.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Com $f(x) = x^3$: $\dd(B^3) = 3B^2\,\dd B + 3B\,\dd t$. Com $f(x) = e^x$: $\dd e^B = e^B\,\dd B + \frac12e^B\,\dd t$. Com $f(t, x) = tx$: $f_t = x$, $f_x = t$, $f_{xx} = 0$, logo $\dd(tB_t) = B_t\,\dd t + t\,\dd B_t$, e integrando, $tB_t = \int_0^tB_s\,\dd s + \int_0^ts\,\dd B_s$ — a integração por partes do cálculo ordinário, sem correção, porque $f_{xx} = 0$. Para $f(t, x) = e^{x - t/2}$: $f_t = -\frac12f$, $f_x = f_{xx} = f$, e $\dd f = (-\frac12f + \frac12f)\,\dd t + f\,\dd B = f\,\dd B$: sem deriva, uma integral de Itô, logo um martingal (com integrando em $\mathcal H^2$, porque $\E e^{2B_t - t} = e^t$).
+:::
+
+::: {#exr-est-d04-merton}
+(O problema de Merton.) Um investidor aplica a fração $\pi$ da riqueza num ativo com $\dd S/S = \mu\,\dd t + \sigma\,\dd B$ e o resto num ativo sem risco com retorno $r$, de modo que $\dd W/W = (r + \pi(\mu - r))\,\dd t + \pi\sigma\,\dd B$. Encontre o $\pi$ constante que maximiza $\E\log W_T$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pelo lema de Itô com $f = \log$, $\dd\log W = \big(r + \pi(\mu - r) - \frac12\pi^2\sigma^2\big)\dd t + \pi\sigma\,\dd B$. Logo $\E\log W_T = \log W_0 + \big(r + \pi(\mu - r) - \frac12\pi^2\sigma^2\big)T$, uma função côncava de $\pi$ maximizada em
+$$
+\pi^* = \frac{\mu - r}{\sigma^2} .
+$$
+É a carteira de crescimento ótimo (ou de Kelly): a fração no ativo arriscado é o prêmio de risco dividido pela variância. O termo $-\frac12\pi^2\sigma^2$ é o arrasto da volatilidade do @exm-est-d04-gbm: alavancar além de $\pi^*$ aumenta o retorno esperado, mas reduz o crescimento típico. Com utilidade CRRA de aversão relativa $\gamma$, a mesma análise pela equação de Hamilton–Jacobi–Bellman dá $\pi^* = (\mu - r)/(\gamma\sigma^2)$ (@sec-fin-m09).
+:::
+
+::: {#exr-est-d04-ou}
+Para o processo de Ornstein–Uhlenbeck, calcule $\Cov(X_s, X_t)$ na distribuição estacionária e mostre que ela é $\frac{\sigma^2}{2\kappa}e^{-\kappa\abs{t - s}}$. Qual a densidade espectral do AR(1) obtido ao amostrar o processo a cada $\Delta$?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para $s < t$, pela @prp-est-d04-ou, $X_t - \theta = e^{-\kappa(t - s)}(X_s - \theta) + \eta$, com $\eta$ independente de $X_s$. Logo $\Cov(X_s, X_t) = e^{-\kappa(t - s)}\Var X_s = \frac{\sigma^2}{2\kappa}e^{-\kappa(t - s)}$. A covariância decai exponencialmente com a distância no tempo. Amostrado a cada $\Delta$, o processo é um AR(1) com $\rho = e^{-\kappa\Delta}$ e variância das inovações $v = \sigma^2(1 - \rho^2)/(2\kappa)$, cuja densidade espectral é $f(\omega) = \frac{v}{2\pi(1 - 2\rho\cos\omega + \rho^2)}$ (@exr-est-d02-ar1).
+:::
+
+::: {#exr-est-d04-vasicek}
+No modelo de Vasicek, $\dd r = \kappa(\theta - r)\,\dd t + \sigma\,\dd B$ sob a medida de apreçamento, o preço de um título que paga 1 em $T$ é $P(t, r) = \E[e^{-\int_t^Tr_s\,\dd s} \mid r_t = r]$. Supondo que a versão da @prp-est-d04-feynman-kac com taxa de desconto $r$ variável vale, mostre que $P = \exp(A(\tau) - B(\tau)r)$, com $\tau = T - t$, $B(\tau) = (1 - e^{-\kappa\tau})/\kappa$ e $A(\tau) = \big(\theta - \frac{\sigma^2}{2\kappa^2}\big)(B(\tau) - \tau) - \frac{\sigma^2B(\tau)^2}{4\kappa}$, resolve a equação $P_t + \kappa(\theta - r)P_r + \frac12\sigma^2P_{rr} - rP = 0$, $P(T, r) = 1$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Com $P = e^{A - Br}$ e $\tau = T - t$: $P_t = (-A' + B'r)P$, $P_r = -BP$, $P_{rr} = B^2P$ (as linhas denotam derivadas em $\tau$). A equação, dividida por $P$, fica $-A' + B'r - \kappa(\theta - r)B + \frac12\sigma^2B^2 - r = 0$, que deve valer para todo $r$. O coeficiente de $r$ dá $B' = 1 - \kappa B$, com $B(0) = 0$, cuja solução é $B = (1 - e^{-\kappa\tau})/\kappa$. O termo constante dá $A' = -\kappa\theta B + \frac12\sigma^2B^2$, com $A(0) = 0$. Usando $\int_0^\tau B = (\tau - B)/\kappa$ e $\int_0^\tau B^2 = (\tau - B)/\kappa^2 - B^2/(2\kappa)$ (verifique derivando, com $B' = 1 - \kappa B$), $A = -\theta(\tau - B) + \frac{\sigma^2}{2}\big[\frac{\tau - B}{\kappa^2} - \frac{B^2}{2\kappa}\big] = \big(\theta - \frac{\sigma^2}{2\kappa^2}\big)(B - \tau) - \frac{\sigma^2B^2}{4\kappa}$. A taxa do título, $-\log P/\tau = (Br - A)/\tau$, é afim em $r$: é o primeiro exemplo de **modelo afim** de estrutura a termo (@sec-fin-d03).
+:::
+
+::: {#exr-est-d04-reflexao}
+Use o princípio da reflexão para obter a distribuição de $\tau_a = \inf\{t : B_t = a\}$, $a > 0$, e mostre que $\E\tau_a = \infty$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pelo @thm-est-d04-reflexao, $\Prob(\tau_a \leq t) = \Prob(M_t \geq a) = 2\Prob(B_t \geq a) = 2\big(1 - \Phi(a/\sqrt t)\big)$. Derivando, a densidade é $\frac{a}{\sqrt{2\pi}}t^{-3/2}e^{-a^2/(2t)}$ (a distribuição de Lévy, a mesma de $a^2/Z^2$ com $Z$ normal padrão). Para $t$ grande, $\Prob(\tau_a > t) = 2\Phi(a/\sqrt t) - 1 \approx \frac{2a}{\sqrt{2\pi t}}$, e $\E\tau_a = \int_0^\infty\Prob(\tau_a > t)\,\dd t = \infty$ porque $\int^\infty t^{-1/2}\,\dd t$ diverge. O browniano atinge todo nível, mas leva, em média, um tempo infinito — e, pela escala, o tempo típico para atingir $a$ é proporcional a $a^2$.
+:::
+
+::: {#exr-est-d04-stratonovich}
+Mostre que as somas $\sum_jB_{t_{j+1}}\Delta_j$ (extremo direito) convergem em $L^2$ para $\frac12(B_t^2 + t)$, e as somas $\sum_j\frac12(B_{t_j} + B_{t_{j+1}})\Delta_j$ (ponto médio) para $\frac12B_t^2$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\sum_jB_{t_{j+1}}\Delta_j = \sum_jB_{t_j}\Delta_j + \sum_j\Delta_j^2$, e a primeira soma converge para $\frac12(B_t^2 - t)$ (@exm-est-d04-bdb), a segunda para $t$ (@thm-est-d04-variacao-quadratica). A média das duas somas é a do ponto médio, que converge para $\frac12B_t^2$ — o resultado do cálculo ordinário. A integral de Stratonovich obedece à regra da cadeia usual, o que é conveniente em física, mas não é um martingal e "olha para o futuro" dentro de cada intervalo; em finanças, uma carteira decidida com o preço do fim do intervalo não seria implementável.
+:::
+
+::: {#exr-est-d04-delta}
+Mostre que a derivada do preço de Black–Scholes em relação a $S_0$ (o **delta** da opção) é $\Phi(d_1)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Derivando a @eq-est-d04-black-scholes, $\partial C/\partial S_0 = \Phi(d_1) + \big(S_0\phi(d_1) - Ke^{-rT}\phi(d_2)\big)\partial d_1/\partial S_0$, usando $\partial d_2/\partial S_0 = \partial d_1/\partial S_0$. O termo entre parênteses é zero: $\phi(d_2)/\phi(d_1) = e^{(d_1^2 - d_2^2)/2} = e^{(d_1 - d_2)(d_1 + d_2)/2}$, e $(d_1 - d_2)(d_1 + d_2)/2 = \sigma\sqrt T\cdot\frac{\log(S_0/K) + rT}{\sigma\sqrt T} = \log(S_0/K) + rT$, de modo que $Ke^{-rT}\phi(d_2) = S_0\phi(d_1)$. Logo o delta é $\Phi(d_1) \in (0, 1)$: é a quantidade de ações na carteira que replica a opção, e o que um vendedor da opção precisa comprar para se proteger (@sec-fin-d02).
+:::
+
+## Flashcards {#sec-est-d04-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um movimento browniano?
+$B_0 = 0$, incrementos independentes, $B_t - B_s \sim \Normal(0, t - s)$, trajetórias contínuas. Equivalentemente: gaussiano contínuo centrado com $\Cov(B_s, B_t) = s \wedge t$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como Lévy constrói o browniano?
+Nos diádicos, $B(d)$ é a média dos vizinhos do nível anterior mais $Z_d/2^{(n+1)/2}$. As correções lineares por partes têm norma uniforme $\lesssim\sqrt n\,2^{-n/2}$ (Borel–Cantelli), a série converge uniformemente, e o limite é contínuo com as distribuições certas.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são três martingais do browniano?
+$B_t$, $B_t^2 - t$ e $\exp(\theta B_t - \theta^2t/2)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a variação quadrática do browniano, e qual a consequência?
+$\sum(\Delta B)^2 \to t$ em $L^2$ ($\Var \leq 2t\abs\Pi$). Consequências: variação total infinita em todo intervalo; não há integral de Stieltjes; $(\dd B)^2 = \dd t$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o princípio da reflexão?
+$\Prob(\max_{s \leq t}B_s \geq a) = 2\Prob(B_t \geq a)$: o máximo tem a lei de $\abs{B_t}$. O tempo de chegada a $a$ é finito q.c., com $\E\tau_a = \infty$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a isometria de Itô?
+$\E\big(\int_0^TH\,\dd B\big)^2 = \E\int_0^TH^2\,\dd t$ para $H$ adaptado em $\mathcal H^2$. É ela que permite estender a integral dos processos simples para todo $\mathcal H^2$ por limite em $L^2$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quanto vale $\int_0^tB\,\dd B$, e por que difere do cálculo ordinário?
+$\frac12(B_t^2 - t)$. O termo $-t/2$ vem da variação quadrática; com o extremo direito, $\frac12(B_t^2 + t)$; com o ponto médio (Stratonovich), $\frac12B_t^2$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as propriedades da integral de Itô?
+Linear, média zero, isometria, martingal contínuo de quadrado integrável, e $(\int_0^tH\,\dd B)^2 - \int_0^tH^2\,\dd s$ é martingal.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o lema de Itô?
+$\dd f(t, X_t) = (f_t + \mu f_x + \frac12\sigma^2f_{xx})\,\dd t + \sigma f_x\,\dd B$ para $\dd X = \mu\,\dd t + \sigma\,\dd B$. O termo $\frac12\sigma^2f_{xx}$ vem de $(\dd B)^2 = \dd t$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a solução do browniano geométrico, e o que é o arrasto da volatilidade?
+$S_t = S_0\exp((\mu - \sigma^2/2)t + \sigma B_t)$. Média $S_0e^{\mu t}$, mediana $S_0e^{(\mu - \sigma^2/2)t}$: o crescimento típico é $\mu - \sigma^2/2$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando uma EDE tem solução única, e como se prova?
+Coeficientes lipschitzianos: iteração de Picard, com Doob + isometria dando $D_n(t) \leq C\int_0^tD_{n-1}$, logo $D_n \leq D_0(Ct)^n/n!$; unicidade por Grönwall.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é o processo de Ornstein–Uhlenbeck?
+$\dd X = \kappa(\theta - X)\,\dd t + \sigma\,\dd B$: normal, estacionário $\Normal(\theta, \sigma^2/2\kappa)$, meia-vida $\log 2/\kappa$; amostrado a cada $\Delta$, é um AR(1) com $\rho = e^{-\kappa\Delta}$. Modelo de Vasicek para os juros.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a fórmula de Feynman–Kac?
+Se $u_t + bu_x + \frac12\sigma^2u_{xx} - ru = 0$, $u(T, \cdot) = g$, então $u(t, X_t) = \E[e^{-r(T-t)}g(X_T) \mid \mathcal F_t]$: equações parciais $\leftrightarrow$ esperanças de difusões.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Girsanov, e como ele leva a Black–Scholes?
+Sob $\dd\mathbb Q/\dd\Prob = e^{-\theta B_T - \theta^2T/2}$, $B_t + \theta t$ é browniano: muda a deriva, não a volatilidade. Com $\theta = (\mu - r)/\sigma$, a ação cresce a $r$ sob $\mathbb Q$, e $C = S_0\Phi(d_1) - Ke^{-rT}\Phi(d_2)$, sem $\mu$.
+:::
+
+## Ficha-resumo {#sec-est-d04-ficha}
+
+::: {.ficha-resumo}
+**Browniano.** $B_0 = 0$, incrementos independentes $\Normal(0, t - s)$, contínuo $\iff$ gaussiano com $\Cov = s \wedge t$. Lévy: diádicos (média + $Z_d2^{-(n+1)/2}$), convergência uniforme por Borel–Cantelli. Escala $c^{-1/2}B_{ct}$, simetria, recomeço. Martingais $B_t$, $B_t^2 - t$, $e^{\theta B_t - \theta^2t/2}$. Donsker: $S_{\lfloor nt\rfloor}/\sqrt n \to B$.
+
+**Trajetórias.** $\sum(\Delta B)^2 \to t$ ($L^2$; q.c. diádicas); variação total infinita; não diferenciável em $t$ fixo (em nenhum, Paley–Wiener–Zygmund). Reflexão: $\Prob(M_t \geq a) = 2\Prob(B_t \geq a)$; $\E\tau_a = \infty$.
+
+**Itô.** Simples: $\sum\xi_j\Delta B_j$, $\xi_j \in \mathcal F_{t_j}$. Isometria $\E(\int H\,\dd B)^2 = \E\int H^2$. Densidade em $\mathcal H^2$, limite em $L^2$; martingal contínuo (Doob $L^2$). $\int B\,\dd B = (B_t^2 - t)/2$. Processo de Itô $\dd X = \mu\,\dd t + \sigma\,\dd B$, $\langle X\rangle = \int\sigma^2$.
+
+**Lema de Itô.** $\dd f(t, X) = (f_t + \mu f_x + \frac12\sigma^2f_{xx})\dd t + \sigma f_x\,\dd B$; $\dd B\,\dd B = \dd t$; produto $\dd(XY) = X\dd Y + Y\dd X + \dd X\dd Y$. GBM $S_0e^{(\mu - \sigma^2/2)t + \sigma B_t}$; arrasto $\sigma^2/2$.
+
+**EDEs.** Lipschitz: Picard + Doob + isometria, $D_n \leq D_0(Ct)^n/n!$; Grönwall. OU: $\theta + (X_0 - \theta)e^{-\kappa t} + \sigma\int e^{-\kappa(t-s)}\dd B$; $\Normal(\theta, \sigma^2/2\kappa)$; AR(1) com $e^{-\kappa\Delta}$. Euler–Maruyama: ordem forte $1/2$. Feynman–Kac: $u_t + \mathcal Lu - ru = 0 \Rightarrow u = \E[e^{-r(T-t)}g(X_T) \mid \mathcal F_t]$.
+
+**Girsanov e BS.** $Z_T = e^{-\theta B_T - \theta^2T/2}$: $B + \theta t$ browniano sob $\mathbb Q$. $\theta = (\mu - r)/\sigma$; $e^{-rt}S_t$ martingal sob $\mathbb Q$; $C = S_0\Phi(d_1) - Ke^{-rT}\Phi(d_2)$, $d_{1,2} = [\log(S_0/K) + (r \pm \sigma^2/2)T]/\sigma\sqrt T$; delta $\Phi(d_1)$. Vasicek: $P = e^{A - Br}$, $B = (1 - e^{-\kappa\tau})/\kappa$.
+:::
+
+## Notas bibliográficas {#sec-est-d04-notas}
+
+@shreve2004 (volume II) é a introdução mais acessível ao cálculo estocástico com vistas a finanças: browniano, integral e lema de Itô, Girsanov, Feynman–Kac e Black–Scholes, com os argumentos de replicação que este capítulo deixou para o @sec-fin-d02. @oksendal2003 é um texto curto e muito usado, com EDEs, a fórmula de Feynman–Kac, controle ótimo estocástico e aplicações. @karatzas1991 é a referência completa e rigorosa — densidade dos processos simples, localização, a versão geral de Girsanov, tempos locais. @morters2010 estuda as trajetórias brownianas em profundidade: a construção de Lévy seguida aqui, a não diferenciabilidade em todo ponto, a propriedade de Markov forte e o princípio da invariância. A integral estocástica é de Itô (1944); o modelo de apreçamento de opções é de @black1973, com a contribuição de Merton (1973); os modelos de juros são de @vasicek1977 e @cox1985. @achdou2022 mostra como as equações de Kolmogorov e de Hamilton–Jacobi–Bellman tornam os modelos de agentes heterogêneos em tempo contínuo computacionalmente simples.

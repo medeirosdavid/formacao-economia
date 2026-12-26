@@ -298,26 +298,30 @@ partes:
         titulo: "Cadeias de Markov"
         nivel: D
         prereq: [EST-G03, MAT-M02]
-        leituras: [ljungqvist2018, durrett2019]
-        topicos: ["Matriz de transição", "Distribuições estacionárias", "Irredutibilidade, aperiodicidade e ergodicidade", "Cadeias em espaço contínuo", "Aplicação: ciclos de negócios"]
+        status: rascunho
+        leituras: [ljungqvist2018, durrett2019, norris1997]
+        topicos: ["Matriz de transição, Chapman–Kolmogorov e propriedade de Markov", "Classificação dos estados: comunicação, recorrência e transitoriedade", "Tempos de parada e a propriedade de Markov forte", "Distribuições estacionárias, medida invariante e fórmula de Kac", "Reversibilidade e balanço detalhado", "Teorema ergódico", "Periodicidade, acoplamento e convergência para o equilíbrio", "Condição de Doeblin e convergência geométrica", "Cadeias em espaço contínuo e funções aleatórias contrativas", "Cadeias ocultas e o filtro de Hamilton", "Aplicação: ciclos de negócios no Brasil com o modelo de Hamilton"]
       - id: EST-D02
         titulo: "Processos estacionários, ergodicidade e representação de Wold"
         nivel: D
         prereq: [EST-M03, MAT-D04]
-        leituras: [hamilton1994, hansen2022]
-        topicos: ["Estacionariedade forte e fraca", "Ergodicidade e LGN para dependência", "Processos lineares", "Teorema de Wold", "Densidade espectral"]
+        status: rascunho
+        leituras: [hamilton1994, hansen2022, brockwell1991]
+        topicos: ["Processos estocásticos, estacionariedade forte e fraca", "Função de autocovariância", "Ergodicidade em média quadrática e variância de longo prazo", "Transformações que preservam medida e o teorema ergódico de Birkhoff", "Mistura e ergodicidade", "Processos lineares e filtros", "Processos AR e ARMA: causalidade e equações de Yule–Walker", "Teorema de decomposição de Wold e previsão", "Densidade espectral e filtros no domínio da frequência", "Aplicação: memória e sazonalidade do IPCA"]
       - id: EST-D03
         titulo: "Martingais"
         nivel: D
         prereq: [EST-M02]
-        leituras: [durrett2019, shreve2004]
-        topicos: ["Filtrações e tempos de parada", "Martingais em tempo discreto", "Teorema da parada opcional", "Convergência de martingais", "TCL para diferenças de martingal"]
+        status: rascunho
+        leituras: [durrett2019, shreve2004, williams1991]
+        topicos: ["Filtrações e tempos de parada", "Martingais, submartingais e a decomposição de Doob", "Transformadas de martingal: não se vence um jogo justo", "Teorema da parada opcional e identidades de Wald", "Desigualdades maximais de Doob", "Cruzamentos e convergência de martingais", "Integrabilidade uniforme, martingais de Lévy e a lei 0–1", "Desigualdade de Azuma–Hoeffding", "TCL para diferenças de martingal", "Aplicação: o câmbio é um martingal?"]
       - id: EST-D04
         titulo: "Movimento browniano e cálculo de Itô"
         nivel: D
         prereq: [EST-D03]
-        leituras: [shreve2004, oksendal2003]
-        topicos: ["Movimento browniano", "Integral de Itô", "Lema de Itô", "Equações diferenciais estocásticas", "Mudança de medida e Girsanov"]
+        status: rascunho
+        leituras: [shreve2004, oksendal2003, morters2010]
+        topicos: ["Movimento browniano: definição e construção de Lévy", "Propriedades das trajetórias: variação quadrática e irregularidade", "Martingais brownianos e o princípio da reflexão", "Integral de Itô", "Lema de Itô", "Equações diferenciais estocásticas: existência, unicidade e exemplos", "Fórmula de Feynman–Kac", "Mudança de medida, Girsanov e a fórmula de Black–Scholes", "Aplicação: a Selic como processo de Ornstein–Uhlenbeck"]
 
   # ---------------------------------------------------------------------------
   - id: CMP

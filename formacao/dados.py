@@ -45,6 +45,7 @@ SERIES: dict[str, int] = {
     "pib_mensal": 4380,      # PIB mensal, valores correntes (R$ milhões)
     "ibcbr": 24363,          # IBC-Br, sem ajuste sazonal
     "ibcbr_dessaz": 24364,   # IBC-Br, com ajuste sazonal
+    "cambio": 1,             # Taxa de câmbio livre, dólar americano (venda), diária — PTAX
 }
 
 JANELA_MAX_ANOS = 9  # a API do SGS recusa consultas com mais de 10 anos de intervalo

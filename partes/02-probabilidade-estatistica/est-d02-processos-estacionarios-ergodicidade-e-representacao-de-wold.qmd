@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Doutorado]{.nivel .nivel-D} · [planejado]{.status} · `EST-D02`
+[Doutorado]{.nivel .nivel-D} · [rascunho]{.status} · `EST-D02`
 
 ::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-est-m03 (*Modos de convergência e teoremas-limite*); @sec-mat-d04 (*Espaços de funções e operadores*)
@@ -12,16 +12,880 @@
 **Pré-requisitos:** @sec-est-m03 (*Modos de convergência e teoremas-limite*); *Espaços de funções e operadores* (MAT-D04)
 :::
 
-**Leituras principais:** @hamilton1994, @hansen2022
+**Leituras principais:** @hamilton1994, @hansen2022, @brockwell1991
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-est-d02-motivacao}
 
-1. Estacionariedade forte e fraca
-2. Ergodicidade e LGN para dependência
-3. Processos lineares
-4. Teorema de Wold
-5. Densidade espectral
+Em séries temporais, observa-se **uma única realização** do processo: uma trajetória do PIB, da inflação, dos juros. Não há como repetir a história do Brasil mil vezes e tirar médias entre as repetições. Para aprender algo sobre $\E[X_t]$ ou $\Cov(X_t, X_{t+h})$, é preciso fazer médias **ao longo do tempo** — e duas condições tornam isso legítimo.
+
+1. **Estacionariedade.** Os momentos (ou toda a distribuição) não mudam com o tempo; só assim "a média" é um número a estimar, e não uma sequência de números diferentes.
+2. **Ergodicidade.** As médias temporais convergem para as esperanças. Sem ela, uma trajetória pode ficar presa numa parte do espaço de estados: se o nível de uma série é sorteado uma vez e nunca mais muda, nenhuma quantidade de dados revela a média entre as trajetórias.
+
+Com essas duas condições, a lei dos grandes números do @sec-est-m03, provada para observações independentes, se estende a observações dependentes. O capítulo prova duas versões: a **lei em média quadrática**, que usa só a função de autocovariância, e o **teorema ergódico de Birkhoff**, que vale para qualquer função integrável de um processo estritamente estacionário e ergódico.
+
+A segunda metade do capítulo trata da estrutura linear dos processos estacionários. O **teorema de Wold** diz que todo processo fracamente estacionário (sem componente determinística) é uma média móvel infinita dos seus próprios erros de previsão: $X_t = \sum_{j \geq 0}\psi_j\varepsilon_{t-j}$. Essa é a justificativa dos modelos ARMA, dos VARs e das funções de resposta a impulso. A **densidade espectral** decompõe a variância por frequência — ciclos longos, ciclos de negócios, sazonalidade —, e seu valor na frequência zero é a **variância de longo prazo**, que governa a incerteza das médias amostrais e está por trás dos erros padrão robustos à autocorrelação.
+
+O capítulo desenvolve:
+
+1. processos estocásticos, estacionariedade forte e fraca e a função de autocovariância;
+2. a lei dos grandes números em média quadrática e a variância de longo prazo;
+3. transformações que preservam medida, ergodicidade e o teorema de Birkhoff;
+4. processos lineares, filtros e os modelos AR e ARMA;
+5. o teorema de Wold e a previsão linear;
+6. a densidade espectral e o efeito dos filtros no domínio da frequência.
+
+## Processos estacionários {#sec-est-d02-estacionarios}
+
+Um **processo estocástico** em tempo discreto é uma família $(X_t)_{t \in \Z}$ de variáveis aleatórias num mesmo espaço de probabilidade. Suas **distribuições finito-dimensionais** são as leis dos vetores $(X_{t_1}, \dots, X_{t_k})$. Pelo teorema de extensão de Kolmogorov (admitido no @sec-est-m01), uma família consistente de distribuições finito-dimensionais determina a lei do processo inteiro, como uma probabilidade em $\R^{\Z}$.
+
+::: {#def-est-d02-estacionariedade}
+## Estacionariedade forte e fraca
+(a) $(X_t)$ é **estritamente estacionário** se, para todos $k$, $t_1, \dots, t_k$ e $h$, os vetores $(X_{t_1+h}, \dots, X_{t_k+h})$ e $(X_{t_1}, \dots, X_{t_k})$ têm a mesma distribuição.
+(b) $(X_t)$ é **fracamente estacionário** (ou estacionário em covariância) se $\E[X_t^2] < \infty$, $\E[X_t] = \mu$ não depende de $t$ e $\Cov(X_t, X_{t+h}) = \gamma(h)$ depende apenas de $h$. A função $\gamma$ é a **função de autocovariância**, e $\rho(h) = \gamma(h)/\gamma(0)$ é a **função de autocorrelação**.
 :::
+
+Um processo estritamente estacionário com segundo momento finito é fracamente estacionário. As recíprocas falham nas duas direções: uma sequência iid de variáveis de Cauchy é estritamente estacionária, mas não tem segundo momento; uma sequência independente com $X_t \sim \Normal(0, 1)$ para $t$ par e $X_t$ uniforme em $[-\sqrt3, \sqrt3]$ para $t$ ímpar tem média zero, variância 1 e covariâncias nulas — é fracamente estacionária —, mas as distribuições marginais mudam com $t$. Para processos **gaussianos**, as duas noções coincidem, porque as distribuições finito-dimensionais são determinadas pelas médias e covariâncias (@thm-est-g03-normal-multivariada).
+
+::: {#exm-est-d02-exemplos}
+## Exemplos
+(a) **Ruído branco.** $(\varepsilon_t) \sim \mathrm{RB}(0, \sigma^2)$ se $\E\varepsilon_t = 0$, $\E\varepsilon_t^2 = \sigma^2$ e $\E[\varepsilon_t\varepsilon_s] = 0$ para $t \neq s$. É mais fraco que iid: um processo GARCH (@sec-ecm-d06) é ruído branco, mas a variância condicional depende do passado.
+
+(b) **MA(1).** $X_t = \varepsilon_t + \theta\varepsilon_{t-1}$ tem $\gamma(0) = \sigma^2(1 + \theta^2)$, $\gamma(\pm1) = \theta\sigma^2$ e $\gamma(h) = 0$ para $\abs h \geq 2$: memória de um período.
+
+(c) **Passeio aleatório.** $X_t = X_{t-1} + \varepsilon_t$ não tem solução estacionária (@exr-est-d02-passeio): $\Var(X_t - X_{t-n}) = n\sigma^2$ cresce sem limite.
+
+(d) **Nível aleatório.** $X_t = Z + \varepsilon_t$, com $Z$ independente de $(\varepsilon_t)$, é estritamente estacionário se $(\varepsilon_t)$ é iid, com $\gamma(h) = \Var Z + \sigma^2\ind{h = 0}$. As covariâncias não decaem.
+
+(e) **Processo harmônico.** $X_t = A\cos(\lambda t) + B\operatorname{sen}(\lambda t)$, com $A, B$ não correlacionadas, de média zero e variância $\sigma^2$, tem $\gamma(h) = \sigma^2[\cos(\lambda t)\cos(\lambda(t + h)) + \operatorname{sen}(\lambda t)\operatorname{sen}(\lambda(t + h))] = \sigma^2\cos(\lambda h)$: é fracamente estacionário, embora cada trajetória seja uma senoide perfeita (@exr-est-d02-harmonico).
+:::
+
+::: {#prp-est-d02-autocovariancia}
+## Propriedades da autocovariância
+Seja $\gamma$ a autocovariância de um processo fracamente estacionário. Então (a) $\gamma(0) \geq 0$; (b) $\abs{\gamma(h)} \leq \gamma(0)$; (c) $\gamma(-h) = \gamma(h)$; (d) $\gamma$ é **positiva semidefinida**: $\sum_{s,t=1}^na_sa_t\gamma(s - t) \geq 0$ para todos $n$ e $a \in \R^n$. Reciprocamente, toda função $\gamma: \Z \to \R$ par e positiva semidefinida é a autocovariância de um processo gaussiano estritamente estacionário.
+:::
+
+::: {.proof}
+Para (a), $\gamma(0) = \Var X_t$. Para (b), pela desigualdade de Cauchy–Schwarz, $\abs{\Cov(X_t, X_{t+h})} \leq \sqrt{\Var X_t\Var X_{t+h}} = \gamma(0)$. Para (c), $\gamma(-h) = \Cov(X_t, X_{t-h}) = \Cov(X_{t-h}, X_t) = \gamma(h)$. Para (d), a soma é $\Var(\sum_ta_tX_t) \geq 0$. Para a recíproca, dados $t_1, \dots, t_k$, a matriz $\Gamma = [\gamma(t_i - t_j)]_{i,j}$ é simétrica e positiva semidefinida, logo existe $\Normal(0, \Gamma)$ (por exemplo, como $\Gamma^{1/2}Z$ com $Z$ normal padrão). Essas distribuições são consistentes — as marginais de uma normal são normais com as submatrizes correspondentes —, e o teorema de Kolmogorov dá um processo com essas distribuições finito-dimensionais. Como $\Gamma$ só depende das diferenças $t_i - t_j$, as distribuições finito-dimensionais são invariantes por translação.
+:::
+
+A **autocovariância amostral** é $\hat\gamma(h) = \frac1n\sum_{t=1}^{n-h}(X_t - \bar X_n)(X_{t+h} - \bar X_n)$. A divisão por $n$, e não por $n - h$, garante que $\hat\gamma$ seja positiva semidefinida (é a autocovariância exata de uma distribuição empírica apropriada) — uma propriedade de que os estimadores de Yule–Walker e de variância de longo prazo precisam.
+
+## A lei dos grandes números em média quadrática {#sec-est-d02-media-quadratica}
+
+::: {#thm-est-d02-media-quadratica}
+## Ergodicidade em média quadrática
+Seja $(X_t)$ fracamente estacionário com média $\mu$ e $\bar X_n = \frac1n\sum_{t=1}^nX_t$. Então:
+
+(a) $\Var(\bar X_n) = \frac1n\sum_{\abs h < n}\big(1 - \frac{\abs h}{n}\big)\gamma(h)$;
+(b) $\bar X_n \to \mu$ em $L^2$ se, e somente se, $\frac1n\sum_{h=0}^{n-1}\gamma(h) \to 0$; em particular, basta que $\gamma(h) \to 0$;
+(c) se $\sum_h\abs{\gamma(h)} < \infty$, então $n\Var(\bar X_n) \to \omega^2 \defeq \sum_{h=-\infty}^{\infty}\gamma(h)$, a **variância de longo prazo**.
+:::
+
+::: {.proof}
+Para (a), $\Var(\sum_{t=1}^nX_t) = \sum_{s,t=1}^n\gamma(t - s)$, e há $n - \abs h$ pares $(s, t)$ com $t - s = h$.
+
+Para (b), seja $c_n = \frac1n\sum_{h=0}^{n-1}\gamma(h)$. *Necessidade:* $\Cov(X_1, \bar X_n) = \frac1n\sum_{t=1}^n\gamma(t - 1) = c_n$, e, por Cauchy–Schwarz, $\abs{c_n} \leq \sqrt{\gamma(0)\Var(\bar X_n)} \to 0$. *Suficiência:* contando separadamente os pares com $s < t$, $s > t$ e $s = t$,
+$$
+\Var\Big(\sum_{t=1}^nX_t\Big) = \sum_{t=1}^n\Big(2\sum_{s=1}^t\gamma(t - s) - \gamma(0)\Big) = \sum_{t=1}^n\big(2t\,c_t - \gamma(0)\big) \leq 2\sum_{t=1}^nt\abs{c_t} .
+$$
+Dado $\varepsilon > 0$, tome $T_\varepsilon$ com $\abs{c_t} < \varepsilon$ para $t > T_\varepsilon$; como $\abs{c_t} \leq \gamma(0)$,
+$$
+\Var(\bar X_n) \leq \frac{2}{n^2}\Big(\gamma(0)\sum_{t \leq T_\varepsilon}t + \varepsilon\sum_{t \leq n}t\Big) = \frac{\gamma(0)T_\varepsilon(T_\varepsilon + 1)}{n^2} + \varepsilon\,\frac{n + 1}{n},
+$$
+e $\limsup_n\Var(\bar X_n) \leq \varepsilon$. Se $\gamma(h) \to 0$, as médias de Cesàro $c_n$ também tendem a zero.
+
+Para (c), $n\Var(\bar X_n) = \sum_h\big(1 - \frac{\abs h}{n}\big)^+\gamma(h)$, e o @thm-est-m01-tcd (para a medida de contagem, com dominação por $\abs{\gamma(h)}$) dá o limite $\sum_h\gamma(h)$.
+:::
+
+A parte (c) é a razão pela qual a dependência importa para a inferência. Num AR(1) com coeficiente $\phi$, $\gamma(h) = \gamma(0)\phi^{\abs h}$ e $\omega^2 = \gamma(0)(1 + \phi)/(1 - \phi)$ (@exr-est-d02-ar1). Com $\phi = 0{,}9$ — uma persistência comum em séries macroeconômicas —, $\omega^2 = 19\gamma(0)$: a média de $n$ observações tem a precisão de $n/19$ observações independentes. O teorema central do limite para dados dependentes tem a forma $\sqrt n(\bar X_n - \mu) \dto \Normal(0, \omega^2)$, sob condições como as do @sec-est-d03 (diferenças de martingal) ou de mistura; estimar $\omega^2$ é o problema dos erros padrão **HAC** (@sec-ecm-g05, @sec-ecm-m02), e a @sec-est-d02-espectral mostra que $\omega^2 = 2\pi f(0)$.
+
+No exemplo do nível aleatório, $c_n \to \Var Z > 0$, e $\bar X_n$ não converge para $\mu$: converge para $Z$ (em $L^2$, pela lei aplicada a $\varepsilon_t$). O processo é estacionário, mas não ergódico.
+
+## Ergodicidade e o teorema de Birkhoff {#sec-est-d02-birkhoff}
+
+A lei em média quadrática trata apenas de médias de $X_t$. Para médias de funções quaisquer — $X_t^2$, $X_tX_{t-1}$, $\ind{X_t > c}$ —, a formulação natural é a da teoria ergódica.
+
+::: {#def-est-d02-ergodico}
+## Transformações que preservam medida e ergodicidade
+Uma transformação mensurável $T: \Omega \to \Omega$ **preserva a medida** se $\Prob(T^{-1}A) = \Prob(A)$ para todo $A \in \mathcal F$. Um evento $A$ é **invariante** se $T^{-1}A = A$; os eventos invariantes formam uma $\sigma$-álgebra $\mathcal I$. A transformação é **ergódica** se $\Prob(A) \in \{0, 1\}$ para todo $A \in \mathcal I$.
+:::
+
+Se $T$ preserva a medida e $f$ é mensurável, $X_t = f \circ T^t$ ($t \geq 0$) é estritamente estacionário, porque $(X_{t_1+h}, \dots, X_{t_k+h}) = (X_{t_1}, \dots, X_{t_k}) \circ T^h$ e $T^h$ preserva a medida. Reciprocamente, todo processo estritamente estacionário é desse tipo: no espaço canônico $\Omega = \R^{\Z}$, com $X_t$ a $t$-ésima coordenada, o **deslocamento** $(\theta\omega)_t = \omega_{t+1}$ preserva a lei do processo exatamente quando o processo é estacionário, e $X_t = X_0 \circ \theta^t$. Um processo estacionário é **ergódico** se o deslocamento for ergódico no seu espaço canônico. Uma função $g$ é $\mathcal I$-mensurável se, e somente se, $g \circ T = g$ (para o "se", note que $\{g > c\}$ é invariante).
+
+::: {#lem-est-d02-maximal}
+## Lema ergódico maximal (Garsia)
+Seja $T$ uma transformação que preserva a medida, $f \in L^1$, $S_0 = 0$, $S_k = \sum_{j=0}^{k-1}f \circ T^j$ e $M_n = \max(S_0, S_1, \dots, S_n)$. Então $\E[f\,\mathbf 1\{M_n > 0\}] \geq 0$.
+:::
+
+::: {.proof}
+Para $0 \leq k \leq n$, $M_n \circ T \geq S_k \circ T$, logo $f + M_n \circ T \geq f + S_k \circ T = S_{k+1}$. Assim, $f \geq S_j - M_n \circ T$ para $j = 1, \dots, n$, isto é, $f \geq \max_{1 \leq j \leq n}S_j - M_n \circ T$. No evento $\{M_n > 0\}$, o máximo não é atingido em $S_0 = 0$, e $\max_{1 \leq j \leq n}S_j = M_n$. Logo
+$$
+\E[f\,\mathbf 1\{M_n > 0\}] \geq \E\big[(M_n - M_n \circ T)\mathbf 1\{M_n > 0\}\big] \geq \E[M_n - M_n \circ T] = 0 .
+$$
+A segunda desigualdade vale porque, em $\{M_n = 0\}$, o integrando $M_n - M_n \circ T = -M_n \circ T$ é não positivo; a igualdade final, porque $M_n$ é integrável ($\abs{M_n} \leq \sum_{j<n}\abs{f \circ T^j}$) e $T$ preserva a medida.
+:::
+
+::: {#thm-est-d02-birkhoff}
+## Teorema ergódico de Birkhoff
+Seja $T$ uma transformação que preserva a medida e $f \in L^1$. Então
+$$
+\frac1n\sum_{j=0}^{n-1}f \circ T^j \to \E[f \mid \mathcal I] \qquad\text{quase certamente e em } L^1 .
+$$
+Se $T$ é ergódica, o limite é a constante $\E[f]$. Em termos de processos: se $(X_t)$ é estritamente estacionário e ergódico e $\E\abs{g(X_0, X_{-1}, \dots)} < \infty$, então $\frac1n\sum_{t=1}^ng(X_t, X_{t-1}, \dots) \to \E[g(X_0, X_{-1}, \dots)]$ quase certamente.
+:::
+
+::: {.proof}
+*Existência do limite.* Sejam $\bar f = \limsup_nS_n/n$ e $\underline f = \liminf_nS_n/n$. Como $S_n \circ T = S_{n+1} - f$, temos $\frac{S_n \circ T}{n} = \frac{n+1}{n}\frac{S_{n+1}}{n+1} - \frac fn$, e portanto $\bar f \circ T = \bar f$ e $\underline f \circ T = \underline f$: as duas funções são invariantes. Para racionais $a < b$, seja $D = \{\underline f < a < b < \bar f\}$, um evento invariante. Seja $g = (f - b)\mathbf 1_D$. Como $D$ é invariante, $\mathbf 1_D \circ T^j = \mathbf 1_D$, e as somas parciais de $g$ são $S^g_k = \mathbf 1_D(S_k - kb)$. Fora de $D$, elas são nulas; em $D$, como $\limsup S_k/k > b$, alguma $S^g_k$ é positiva. Logo $\{\max_{k \leq n}S^g_k > 0\} \uparrow D$, e o @lem-est-d02-maximal aplicado a $g$, com o @thm-est-m01-tcd ($\abs g \leq \abs f + \abs b$), dá $\E[(f - b)\mathbf 1_D] \geq 0$. O mesmo argumento com $g' = (a - f)\mathbf 1_D$, cujas somas parciais são positivas em $D$ porque $\liminf S_k/k < a$, dá $\E[(a - f)\mathbf 1_D] \geq 0$. Somando, $(a - b)\Prob(D) \geq 0$, logo $\Prob(D) = 0$. Unindo sobre os racionais, $\underline f = \bar f$ quase certamente: $S_n/n$ converge para um limite $f^* \in [-\infty, \infty]$. Pelo @lem-est-m01-fatou, $\E\abs{f^*} \leq \liminf_n\E\abs{S_n}/n \leq \E\abs f < \infty$.
+
+*Convergência em $L^1$.* Se $f$ é limitada, $\abs{S_n/n} \leq \sup\abs f$, e o @thm-est-m01-tcd dá a convergência em $L^1$. Para $f \in L^1$ qualquer e $\varepsilon > 0$, seja $h = f\,\mathbf 1\{\abs f \leq M\}$ com $\E\abs{f - h} < \varepsilon$. Pela preservação da medida, $\E\abs{S_n(f)/n - S_n(h)/n} \leq \frac1n\sum_{j<n}\E\abs{(f - h) \circ T^j} = \E\abs{f - h} < \varepsilon$ para todo $n$. Como $S_n(h)/n$ é de Cauchy em $L^1$, $S_n(f)/n$ também é (a menos de $2\varepsilon$, para todo $\varepsilon$); seu limite em $L^1$ coincide com o limite quase certo $f^*$ (@thm-est-m02-riesz-fischer).
+
+*Identificação do limite.* $f^*$ é invariante, logo $\mathcal I$-mensurável. Para $A \in \mathcal I$, $\E[(f \circ T^j)\mathbf 1_A] = \E[(f\mathbf 1_A) \circ T^j] = \E[f\mathbf 1_A]$, logo $\E[(S_n/n)\mathbf 1_A] = \E[f\mathbf 1_A]$ para todo $n$; passando ao limite em $L^1$, $\E[f^*\mathbf 1_A] = \E[f\mathbf 1_A]$. Pela @def-est-m02-esperanca-condicional, $f^* = \E[f \mid \mathcal I]$. Se $T$ é ergódica, toda função $\mathcal I$-mensurável é constante quase certamente, e $\E[f \mid \mathcal I] = \E f$.
+
+*Processos.* No espaço canônico, aplique o resultado a $f(\omega) = g(\omega_0, \omega_{-1}, \dots)$ e ao deslocamento $\theta$, observando que $f \circ \theta^t = g(X_t, X_{t-1}, \dots)$.
+:::
+
+A lei forte do @sec-est-m03 é um caso particular, porque **sequências iid são ergódicas**.
+
+::: {#prp-est-d02-iid}
+## Sequências iid são ergódicas
+Se $(X_t)_{t \in \Z}$ é iid, o deslocamento no espaço canônico é ergódico.
+:::
+
+::: {.proof}
+Seja $\mathcal A_0 = \bigcup_k\sigma(X_{-k}, \dots, X_k)$, uma álgebra que gera $\mathcal F$. A família dos eventos $A \in \mathcal F$ que podem ser aproximados por eventos de $\mathcal A_0$ — para todo $\varepsilon$, existe $B \in \mathcal A_0$ com $\Prob(A \,\triangle\, B) < \varepsilon$ — contém $\mathcal A_0$ e é fechada para complementos e uniões enumeráveis disjuntas (aproxime uma união finita suficientemente grande, peça a peça); pelo @thm-est-m01-pi-lambda, ela é $\mathcal F$. Seja $A$ invariante e $A_k \in \sigma(X_{-k}, \dots, X_k)$ com $\Prob(A \,\triangle\, A_k) \to 0$. Para $m > 2k$, $\theta^{-m}A_k$ depende das coordenadas $m - k, \dots, m + k$, disjuntas de $-k, \dots, k$, logo é independente de $A_k$; e $\Prob(\theta^{-m}A \,\triangle\, \theta^{-m}A_k) = \Prob(A \,\triangle\, A_k)$. Como $A = \theta^{-m}A$,
+$$
+\abs{\Prob(A) - \Prob(A_k)^2} = \abs{\Prob(A \cap \theta^{-m}A) - \Prob(A_k \cap \theta^{-m}A_k)} \leq 2\Prob(A \,\triangle\, A_k) \to 0 .
+$$
+Logo $\Prob(A) = \Prob(A)^2$, isto é, $\Prob(A) \in \{0, 1\}$.
+:::
+
+O argumento usa apenas que eventos muito afastados no tempo são aproximadamente independentes. Isso motiva a definição: o processo é **misturador** se $\Prob(A \cap \theta^{-m}B) \to \Prob(A)\Prob(B)$ para todos os eventos $A, B$. Um processo misturador é ergódico (tome $A = B$ invariante: $\Prob(A) = \Prob(A)^2$). Admitimos dois fatos: um processo gaussiano estacionário com $\gamma(h) \to 0$ é misturador; e uma cadeia de Markov estacionária, irredutível e aperiódica num espaço finito também é (@sec-est-d01). Duas consequências práticas do @thm-est-d02-birkhoff:
+
+- **Funções de processos ergódicos são ergódicas.** Se $(X_t)$ é estacionário e ergódico e $Y_t = g(X_t, X_{t-1}, \dots)$, com a mesma $g$ para todo $t$, então $(Y_t)$ é estacionário e ergódico: um evento invariante para $Y$ é a imagem inversa de um evento invariante para $X$. Em particular, os produtos $X_tX_{t-h}$ formam um processo ergódico, e **as autocovariâncias amostrais são consistentes**: $\hat\gamma(h) \to \gamma(h)$ quase certamente, se $\E X_t^2 < \infty$.
+- **Processos lineares em choques iid são ergódicos.** $X_t = \sum_j\psi_j\varepsilon_{t-j}$ é uma função do processo iid $(\varepsilon_t)$ (@prp-est-d02-iid).
+
+No exemplo do nível aleatório, o evento $\{\lim\bar X_n > c\} = \{Z > c\}$ é invariante e tem probabilidade estritamente entre 0 e 1: o processo não é ergódico, e o limite das médias é $\E[X_t \mid \mathcal I] = Z$, como diz o teorema. O primeiro interativo mostra essa diferença.
+
+## Processos lineares e modelos ARMA {#sec-est-d02-lineares}
+
+::: {#prp-est-d02-filtros}
+## Filtros lineares
+(a) Seja $(\varepsilon_t) \sim \mathrm{RB}(0, \sigma^2)$ e $(\psi_j)_{j \in \Z}$ com $\sum_j\psi_j^2 < \infty$. A série $X_t = \sum_j\psi_j\varepsilon_{t-j}$ converge em $L^2$, $(X_t)$ é fracamente estacionário com média zero e
+$$
+\gamma_X(h) = \sigma^2\sum_j\psi_j\psi_{j+h} .
+$$ {#eq-est-d02-gamma-linear}
+(b) Seja $(X_t)$ fracamente estacionário e $(a_j)$ com $\sum_j\abs{a_j} < \infty$. A série $Y_t = \sum_ja_jX_{t-j}$ converge em $L^2$ e quase certamente, $(Y_t)$ é fracamente estacionário e $\gamma_Y(h) = \sum_j\sum_ka_ja_k\gamma_X(h + j - k)$.
+(c) Aplicar sucessivamente os filtros $(a_j)$ e $(b_j)$, ambos absolutamente somáveis, equivale a aplicar o filtro $c_m = \sum_ja_jb_{m-j}$.
+:::
+
+::: {.proof}
+Para (a), as somas parciais são de Cauchy em $L^2$: pela ortogonalidade, $\E\big(\sum_{m < \abs j \leq n}\psi_j\varepsilon_{t-j}\big)^2 = \sigma^2\sum_{m < \abs j \leq n}\psi_j^2 \to 0$; pelo @thm-est-m02-riesz-fischer, a série converge em $L^2$. Média e covariâncias são contínuas em $L^2$, logo podem ser calculadas como limites das somas parciais: $\E[X_tX_{t+h}] = \sum_j\sum_k\psi_j\psi_k\E[\varepsilon_{t-j}\varepsilon_{t+h-k}]$, e só os termos com $k = j + h$ sobrevivem.
+
+Para (b), $\norm{X_t}_2 = (\gamma(0) + \mu^2)^{1/2}$ não depende de $t$, e $\sum_j\abs{a_j}\norm{X_{t-j}}_2 < \infty$: a série é absolutamente convergente em $L^2$, logo convergente (@thm-mat-m10-series). Além disso, $\E\sum_j\abs{a_j}\abs{X_{t-j}} < \infty$, de modo que a série converge absolutamente quase certamente (@thm-est-m01-tcm), para o mesmo limite. A fórmula de $\gamma_Y$ sai da continuidade do produto interno, e não depende de $t$.
+
+Para (c), $\sum_ka_k\sum_jb_jX_{t-k-j} = \sum_m\big(\sum_ka_kb_{m-k}\big)X_{t-m}$, rearranjo válido porque a série dupla é absolutamente convergente em $L^2$ ($\sum_{k,j}\abs{a_k}\abs{b_j} < \infty$).
+:::
+
+O filtro é **causal** se $\psi_j = 0$ para $j < 0$: $X_t$ depende apenas dos choques presentes e passados. Com o **operador de defasagem** $\Lag X_t = X_{t-1}$, um filtro se escreve $\psi(\Lag) = \sum_j\psi_j\Lag^j$, e a parte (c) diz que a composição de filtros corresponde ao produto das séries de potências: $a(\Lag)b(\Lag) = c(\Lag)$ com $c(z) = a(z)b(z)$.
+
+::: {#thm-est-d02-ar}
+## Processos AR causais
+Seja $(\varepsilon_t) \sim \mathrm{RB}(0, \sigma^2)$ e $\phi(z) = 1 - \phi_1z - \dots - \phi_pz^p$ com todas as raízes fora do círculo unitário ($\phi(z) \neq 0$ para $\abs z \leq 1$). A equação $\phi(\Lag)X_t = \varepsilon_t$, isto é,
+$$
+X_t = \phi_1X_{t-1} + \dots + \phi_pX_{t-p} + \varepsilon_t,
+$$
+tem uma única solução fracamente estacionária, $X_t = \sum_{j \geq 0}\psi_j\varepsilon_{t-j}$, em que $\psi_0 = 1$, $\psi_j = \phi_1\psi_{j-1} + \dots + \phi_p\psi_{j-p}$ para $j \geq 1$ (com $\psi_j = 0$ para $j < 0$), e $\abs{\psi_j} \leq C\,r^j$ para alguns $C > 0$ e $r \in (0, 1)$.
+:::
+
+::: {.proof}
+Fatore $\phi(z) = \prod_{k=1}^p(1 - z/z_k)$, em que $z_1, \dots, z_p$ são as raízes (complexas, possivelmente repetidas), todas com $\abs{z_k} > 1$. Para $\abs z \leq 1$, $1/(1 - z/z_k) = \sum_{j \geq 0}z_k^{-j}z^j$, com coeficientes de módulo $\abs{z_k}^{-j}$. O produto de Cauchy de $p$ dessas séries é uma série $\psi(z) = \sum_j\psi_jz^j$ com $\abs{\psi_j} \leq (j + 1)^{p-1}\bar r^j$, em que $\bar r = \max_k\abs{z_k}^{-1} < 1$; para $r \in (\bar r, 1)$, $(j + 1)^{p-1}\bar r^j \leq Cr^j$. Como $\phi(z)\psi(z) = 1$, igualar coeficientes dá $\psi_0 = 1$ e a recursão; em particular, os $\psi_j$ são reais. Seja $X_t = \psi(\Lag)\varepsilon_t$, fracamente estacionário pela @prp-est-d02-filtros (a). Pela parte (c), $\phi(\Lag)X_t = (\phi\psi)(\Lag)\varepsilon_t = \varepsilon_t$. Se $Y$ é outra solução estacionária, aplicando o filtro $\psi(\Lag)$, absolutamente somável, à equação $\phi(\Lag)Y_t = \varepsilon_t$, obtemos $Y_t = (\psi\phi)(\Lag)Y_t = \psi(\Lag)\varepsilon_t = X_t$.
+:::
+
+A condição sobre as raízes de $\phi(z)$ é a condição de estabilidade do @sec-mat-g08 escrita ao contrário: as raízes da equação característica $\lambda^p - \phi_1\lambda^{p-1} - \dots - \phi_p = 0$ são os inversos $1/z_k$, que devem estar **dentro** do círculo unitário; para $p = 2$, é o triângulo de estabilidade do @thm-mat-g08-triangulo. Quando há raízes complexas, os coeficientes $\psi_j$ oscilam amortecidamente — **pseudociclos**. Para o AR(1), o caso $\abs\phi > 1$ tem a solução estacionária $X_t = -\sum_{j \geq 1}\phi^{-j}\varepsilon_{t+j}$, que depende dos choques **futuros** (não causal), e o caso $\abs\phi = 1$ não tem solução estacionária.
+
+::: {#prp-est-d02-yule-walker}
+## Equações de Yule–Walker
+Para o AR($p$) causal do @thm-est-d02-ar,
+$$
+\gamma(h) = \phi_1\gamma(h - 1) + \dots + \phi_p\gamma(h - p) \quad (h \geq 1), \qquad \gamma(0) = \phi_1\gamma(1) + \dots + \phi_p\gamma(p) + \sigma^2 .
+$$
+:::
+
+::: {.proof}
+Multiplique a equação $X_t = \sum_k\phi_kX_{t-k} + \varepsilon_t$ por $X_{t-h}$ e tome esperanças. Pela causalidade, $X_{t-h}$ é limite em $L^2$ de combinações de $\varepsilon_s$ com $s \leq t - h$, logo $\E[\varepsilon_tX_{t-h}] = 0$ para $h \geq 1$ e $\E[\varepsilon_tX_t] = \psi_0\sigma^2 = \sigma^2$.
+:::
+
+As equações para $h = 1, \dots, p$ formam um sistema linear $\Gamma_p\phi = \gamma_p$, com $\Gamma_p = [\gamma(i - j)]_{i,j \leq p}$. Trocando $\gamma$ por $\hat\gamma$, obtém-se o **estimador de Yule–Walker**, consistente quando o processo é ergódico (pelo corolário do @thm-est-d02-birkhoff); como $\hat\gamma$ é positiva semidefinida, o AR estimado é sempre causal. A recursão das equações para $h > p$ mostra que a autocorrelação de um AR decai geometricamente, enquanto a de um MA($q$) se anula depois de $q$ defasagens.
+
+Um processo **ARMA($p, q$)** satisfaz $\phi(\Lag)X_t = \theta(\Lag)\varepsilon_t$, com $\theta(z) = 1 + \theta_1z + \dots + \theta_qz^q$. Pelo mesmo argumento, se as raízes de $\phi$ estão fora do círculo unitário, $X_t = \psi(\Lag)\varepsilon_t$ com $\psi(z) = \theta(z)/\phi(z)$. Se as raízes de $\theta$ também estão fora do círculo, o processo é **invertível**: $\varepsilon_t = (\phi/\theta)(\Lag)X_t$, e os choques podem ser recuperados do presente e do passado de $X$. Um MA(1) com $\abs\theta > 1$ tem exatamente as mesmas autocovariâncias que o MA(1) com coeficiente $1/\theta$ e variância $\theta^2\sigma^2$ (@exr-est-d02-ma1): os momentos de segunda ordem não distinguem as duas representações, e é preciso uma convenção. O teorema de Wold escolhe a invertível.
+
+## O teorema de Wold {#sec-est-d02-wold}
+
+Seja $(X_t)$ fracamente estacionário com média zero, visto como uma sequência de vetores no espaço de Hilbert $L^2(\Prob)$ (@sec-est-m02). Sejam
+$$
+\mathcal H_t = \overline{\operatorname{span}}\{X_s : s \leq t\}, \qquad \mathcal H_{-\infty} = \bigcap_t\mathcal H_t,
+$$
+o fecho em $L^2$ das combinações lineares do passado até $t$ e o **passado remoto**. Seja $P_{t-1}$ a projeção ortogonal sobre $\mathcal H_{t-1}$ (@thm-mat-m10-projecao): $P_{t-1}X_t$ é a **melhor previsão linear** de $X_t$ dado o passado infinito, e
+$$
+\varepsilon_t = X_t - P_{t-1}X_t
+$$
+é a **inovação**, o erro de previsão um passo à frente.
+
+A estacionariedade se traduz numa simetria do espaço de Hilbert. Seja $\mathcal H$ o fecho do espaço gerado por todos os $X_s$. A aplicação $U\big(\sum_sa_sX_s\big) = \sum_sa_sX_{s+1}$ (somas finitas) preserva produtos internos, porque $\E[X_sX_r] = \gamma(s - r)$ só depende da diferença; em particular, ela é bem definida (se $\sum_sa_sX_s = 0$, então $\norm{\sum_sa_sX_{s+1}} = 0$) e se estende por continuidade a um operador linear $U: \mathcal H \to \mathcal H$ que preserva produtos internos e é sobrejetivo. Ele leva $\mathcal H_t$ em $\mathcal H_{t+1}$ e, portanto, comuta com as projeções: $U(P_{t-1}y) = P_t(Uy)$. Logo $\varepsilon_{t+1} = U\varepsilon_t$, e todas as quantidades de segunda ordem — $\E\varepsilon_t^2$, $\E[X_t\varepsilon_{t-j}]$ — não dependem de $t$.
+
+::: {#thm-est-d02-wold}
+## Decomposição de Wold
+Seja $(X_t)$ fracamente estacionário, com média zero e $\sigma^2 = \E[\varepsilon_t^2] > 0$. Então
+$$
+X_t = \sum_{j=0}^\infty\psi_j\varepsilon_{t-j} + V_t,
+$$ {#eq-est-d02-wold}
+em que:
+
+(a) $(\varepsilon_t) \sim \mathrm{RB}(0, \sigma^2)$, com $\varepsilon_t \in \mathcal H_t$ e $\varepsilon_t \perp \mathcal H_{t-1}$;
+(b) $\psi_0 = 1$, $\psi_j = \E[X_t\varepsilon_{t-j}]/\sigma^2$ não depende de $t$, e $\sum_j\psi_j^2 < \infty$;
+(c) $V_t \in \mathcal H_{-\infty}$ e $\E[V_t\varepsilon_s] = 0$ para todos $s, t$: a parte $V_t$ é **determinística**, perfeitamente previsível por combinações lineares do passado remoto.
+:::
+
+::: {.proof}
+Para (a): $X_t \in \mathcal H_t$ e $P_{t-1}X_t \in \mathcal H_{t-1} \subseteq \mathcal H_t$, logo $\varepsilon_t \in \mathcal H_t$; pelo @cor-mat-m10-subespaco, $\varepsilon_t \perp \mathcal H_{t-1}$. Para $s < t$, $\varepsilon_s \in \mathcal H_s \subseteq \mathcal H_{t-1}$, logo $\E[\varepsilon_t\varepsilon_s] = 0$. Os elementos de $\mathcal H$ têm média zero (a esperança é contínua em $L^2$), e a variância é constante pela observação sobre $U$.
+
+Para (b): os vetores $e_j = \varepsilon_{t-j}/\sigma$, $j \geq 0$, são ortonormais. Seja $\mathcal M_t$ o fecho do espaço que eles geram. Pela @prp-mat-m10-ortonormal aplicada às somas parciais, $\sum_{j \leq n}\inner{X_t}{e_j}^2 \leq \norm{X_t}^2$ para todo $n$ (desigualdade de Bessel); logo $\sum_j\inner{X_t}{e_j}^2 < \infty$, e a série $u = \sum_j\inner{X_t}{e_j}e_j$ é de Cauchy, portanto convergente. Para cada $j$, $\inner{X_t - u}{e_j} = 0$, logo $X_t - u \perp \mathcal M_t$, e $u$ é a projeção de $X_t$ sobre $\mathcal M_t$ (@cor-mat-m10-subespaco (a)). Escrevendo $\psi_j = \inner{X_t}{\varepsilon_{t-j}}/\sigma^2$, temos $u = \sum_j\psi_j\varepsilon_{t-j}$ e $\sigma^2\sum_j\psi_j^2 \leq \gamma(0)$. Além disso, $\psi_0 = \inner{\varepsilon_t + P_{t-1}X_t}{\varepsilon_t}/\sigma^2 = 1$, porque $P_{t-1}X_t \perp \varepsilon_t$. Os $\psi_j$ não dependem de $t$ pela observação sobre $U$.
+
+Para (c): $V_t = X_t - u \in \mathcal H_t$ e $V_t \perp \mathcal M_t$, isto é, $\E[V_t\varepsilon_s] = 0$ para $s \leq t$; para $s > t$, $\varepsilon_s \perp \mathcal H_{s-1} \supseteq \mathcal H_t \ni V_t$. Resta mostrar que $V_t \in \mathcal H_{t-k}$ para todo $k$. Todo $y \in \mathcal H_t$ se escreve $y = h + c\,\varepsilon_t$ com $h \in \mathcal H_{t-1}$: o subespaço $\mathcal H_{t-1} + \operatorname{span}\{\varepsilon_t\} = \mathcal H_{t-1} + \operatorname{span}\{X_t\}$ é fechado (soma de um subespaço fechado com uma reta ortogonal a ele) e contém todos os $X_s$, $s \leq t$, logo é $\mathcal H_t$. Como $V_t \perp \varepsilon_t$, o coeficiente $c$ de $V_t$ é zero, e $V_t \in \mathcal H_{t-1}$. Como também $V_t \perp \varepsilon_{t-1}$, o mesmo argumento com $\mathcal H_{t-1} = \mathcal H_{t-2} + \operatorname{span}\{\varepsilon_{t-1}\}$ dá $V_t \in \mathcal H_{t-2}$, e por indução $V_t \in \mathcal H_{t-k}$ para todo $k$.
+:::
+
+O processo é **puramente não determinístico** (ou regular) se $\mathcal H_{-\infty} = \{0\}$; então $V_t = 0$, e $X_t = \sum_{j \geq 0}\psi_j\varepsilon_{t-j}$ é uma **média móvel infinita nas suas inovações**. Os processos ARMA causais são desse tipo; o processo harmônico, no extremo oposto, é inteiramente determinístico (@exr-est-d02-harmonico). Três observações evitam interpretações erradas.
+
+- **As inovações de Wold são erros de previsão linear.** Elas são não correlacionadas, mas não necessariamente independentes, nem diferenças de martingal; a decomposição só envolve segundos momentos, e dependências não lineares (como volatilidade condicional) ficam invisíveis para ela.
+- **A representação de Wold é a fundamental.** Por construção, $\varepsilon_t \in \mathcal H_t$: os choques podem ser recuperados da história observada. Choques estruturais de um modelo econômico — um choque de notícias sobre a produtividade futura, por exemplo — podem não ter essa propriedade (não fundamentalidade), e então as respostas a impulso de Wold não são as estruturais. É o problema da identificação do @sec-ecm-d01.
+- **Wold justifica a modelagem ARMA.** Toda autocovariância regular é a de um MA($\infty$); os modelos ARMA aproximam a função $\psi(z)$ por uma razão de polinômios com poucos parâmetros.
+
+::: {#prp-est-d02-previsao}
+## Previsão a partir da representação de Wold
+Seja $(X_t)$ puramente não determinístico. A melhor previsão linear de $X_{t+h}$ dado $\mathcal H_t$ é $\hat X_{t+h \mid t} = \sum_{j \geq h}\psi_j\varepsilon_{t+h-j}$, com erro quadrático médio $\sigma^2\sum_{j=0}^{h-1}\psi_j^2$, que cresce para $\gamma(0)$ quando $h \to \infty$.
+:::
+
+::: {.proof}
+Divida $X_{t+h} = \sum_{j<h}\psi_j\varepsilon_{t+h-j} + \sum_{j \geq h}\psi_j\varepsilon_{t+h-j}$. A segunda soma está em $\mathcal H_t$; cada termo da primeira envolve $\varepsilon_s$ com $s > t$, ortogonal a $\mathcal H_{s-1} \supseteq \mathcal H_t$. Pelo @cor-mat-m10-subespaco (a), a segunda soma é a projeção, e o erro é a primeira, cuja variância é $\sigma^2\sum_{j<h}\psi_j^2$. Pela @eq-est-d02-gamma-linear com $h = 0$, $\sigma^2\sum_j\psi_j^2 = \gamma(0)$.
+:::
+
+## Densidade espectral {#sec-est-d02-espectral}
+
+::: {#thm-est-d02-espectral}
+## Densidade espectral
+Seja $(X_t)$ fracamente estacionário com $\sum_h\abs{\gamma(h)} < \infty$, e
+$$
+f(\omega) = \frac{1}{2\pi}\sum_{h=-\infty}^{\infty}\gamma(h)e^{-i\omega h} = \frac{1}{2\pi}\Big(\gamma(0) + 2\sum_{h \geq 1}\gamma(h)\cos(\omega h)\Big), \qquad \omega \in [-\pi, \pi] .
+$$ {#eq-est-d02-espectral}
+Então (a) $f$ é contínua, par e $f(\omega) \geq 0$; (b) $\gamma(h) = \int_{-\pi}^{\pi}e^{i\omega h}f(\omega)\,\dd\omega$ para todo $h$; em particular, $\gamma(0) = \int_{-\pi}^\pi f(\omega)\,\dd\omega$; (c) a variância de longo prazo é $\omega^2 = 2\pi f(0)$.
+:::
+
+::: {.proof}
+Para (a), a série converge absoluta e uniformemente em $\omega$ (dominada por $\sum\abs{\gamma(h)}$), logo $f$ é contínua; é real e par porque $\gamma$ é par. Para a positividade, seja $I_n(\omega) = \frac{1}{2\pi n}\E\big\lvert\sum_{t=1}^n(X_t - \mu)e^{-i\omega t}\big\rvert^2 \geq 0$. Expandindo o quadrado do módulo,
+$$
+I_n(\omega) = \frac{1}{2\pi n}\sum_{s,t=1}^n\gamma(t - s)e^{-i\omega(t - s)} = \frac{1}{2\pi}\sum_{\abs h < n}\Big(1 - \frac{\abs h}{n}\Big)\gamma(h)e^{-i\omega h} \to f(\omega),
+$$
+pelo @thm-est-m01-tcd, como na prova do @thm-est-d02-media-quadratica (c); logo $f(\omega) \geq 0$. Para (b), a convergência uniforme permite integrar termo a termo, e $\int_{-\pi}^\pi e^{i\omega m}\,\dd\omega = 2\pi\ind{m = 0}$ para inteiros $m$:
+$$
+\int_{-\pi}^\pi e^{i\omega h}f(\omega)\,\dd\omega = \frac{1}{2\pi}\sum_k\gamma(k)\int_{-\pi}^\pi e^{i\omega(h - k)}\,\dd\omega = \gamma(h) .
+$$
+A parte (c) é a @eq-est-d02-espectral com $\omega = 0$.
+:::
+
+A densidade espectral decompõe a variância por frequência: $f(\omega)\,\dd\omega$ é a contribuição dos ciclos com frequência em $[\omega, \omega + \dd\omega]$, isto é, com período $2\pi/\omega$. Em dados trimestrais, os ciclos de negócios — de 6 a 32 trimestres, na convenção de Burns e Mitchell — correspondem a $\omega \in [2\pi/32, 2\pi/6]$; em dados mensais, a sazonalidade aparece como picos em $\omega = 2\pi k/12$. O ruído branco tem espectro plano, $f = \sigma^2/(2\pi)$ (daí o nome); um AR(1) com $\phi > 0$ concentra a variância nas baixas frequências, a "forma espectral típica" das séries macroeconômicas. Mais geralmente, toda função $\gamma$ positiva semidefinida tem uma **medida espectral** $F$ com $\gamma(h) = \int e^{i\omega h}\,\dd F(\omega)$ (teorema de Herglotz), e todo processo estacionário tem uma representação $X_t = \int e^{i\omega t}\,\dd Z(\omega)$ como superposição de senoides com amplitudes aleatórias não correlacionadas; admitimos os dois resultados (@brockwell1991).
+
+::: {#prp-est-d02-filtro-espectral}
+## Filtros no domínio da frequência
+Seja $(X_t)$ com $\sum_h\abs{\gamma_X(h)} < \infty$ e densidade espectral $f_X$, e $Y_t = \sum_ja_jX_{t-j}$ com $\sum_j\abs{a_j} < \infty$. Então $(Y_t)$ tem densidade espectral
+$$
+f_Y(\omega) = \abs{A(e^{-i\omega})}^2f_X(\omega), \qquad A(z) = \sum_ja_jz^j .
+$$
+:::
+
+::: {.proof}
+Pela @prp-est-d02-filtros (b), $\gamma_Y(h) = \sum_{j,k}a_ja_k\gamma_X(h + j - k)$, e $\sum_h\abs{\gamma_Y(h)} \leq (\sum_j\abs{a_j})^2\sum_h\abs{\gamma_X(h)} < \infty$. Trocando a ordem das somas (convergência absoluta),
+$$
+f_Y(\omega) = \sum_{j,k}a_ja_ke^{i\omega j}e^{-i\omega k}\,\frac{1}{2\pi}\sum_h\gamma_X(h + j - k)e^{-i\omega(h + j - k)} = A(e^{i\omega})A(e^{-i\omega})f_X(\omega),
+$$
+e $A(e^{i\omega}) = \overline{A(e^{-i\omega})}$ porque os $a_j$ são reais.
+:::
+
+A função $G(\omega) = \abs{A(e^{-i\omega})}$ é o **ganho** do filtro: ele multiplica a amplitude dos componentes de frequência $\omega$. Três consequências:
+
+- **ARMA.** Aplicando a proposição a $\phi(\Lag)X_t = \theta(\Lag)\varepsilon_t$, $f_X(\omega) = \frac{\sigma^2}{2\pi}\frac{\abs{\theta(e^{-i\omega})}^2}{\abs{\phi(e^{-i\omega})}^2}$.
+- **Diferenças.** O filtro $1 - \Lag$ tem $G(\omega)^2 = 2(1 - \cos\omega)$: elimina a frequência zero e amplifica as altas frequências — é por isso que taxas de crescimento parecem tão mais ruidosas que os níveis. A diferença sazonal $1 - \Lag^{12}$ zera todas as frequências sazonais $2\pi k/12$.
+- **Filtro HP.** O componente cíclico do filtro de Hodrick–Prescott (@hodrick1997), na sua versão de amostra infinita, tem ganho $\frac{4\lambda(1 - \cos\omega)^2}{1 + 4\lambda(1 - \cos\omega)^2}$; com $\lambda = 1600$ em dados trimestrais, o ganho vale $1/2$ nos ciclos de cerca de 40 trimestres: o filtro preserva a maior parte dos ciclos mais curtos e remove os mais longos, uma aproximação do filtro passa-banda ideal (laboratório).
+
+O estimador natural de $f$ é o **periodograma**, $\hat I(\omega_k) = \frac{1}{2\pi n}\big\lvert\sum_t(X_t - \bar X)e^{-i\omega_kt}\big\rvert^2$ nas frequências de Fourier $\omega_k = 2\pi k/n$. A prova do @thm-est-d02-espectral mostra que $\E\hat I \to f$, mas a variância do periodograma não tende a zero: cada ordenada é aproximadamente $f(\omega_k)$ vezes uma $\chi^2_2/2$. Suavizá-lo, tirando médias em janelas de frequências vizinhas cuja largura cresce devagar com $n$, dá estimadores consistentes — e o estimador HAC de Newey–West é exatamente uma estimativa suavizada de $2\pi f(0)$.
+
+## Pontes {#sec-est-d02-pontes}
+
+- **Modelos ARMA e previsão (@sec-ecm-m09).** Estimação por máxima verossimilhança e por mínimos quadrados, seleção de ordem, previsão; este capítulo dá a estrutura de segunda ordem e a justificativa (Wold).
+- **Raiz unitária e cointegração (@sec-ecm-m10).** O passeio aleatório é o caso $\phi(1) = 0$, fora do alcance da teoria estacionária; a variância de longo prazo reaparece nas estatísticas de teste.
+- **VARs, identificação estrutural e projeções locais (@sec-ecm-m11, @sec-ecm-d01, @sec-ecm-d02).** A versão multivariada de Wold é a forma reduzida de um VAR; as respostas a impulso estruturais exigem hipóteses adicionais, e a não fundamentalidade é o limite de Wold.
+- **Erros padrão HAC (@sec-ecm-g05, @sec-ecm-m02).** Estimar $\omega^2 = 2\pi f(0)$.
+- **Martingais (@sec-est-d03).** O TCL para dados dependentes, com a variância de longo prazo, e a decomposição de Gordin; o teorema de Birkhoff dá a lei dos grandes números para as variâncias condicionais.
+- **Ciclos de negócios e filtros (@sec-mac-m07).** Os fatos estilizados do RBC são momentos de séries filtradas por HP ou passa-banda; o domínio da frequência diz o que cada filtro preserva.
+- **Previsibilidade de retornos (@sec-fin-m07).** Razões de variância comparam a variância de longo prazo com a de curto prazo.
+
+## Interativo {#sec-est-d02-interativo}
+
+::: {.content-visible when-format="html"}
+**Explorador ARMA(2, 1).** O processo $X_t = \phi_1X_{t-1} + \phi_2X_{t-2} + \varepsilon_t + \theta\varepsilon_{t-1}$, com $\sigma^2 = 1$. O ponto no triângulo de estabilidade indica $(\phi_1, \phi_2)$; abaixo da parábola $\phi_1^2 + 4\phi_2 = 0$, as raízes são complexas e aparecem pseudociclos. Os gráficos mostram a função de autocorrelação, os coeficientes de Wold $\psi_j$ (a resposta a um impulso) e a densidade espectral, com o eixo horizontal no período do ciclo (em número de períodos).
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof f1D02 = controle("φ₁", [-2, 2], {valor: 1.2, passo: 0.02, casas: 2})
+viewof f2D02 = controle("φ₂", [-1, 1], {valor: -0.5, passo: 0.02, casas: 2})
+viewof thD02 = controle("θ", [-1, 1], {valor: 0, passo: 0.05, casas: 2})
+```
+
+```{ojs}
+//| echo: false
+md`${estavelD02 ? `Estacionário e causal. Variância γ(0) = **${fmtD02(gamaD02[0], 2)}**; variância de longo prazo ω² = 2πf(0) = **${fmtD02(lrvD02, 2)}** (razão ω²/γ(0) = ${fmtD02(lrvD02 / gamaD02[0], 2)}).${complexoD02 ? ` Raízes complexas: pseudociclo com período de ${fmtD02(periodoD02, 1)} períodos.` : ""}` : "**Fora do triângulo de estabilidade:** não há solução estacionária causal; os gráficos mostram apenas os coeficientes ψⱼ, que não decaem."}`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 300, height: 260, grid: true,
+  x: {label: "φ₁", domain: [-2, 2]}, y: {label: "φ₂", domain: [-1, 1]},
+  marks: [
+    Plot.line([{x: -2, y: -1}, {x: 0, y: 1}, {x: 2, y: -1}, {x: -2, y: -1}], {x: "x", y: "y", stroke: "#2F5D8A", strokeWidth: 1.5}),
+    Plot.line(d3.range(-2, 2.01, 0.05).map(x => ({x, y: -x * x / 4})), {x: "x", y: "y", stroke: "#9AA5B1", strokeDasharray: "4,3"}),
+    Plot.dot([{x: f1D02, y: f2D02}], {x: "x", y: "y", r: 6, fill: estavelD02 ? "#2E7D5B" : "#8C2F39"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 220, grid: true,
+  x: {label: "defasagem j"}, y: {label: estavelD02 ? "ψⱼ e ρ(j)" : "ψⱼ"},
+  color: {legend: true, domain: ["ψⱼ (resposta ao impulso)", "ρ(j) (autocorrelação)"], range: ["#2F5D8A", "#B7791F"]},
+  marks: [
+    Plot.ruleY([0]),
+    Plot.line(psiD02.slice(0, 31).map((v, j) => ({j, v, s: "ψⱼ (resposta ao impulso)"})), {x: "j", y: "v", stroke: "s", strokeWidth: 2}),
+    ...(estavelD02 ? [Plot.dot(gamaD02.slice(0, 31).map((g, j) => ({j, v: g / gamaD02[0], s: "ρ(j) (autocorrelação)"})), {x: "j", y: "v", fill: "s", r: 3})] : [])
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+estavelD02 ? Plot.plot({
+  width: 640, height: 220, grid: true,
+  x: {label: "período do ciclo (escala log)", type: "log", domain: [2, 200], reverse: true}, y: {label: "densidade espectral", type: "log"},
+  marks: [Plot.line(espD02, {x: "periodo", y: "f", stroke: "#8C2F39", strokeWidth: 2})]
+}) : md``
+```
+
+```{ojs}
+//| echo: false
+fmtD02 = (v, c) => v.toFixed(c).replace(".", ",")
+estavelD02 = Math.abs(f2D02) < 1 && f1D02 + f2D02 < 1 && f2D02 - f1D02 < 1
+complexoD02 = f1D02 * f1D02 + 4 * f2D02 < 0
+periodoD02 = complexoD02 ? 2 * Math.PI / Math.acos(f1D02 / (2 * Math.sqrt(-f2D02))) : NaN
+psiD02 = {
+  const n = 600, psi = [1, f1D02 + thD02]
+  for (let j = 2; j < n; j++) psi.push(f1D02 * psi[j - 1] + f2D02 * psi[j - 2])
+  return psi
+}
+gamaD02 = estavelD02 ? d3.range(31).map(h => d3.sum(d3.range(600 - h), j => psiD02[j] * psiD02[j + h])) : [1]
+lrvD02 = estavelD02 ? (1 + thD02) ** 2 / (1 - f1D02 - f2D02) ** 2 : NaN
+espD02 = d3.range(1, 400).map(k => {
+  const w = Math.PI * k / 400
+  const nr = 1 + 2 * thD02 * Math.cos(w) + thD02 * thD02
+  const re = 1 - f1D02 * Math.cos(w) - f2D02 * Math.cos(2 * w), im = f1D02 * Math.sin(w) + f2D02 * Math.sin(2 * w)
+  return {periodo: 2 * Math.PI / w, f: nr / (re * re + im * im) / (2 * Math.PI)}
+})
+```
+:::
+
+**Ergodicidade e médias temporais.** Cada trajetória é $X_t = Z + u_t$, em que $u_t$ é um AR(1) gaussiano com coeficiente $\rho$ e variância 1, e $Z \sim \Normal(0, \tau^2)$ é sorteado uma vez por trajetória. As linhas mostram a média acumulada $\bar X_n$ de oito trajetórias; a faixa cinza é $\pm 2$ desvios padrão de $\bar X_n$ quando $\tau = 0$, pela fórmula do @thm-est-d02-media-quadratica (a). Com $\tau = 0$, o processo é ergódico e todas as médias convergem para $\E X_t = 0$, mais devagar quanto maior $\rho$; com $\tau > 0$, cada média converge para o seu próprio $Z$.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof rhoD02 = controle("persistência ρ", [0, 0.98], {valor: 0.8, passo: 0.01, casas: 2})
+viewof tauD02 = controle("desvio padrão do nível aleatório τ", [0, 1.5], {valor: 0, passo: 0.05, casas: 2})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 300, grid: true,
+  x: {label: "n (escala log)", type: "log", domain: [1, 5000]}, y: {label: "média acumulada", domain: [-3, 3]},
+  color: {type: "ordinal"},
+  marks: [
+    Plot.areaY(bandaD02, {x: "n", y1: "lo", y2: "hi", fill: "#9AA5B1", fillOpacity: 0.3}),
+    Plot.ruleY([0], {stroke: "black"}),
+    Plot.line(mediasD02, {x: "n", y: "m", z: "k", stroke: "k", strokeWidth: 1.4})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+mediasD02 = {
+  const r = geradorD02(3), out = [], N = 5000
+  const normal = () => Math.sqrt(-2 * Math.log(Math.max(r(), 1e-12))) * Math.cos(2 * Math.PI * r())
+  for (let k = 0; k < 8; k++) {
+    const Z = tauD02 * normal()
+    let u = normal(), soma = 0
+    const s = Math.sqrt(1 - rhoD02 * rhoD02)
+    for (let n = 1; n <= N; n++) {
+      soma += Z + u
+      if (n < 20 || n % 10 === 0) out.push({n, m: soma / n, k: String(k)})
+      u = rhoD02 * u + s * normal()
+    }
+  }
+  return out
+}
+bandaD02 = d3.range(0, 80).map(i => Math.round(Math.pow(5000, i / 79))).filter((v, i, a) => i === 0 || v !== a[i - 1]).map(n => {
+  const p = rhoD02
+  let v = 1
+  if (p > 0) v = (1 + p) / (1 - p) - 2 * p * (1 - Math.pow(p, n)) / (n * (1 - p) * (1 - p))
+  const sd = Math.sqrt(Math.max(v, 0) / n)
+  return {n, lo: -2 * sd, hi: 2 * sd}
+})
+geradorD02 = semente => {
+  let s = semente * 7919 + 3
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — um explorador do processo ARMA(2, 1), com o triângulo de estabilidade, as autocorrelações, os coeficientes de Wold e a densidade espectral, e a comparação entre médias temporais de processos ergódicos e não ergódicos — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-est-d02-laboratorio}
+
+### A variância da média sob dependência
+
+Para um AR(1) com $\phi = 0{,}9$ e variância 1, comparamos $n\Var(\bar X_n)$ simulada com a fórmula exata do @thm-est-d02-media-quadratica (a) e com o limite $\omega^2 = (1 + \phi)/(1 - \phi) = 19$. O tamanho amostral efetivo, $n\gamma(0)/\omega^2$, é cerca de $n/19$.
+
+```{python}
+import numpy as np
+from scipy import signal
+
+rng = np.random.default_rng(3)
+
+
+def ar1(phi, n, rep, rng):
+    e = rng.standard_normal((rep, n)) * np.sqrt(1 - phi ** 2)
+    x0 = rng.standard_normal(rep)
+    x = signal.lfilter([1], [1, -phi], e, axis=1,
+                       zi=(phi * x0)[:, None])[0]
+    return x
+
+
+phi = 0.9
+for n in [50, 200, 1000]:
+    x = ar1(phi, n, 20_000, rng)
+    h = np.arange(-n + 1, n)
+    exata = np.sum((1 - np.abs(h) / n) * phi ** np.abs(h))
+    sim = n * x.mean(1).var()
+    print(f"n = {n:>4}: n Var(media) simulada {sim:6.2f}; "
+          f"exata {exata:6.2f}; limite {(1 + phi) / (1 - phi):.0f}")
+```
+
+### Um processo estacionário que não é ergódico
+
+No modelo do nível aleatório, a média temporal converge para $Z$, e não para $\E X_t = 0$; a variância entre trajetórias das médias não cai com $n$. Já o teorema de Birkhoff aplicado a uma função não linear de um processo ergódico — a fração do tempo em que um AR(1) gaussiano fica acima de 1 — converge para a probabilidade sob a distribuição estacionária.
+
+```{python}
+from scipy import stats
+
+rep = 2000
+Z = rng.normal(0, 0.5, size=rep)
+x = Z[:, None] + ar1(0.5, 5000, rep, rng)
+for n in [100, 1000, 5000]:
+    m = x[:, :n].mean(1)
+    print(f"n = {n:>4}: dp das medias {m.std():.3f}; "
+          f"corr(media, Z) = {np.corrcoef(m, Z)[0, 1]:.3f}")
+
+u = ar1(0.95, 200_000, 1, rng)[0]
+print(f"fracao do tempo acima de 1: {np.mean(u > 1):.4f}; "
+      f"P(N(0,1) > 1) = {stats.norm.sf(1):.4f}")
+print(f"media de u_t * u_(t-1): {np.mean(u[1:] * u[:-1]):.4f} "
+      "(gamma(1) = 0,95)")
+```
+
+### Coeficientes de Wold, Yule–Walker e a representação não invertível
+
+Simulamos um AR(2) com raízes complexas, estimamos os coeficientes por Yule–Walker (a partir de $\hat\gamma$) e por mínimos quadrados, e comparamos os coeficientes de Wold estimados com os verdadeiros. Depois simulamos o MA(1) não invertível $X_t = \varepsilon_t + 2\varepsilon_{t-1}$, com $\Var\varepsilon_t = 1$: um AR longo ajustado por mínimos quadrados — uma aproximação da projeção sobre o passado — recupera a representação de Wold, com coeficiente $1/2$ e variância das inovações 4, e não os choques originais.
+
+```{python}
+def autocov(x, hmax):
+    x = x - x.mean()
+    n = len(x)
+    return np.array([x[:n - h] @ x[h:] / n for h in range(hmax + 1)])
+
+
+def psi_ar(coef, n):
+    psi = np.zeros(n)
+    psi[0] = 1
+    for j in range(1, n):
+        for k, c in enumerate(coef, start=1):
+            if j - k >= 0:
+                psi[j] += c * psi[j - k]
+    return psi
+
+
+f1, f2 = 1.2, -0.5
+e = rng.standard_normal(20_000)
+x = signal.lfilter([1], [1, -f1, -f2], e)[500:]
+g = autocov(x, 2)
+yw = np.linalg.solve([[g[0], g[1]], [g[1], g[0]]], g[1:])
+X = np.column_stack([x[1:-1], x[:-2]])
+mqo = np.linalg.lstsq(X, x[2:], rcond=None)[0]
+print("Yule-Walker:", np.round(yw, 3), " MQO:", np.round(mqo, 3))
+print("verdadeiro:", [f1, f2])
+print("psi verdadeiros:", np.round(psi_ar([f1, f2], 7), 2))
+print("psi estimados  :", np.round(psi_ar(yw, 7), 2))
+periodo = 2 * np.pi / np.arccos(f1 / (2 * np.sqrt(-f2)))
+print(f"pseudociclo de {periodo:.1f} periodos")
+
+eps = rng.standard_normal(50_001)
+y = eps[1:] + 2 * eps[:-1]
+p = 30
+Y = np.column_stack([y[p - k:-k] for k in range(1, p + 1)])
+b = np.linalg.lstsq(Y, y[p:], rcond=None)[0]
+inov = y[p:] - Y @ b
+print(f"variancia das inovacoes de Wold: {inov.var():.3f} "
+      "(choques originais: 1)")
+print("primeiros coeficientes do AR(30):", np.round(b[:4], 3))
+print("Wold (theta = 0,5): 0,5; -0,25; 0,125; -0,0625; ...")
+```
+
+### Densidade espectral, periodograma e ganhos de filtros
+
+O periodograma de um AR(2) com pseudociclo oscila muito em torno da densidade verdadeira; uma média móvel de ordenadas vizinhas (janela de Daniell) o torna consistente. Em seguida, comparamos os ganhos de três filtros usados com dados trimestrais: a primeira diferença, o componente cíclico do filtro HP com $\lambda = 1600$ e o filtro passa-banda ideal de 6 a 32 trimestres.
+
+```{python}
+import matplotlib.pyplot as plt
+from formacao import graficos
+
+graficos.estilo()
+n = len(x)
+xc = x - x.mean()
+freq = 2 * np.pi * np.arange(1, n // 2) / n
+I = np.abs(np.fft.fft(xc)[1:n // 2]) ** 2 / (2 * np.pi * n)
+m = 50
+suave = np.convolve(I, np.ones(2 * m + 1) / (2 * m + 1), mode="same")
+z = np.exp(-1j * freq)
+verdadeira = 1 / np.abs(1 - f1 * z - f2 * z ** 2) ** 2 / (2 * np.pi)
+w = np.linspace(0.01, np.pi, 500)
+ganho_dif = np.sqrt(2 * (1 - np.cos(w)))
+c = 4 * 1600 * (1 - np.cos(w)) ** 2
+ganho_hp = c / (1 + c)
+passa = ((2 * np.pi / w >= 6) & (2 * np.pi / w <= 32)).astype(float)
+
+fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.4))
+ax[0].semilogy(freq, I, color=graficos.PALETA["cinza"], lw=0.4,
+               label="periodograma")
+ax[0].semilogy(freq[m:-m], suave[m:-m], color=graficos.PALETA["azul"],
+               label="suavizado")
+ax[0].semilogy(freq, verdadeira, color=graficos.PALETA["vinho"],
+               ls="--", label="verdadeira")
+ax[0].set_xlabel("frequência ω")
+ax[0].legend(frameon=False, fontsize=8)
+ax[1].plot(2 * np.pi / w, ganho_dif, label="1 − L",
+           color=graficos.PALETA["ambar"])
+ax[1].plot(2 * np.pi / w, ganho_hp, label="ciclo HP (λ = 1600)",
+           color=graficos.PALETA["azul"])
+ax[1].plot(2 * np.pi / w, passa, label="passa-banda 6–32",
+           color=graficos.PALETA["vinho"], ls="--")
+ax[1].set_xscale("log")
+ax[1].set_xlim(2, 200)
+ax[1].invert_xaxis()
+ax[1].set_xlabel("período (trimestres, escala log)")
+ax[1].set_ylabel("ganho")
+ax[1].legend(frameon=False, fontsize=8)
+plt.tight_layout()
+plt.show()
+meia = 2 * np.pi / w[np.argmin(np.abs(ganho_hp - 0.5))]
+print(f"o ciclo HP tem ganho 1/2 no periodo de {meia:.0f} trimestres")
+```
+
+## Aplicação: memória e sazonalidade do IPCA {#sec-est-d02-aplicacao}
+
+A inflação mensal medida pelo IPCA (SGS 433) tem duas características que este capítulo permite medir: **sazonalidade** (alguns meses têm inflação sistematicamente maior, por reajustes de preços administrados, matrículas escolares e alimentos) e **persistência** (choques de inflação demoram a se dissipar). Usamos a amostra desde 2004, depois da desinflação que se seguiu ao choque cambial de 2002–2003. A sazonalidade aparece no espectro como picos nas frequências de 1, 2, 3, … ciclos por ano. Para a persistência, tiramos as médias de cada mês do ano, ajustamos um AR($p$) à série dessazonalizada com $p$ escolhido pelo critério de Schwarz, e calculamos os coeficientes de Wold e a variância de longo prazo implicados — que dão a incerteza correta sobre a inflação média do período.
+
+```{python}
+import pandas as pd
+from IPython.display import Markdown
+from formacao import dados
+
+try:
+    ipca = dados.sgs("ipca", inicio="2004-01-01")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    y = ipca.to_numpy()
+    n = len(y)
+    mes = ipca.index.month.to_numpy()
+    sazonal = pd.Series(y).groupby(mes).transform("mean").to_numpy()
+    u = y - sazonal
+    g = autocov(y, 36)
+    rho = g / g[0]
+
+    def ajusta_ar(u, p, pmax=12):
+        defas = [u[pmax - k:n - k] for k in range(1, p + 1)]
+        Y = np.column_stack([np.ones(n - pmax)] + defas)
+        b = np.linalg.lstsq(Y, u[pmax:], rcond=None)[0]
+        res = u[pmax:] - Y @ b
+        return b, res
+
+    bics = {}
+    for p in range(1, 13):
+        b, res = ajusta_ar(u, p)
+        bics[p] = np.log(res.var()) + p * np.log(n - 12) / (n - 12)
+    p = min(bics, key=bics.get)
+    b, res = ajusta_ar(u, p)
+    coef, s2 = b[1:], res.var()
+    psi = psi_ar(coef, 37)
+    soma = coef.sum()
+    lrv = s2 / (1 - soma) ** 2
+    gam_u = autocov(u, 0)[0]
+    ep_ingenuo = np.sqrt(np.var(y) / n)
+    ep_lrv = np.sqrt(lrv / n)
+    meia = next((j for j in range(1, 37) if abs(psi[j]) < 0.5), None)
+
+    freq = 2 * np.pi * np.arange(1, n // 2) / n
+    dft = np.fft.fft(y - y.mean())[1:n // 2]
+    I = np.abs(dft) ** 2 / (2 * np.pi * n)
+    suave = np.convolve(I, np.ones(5) / 5, mode="same")
+    ciclos_ano = 12 * freq / (2 * np.pi)
+
+    fig, ax = plt.subplots(1, 3, figsize=(10, 3.2))
+    ax[0].bar(np.arange(1, 37), rho[1:], color=graficos.PALETA["azul"])
+    ax[0].axhline(1.96 / np.sqrt(n), color="black", ls=":", lw=0.8)
+    ax[0].axhline(-1.96 / np.sqrt(n), color="black", ls=":", lw=0.8)
+    ax[0].set_xlabel("defasagem (meses)")
+    ax[0].set_ylabel("autocorrelação")
+    ax[1].semilogy(ciclos_ano, suave, color=graficos.PALETA["vinho"])
+    for k in range(1, 7):
+        ax[1].axvline(k, color=graficos.PALETA["cinza"], lw=0.6,
+                      ls="--")
+    ax[1].set_xlabel("ciclos por ano")
+    ax[1].set_ylabel("periodograma suavizado")
+    ax[2].bar(np.arange(0, 25), psi[:25],
+              color=graficos.PALETA["verde"])
+    ax[2].set_xlabel("meses após o choque")
+    ax[2].set_ylabel("coeficiente de Wold ψⱼ")
+    graficos.fonte(ax[0], "IBGE (IPCA), via SGS/BCB, série 433.")
+    plt.tight_layout()
+    plt.show()
+
+    br = lambda v, c=2: f"{v:.{c}f}".replace(".", ",")
+    pico = ciclos_ano[np.argmax(suave)]
+    if meia:
+        txt_meia = ("o efeito de uma inovação cai abaixo de metade "
+                    f"do impacto após {meia} "
+                    f"{'mês' if meia == 1 else 'meses'}")
+    else:
+        txt_meia = ("o efeito de uma inovação ainda supera metade do "
+                    "impacto após três anos")
+    unid = "ciclo" if round(pico, 1) == 1.0 else "ciclos"
+    resumo = (f"De {ipca.index[0]:%m/%Y} a {ipca.index[-1]:%m/%Y} "
+              f"({n} meses), a autocorrelação de primeira ordem do "
+              "IPCA "
+              f"é {br(rho[1])} e a de ordem 12 é {br(rho[12])}; o "
+              f"periodograma suavizado tem seu máximo perto de "
+              f"{br(pico, 1)} {unid} por ano. Na série "
+              f"dessazonalizada, o critério de Schwarz escolhe um "
+              f"AR({p}), com soma dos coeficientes {br(soma)}: "
+              f"{txt_meia}. A variância de longo prazo implicada é "
+              f"{br(lrv / gam_u, 1)} vezes a variância da série "
+              f"dessazonalizada. A inflação média mensal do período é "
+              f"{br(y.mean(), 3)}%; o erro padrão que ignora a "
+              f"dependência seria {br(ep_ingenuo, 3)}, e o que usa a "
+              f"variância de longo prazo é {br(ep_lrv, 3)} — "
+              f"{br(ep_lrv / ep_ingenuo, 1)} vezes maior.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+O erro padrão "ingênuo" usa $\hat\gamma(0)/n$, como se as observações fossem independentes; o correto usa $\hat\omega^2/n$, e a diferença é a mesma do AR(1) da @sec-est-d02-media-quadratica. Dois cuidados: o erro padrão ingênuo usa a variância da série bruta, que inclui a variação sazonal, enquanto a variância de longo prazo é a da série dessazonalizada — numa média de anos completos, a sazonalidade se cancela —; e a variância de longo prazo vem de um modelo AR, uma das formas de estimar $2\pi f(0)$ (a outra é suavizar o periodograma perto da frequência zero, como faz Newey–West). A persistência medida pela soma dos coeficientes é o que os modelos de curva de Phillips com inércia tentam explicar (@sec-mac-g06), e os coeficientes de Wold são a resposta da inflação a uma inovação inflacionária quando não se impõe nenhuma estrutura econômica — a forma reduzida que o @sec-ecm-d01 aprende a decompor.
+
+## Exercícios resolvidos {#sec-est-d02-exercicios}
+
+::: {#exr-est-d02-ma1}
+Mostre que $X_t = \varepsilon_t + \theta\varepsilon_{t-1}$ com $\varepsilon \sim \mathrm{RB}(0, \sigma^2)$ e $Y_t = \eta_t + \theta^{-1}\eta_{t-1}$ com $\eta \sim \mathrm{RB}(0, \theta^2\sigma^2)$ têm a mesma autocovariância. Qual das duas é a representação de Wold quando $\abs\theta > 1$?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pelo @exm-est-d02-exemplos (b), $\gamma_X(0) = \sigma^2(1 + \theta^2)$ e $\gamma_X(1) = \theta\sigma^2$; para $Y$, $\gamma_Y(0) = \theta^2\sigma^2(1 + \theta^{-2}) = \sigma^2(\theta^2 + 1)$ e $\gamma_Y(1) = \theta^{-1}\theta^2\sigma^2 = \theta\sigma^2$, e as demais são nulas nos dois casos. Se $\abs\theta > 1$, a representação com coeficiente $1/\theta$ é invertível: $\eta_t = \sum_{j \geq 0}(-\theta^{-1})^jY_{t-j}$ converge, de modo que $\eta_t \in \mathcal H_t$ e é ortogonal ao passado (por ser ruído branco não correlacionado com o passado de $Y$) — é a inovação de Wold. Já $\varepsilon_t$ não está em $\mathcal H_t$: para recuperá-lo, seria preciso o futuro de $X$. A variância das inovações de Wold, $\theta^2\sigma^2$, é **maior** que a dos choques originais: prevendo com o passado, não se consegue isolar o choque corrente, como mostrou o laboratório.
+:::
+
+::: {#exr-est-d02-passeio}
+Mostre que a equação $X_t = X_{t-1} + \varepsilon_t$, com $\varepsilon \sim \mathrm{RB}(0, \sigma^2)$ e $\sigma^2 > 0$, não tem solução fracamente estacionária.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Se houvesse, $X_t - X_{t-n} = \varepsilon_t + \dots + \varepsilon_{t-n+1}$ teria variância $n\sigma^2$. Mas, para um processo fracamente estacionário, $\Var(X_t - X_{t-n}) = 2\gamma(0) - 2\gamma(n) \leq 4\gamma(0)$ pela @prp-est-d02-autocovariancia (b). Para $n > 4\gamma(0)/\sigma^2$, isso é uma contradição. A raiz unitária ($\phi(1) = 0$) está exatamente na fronteira da condição do @thm-est-d02-ar.
+:::
+
+::: {#exr-est-d02-harmonico}
+Para o processo harmônico do @exm-est-d02-exemplos (e), com $\lambda \in (0, \pi)$: (a) mostre que $X_t = 2\cos(\lambda)X_{t-1} - X_{t-2}$ e conclua que o processo é determinístico; (b) mostre que $\bar X_n \to 0$ em $L^2$; (c) mostre que, se $A$ e $B$ são normais independentes, o processo é estritamente estacionário mas não ergódico.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), use $\cos(\lambda t) + \cos(\lambda(t - 2)) = 2\cos(\lambda)\cos(\lambda(t - 1))$ e a identidade análoga para o seno: $X_t + X_{t-2} = 2\cos(\lambda)X_{t-1}$. Logo $X_t \in \mathcal H_{t-1}$, a inovação é zero ($\sigma^2 = 0$), e, por indução, $X_t \in \mathcal H_{t-k}$ para todo $k$: o processo inteiro está no passado remoto. Para (b), $c_n = \frac{\sigma^2}{n}\sum_{h<n}\cos(\lambda h)$, e a soma é limitada (é a parte real de uma série geométrica de razão $e^{i\lambda} \neq 1$); pelo @thm-est-d02-media-quadratica (b), $\bar X_n \to 0$ em $L^2$. Para (c), escrevendo $A = R\cos\Theta$ e $B = -R\operatorname{sen}\Theta$, $X_t = R\cos(\lambda t + \Theta)$, e com $A, B$ normais independentes $\Theta$ é uniforme e independente de $R$; deslocar $t$ só desloca $\Theta$, cuja distribuição não muda: o processo é estritamente estacionário. Mas a amplitude $R$ é invariante: o evento $\{R > c\}$ é invariante e tem probabilidade estritamente entre 0 e 1. Logo o processo não é ergódico, embora a média de $X_t$ seja estimada consistentemente — a média de $X_t^2$ converge para $R^2/2$, e não para $\E X_t^2 = \sigma^2$. Ergodicidade em média é muito mais fraca que ergodicidade.
+:::
+
+::: {#exr-est-d02-ar1}
+Para o AR(1) causal $X_t = \phi X_{t-1} + \varepsilon_t$, calcule $\gamma(h)$, a variância de longo prazo $\omega^2$ e a densidade espectral, e verifique que $\omega^2 = 2\pi f(0)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pelo @thm-est-d02-ar, $\psi_j = \phi^j$, e pela @eq-est-d02-gamma-linear, $\gamma(h) = \sigma^2\sum_j\phi^j\phi^{j+\abs h} = \sigma^2\phi^{\abs h}/(1 - \phi^2)$. Então
+$$
+\omega^2 = \frac{\sigma^2}{1 - \phi^2}\Big(1 + \frac{2\phi}{1 - \phi}\Big) = \frac{\sigma^2}{1 - \phi^2}\cdot\frac{1 + \phi}{1 - \phi} = \frac{\sigma^2}{(1 - \phi)^2} .
+$$
+Pela @prp-est-d02-filtro-espectral, $f(\omega) = \frac{\sigma^2}{2\pi}\abs{1 - \phi e^{-i\omega}}^{-2} = \frac{\sigma^2}{2\pi(1 - 2\phi\cos\omega + \phi^2)}$, e $2\pi f(0) = \sigma^2/(1 - \phi)^2$. A razão $\omega^2/\gamma(0) = (1 + \phi)/(1 - \phi)$ mede quantas observações correlacionadas "valem" uma independente para estimar a média.
+:::
+
+::: {#exr-est-d02-ar2}
+Para o AR(2) causal, use as equações de Yule–Walker para mostrar que $\rho(1) = \phi_1/(1 - \phi_2)$ e $\rho(2) = \phi_1\rho(1) + \phi_2$. Com $\phi_1 = 1{,}2$ e $\phi_2 = -0{,}5$, calcule as primeiras autocorrelações e o período do pseudociclo.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Dividindo as equações de Yule–Walker por $\gamma(0)$: para $h = 1$, $\rho(1) = \phi_1 + \phi_2\rho(1)$, logo $\rho(1) = \phi_1/(1 - \phi_2)$; para $h = 2$, $\rho(2) = \phi_1\rho(1) + \phi_2$. Com os valores dados, $\rho(1) = 1{,}2/1{,}5 = 0{,}8$, $\rho(2) = 0{,}96 - 0{,}5 = 0{,}46$, $\rho(3) = 1{,}2\cdot0{,}46 - 0{,}5\cdot0{,}8 = 0{,}152$, $\rho(4) = 1{,}2\cdot0{,}152 - 0{,}5\cdot0{,}46 \approx -0{,}048$. As raízes da equação característica $\lambda^2 - 1{,}2\lambda + 0{,}5 = 0$ são $0{,}6 \pm 0{,}374i$, com módulo $\sqrt{0{,}5} \approx 0{,}707$ e argumento $\arccos(0{,}6/0{,}707) \approx 0{,}558$; o pseudociclo tem período $2\pi/0{,}558 \approx 11{,}3$ períodos.
+:::
+
+::: {#exr-est-d02-diferenca}
+Seja $(X_t)$ fracamente estacionário com $\sum\abs{\gamma(h)} < \infty$ e $Y_t = X_t - X_{t-1}$. Mostre que $f_Y(0) = 0$ e interprete em termos de $\sum_{t=1}^nY_t$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pela @prp-est-d02-filtro-espectral, $f_Y(\omega) = 2(1 - \cos\omega)f_X(\omega)$, que se anula em $\omega = 0$. Diretamente: $\sum_{t=1}^nY_t = X_n - X_0$ tem variância limitada por $4\gamma_X(0)$, de modo que $n\Var(\bar Y_n) \to 0 = 2\pi f_Y(0)$. Diferenciar um processo já estacionário ("sobrediferenciar") produz uma variância de longo prazo nula e uma raiz unitária na parte de médias móveis: $Y$ é não invertível. É um sintoma usado para detectar diferenciação excessiva (@sec-ecm-m10).
+:::
+
+::: {#exr-est-d02-mistura}
+Com probabilidade $1/2$, $(X_t)$ é iid $\Normal(1, 1)$; com probabilidade $1/2$, é iid $\Normal(-1, 1)$ (sorteia-se o regime uma vez). Mostre que o processo é estritamente estacionário, calcule o limite de $\bar X_n$ e identifique $\E[X_0 \mid \mathcal I]$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Seja $M \in \{-1, 1\}$ o regime. Dado $M$, as distribuições finito-dimensionais são as de normais iid com média $M$, invariantes por translação; misturar com pesos fixos preserva a invariância. Pela lei forte aplicada condicionalmente, $\bar X_n \to M$ quase certamente. O evento $\{\lim\bar X_n = 1\} = \{M = 1\}$ é invariante e tem probabilidade $1/2$: o processo não é ergódico. Pelo @thm-est-d02-birkhoff, o limite é $\E[X_0 \mid \mathcal I]$, que portanto é $M$ — a média do regime sorteado. Todo processo estacionário é uma mistura de processos ergódicos (decomposição ergódica), e a $\sigma$-álgebra invariante é a informação sobre "qual componente" foi sorteada.
+:::
+
+::: {#exr-est-d02-previsao-ar1}
+Para o AR(1) causal, calcule a previsão linear ótima de $X_{t+h}$ dado o passado e seu erro quadrático médio. Com $\phi = 0{,}8$, a partir de que horizonte a previsão explica menos da metade da variância de $X_{t+h}$?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pela @prp-est-d02-previsao com $\psi_j = \phi^j$, $\hat X_{t+h \mid t} = \sum_{j \geq h}\phi^j\varepsilon_{t+h-j} = \phi^h\sum_{k \geq 0}\phi^k\varepsilon_{t-k} = \phi^hX_t$, com EQM $\sigma^2\sum_{j<h}\phi^{2j} = \gamma(0)(1 - \phi^{2h})$. A redução do EQM em relação a não prever (prever a média) é $\gamma(0)\phi^{2h}$: a previsão explica uma fração $\phi^{2h}$ da variância. Com $\phi = 0{,}8$, $\phi^{2h} < 1/2$ exige $h > \log 0{,}5/(2\log 0{,}8) \approx 1{,}55$: a fração explicada é 64% no horizonte de um período e 41% no de dois. A previsibilidade de um processo persistente se esgota mais depressa do que a persistência sugere, porque o que importa é $\phi^{2h}$, e não $\phi^h$.
+:::
+
+## Flashcards {#sec-est-d02-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual a diferença entre estacionariedade estrita e fraca?
+Estrita: todas as distribuições finito-dimensionais invariantes por translação. Fraca: média constante, segundo momento finito, $\Cov(X_t, X_{t+h}) = \gamma(h)$. Nenhuma implica a outra (Cauchy iid; marginais trocando), mas coincidem para processos gaussianos.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Que funções podem ser autocovariâncias?
+Exatamente as funções pares e positivas semidefinidas ($\sum a_sa_t\gamma(s - t) \geq 0$); toda uma delas é a autocovariância de um processo gaussiano estacionário.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando $\bar X_n \to \mu$ em $L^2$ para um processo fracamente estacionário?
+Se, e somente se, $\frac1n\sum_{h<n}\gamma(h) \to 0$; basta $\gamma(h) \to 0$. Se $\sum\abs{\gamma(h)} < \infty$, $n\Var(\bar X_n) \to \omega^2 = \sum_h\gamma(h)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quanto vale a variância de longo prazo de um AR(1)?
+$\omega^2 = \sigma^2/(1 - \phi)^2 = \gamma(0)(1 + \phi)/(1 - \phi)$. Com $\phi = 0{,}9$, a média de $n$ observações vale como $n/19$ independentes.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um processo ergódico?
+Um processo estacionário cujo deslocamento só tem eventos invariantes de probabilidade 0 ou 1: a trajetória não fica "presa" numa parte do espaço. Exemplos: iid, processos lineares em choques iid, gaussianos com $\gamma(h) \to 0$. Contraexemplo: nível aleatório $Z + \varepsilon_t$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema ergódico de Birkhoff?
+$T$ preserva a medida e $f \in L^1$: $\frac1n\sum_{j<n}f \circ T^j \to \E[f \mid \mathcal I]$ q.c. e em $L^1$; se ergódico, $\to \E f$. A lei forte para iid é um caso particular.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é o lema que sustenta a prova de Birkhoff?
+O lema maximal (Garsia): $M_n = \max(0, S_1, \dots, S_n)$ satisfaz $\E[f\,\mathbf 1\{M_n > 0\}] \geq 0$, porque $f \geq \max_{j \leq n}S_j - M_n \circ T$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando o AR($p$) $\phi(\Lag)X_t = \varepsilon_t$ tem solução estacionária causal?
+Quando todas as raízes de $\phi(z) = 1 - \phi_1z - \dots - \phi_pz^p$ estão fora do círculo unitário; então $X_t = \sum_{j \geq 0}\psi_j\varepsilon_{t-j}$ com $\psi(z) = 1/\phi(z)$ e $\abs{\psi_j} \leq Cr^j$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que são as equações de Yule–Walker?
+Para AR($p$) causal: $\gamma(h) = \sum_k\phi_k\gamma(h - k)$ ($h \geq 1$) e $\gamma(0) = \sum_k\phi_k\gamma(k) + \sigma^2$. Com $\hat\gamma$, dão um estimador consistente e sempre causal.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Wold?
+Todo processo fracamente estacionário com inovações não degeneradas é $X_t = \sum_{j \geq 0}\psi_j\varepsilon_{t-j} + V_t$: inovações $\varepsilon_t = X_t - P_{t-1}X_t$ (ruído branco), $\psi_0 = 1$, $\sum\psi_j^2 < \infty$, e $V_t$ determinístico no passado remoto, não correlacionado com os $\varepsilon$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que as inovações de Wold não são?
+Não são necessariamente independentes nem diferenças de martingal (só não correlacionadas), e não são necessariamente os choques estruturais: Wold escolhe a representação fundamental (invertível).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a previsão ótima $h$ passos à frente pela representação de Wold?
+$\hat X_{t+h \mid t} = \sum_{j \geq h}\psi_j\varepsilon_{t+h-j}$, com EQM $\sigma^2\sum_{j<h}\psi_j^2 \uparrow \gamma(0)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é a densidade espectral, e qual a ligação com a variância de longo prazo?
+$f(\omega) = \frac{1}{2\pi}\sum_h\gamma(h)e^{-i\omega h} \geq 0$, com $\gamma(h) = \int e^{i\omega h}f$: decomposição da variância por frequência. $\omega^2 = 2\pi f(0)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como um filtro linear age sobre o espectro?
+$Y_t = \sum a_jX_{t-j}$: $f_Y(\omega) = \abs{A(e^{-i\omega})}^2f_X(\omega)$. Diferença: ganho$^2$ $2(1 - \cos\omega)$, mata a frequência zero. ARMA: $f = \frac{\sigma^2}{2\pi}\abs{\theta(e^{-i\omega})}^2/\abs{\phi(e^{-i\omega})}^2$.
+:::
+
+## Ficha-resumo {#sec-est-d02-ficha}
+
+::: {.ficha-resumo}
+**Estacionariedade.** Estrita: distribuições finito-dimensionais invariantes. Fraca: $\E X_t = \mu$, $\Cov(X_t, X_{t+h}) = \gamma(h)$. $\gamma$ par, $\abs{\gamma(h)} \leq \gamma(0)$, positiva semidefinida (e toda tal $\gamma$ é de um gaussiano). $\hat\gamma(h)$ com divisor $n$. Exemplos: RB, MA(1), nível aleatório, harmônico.
+
+**Média quadrática.** $\Var\bar X_n = \frac1n\sum_{\abs h<n}(1 - \abs h/n)\gamma(h)$; $\bar X_n \to \mu$ em $L^2 \iff \frac1n\sum_{h<n}\gamma(h) \to 0$; $n\Var\bar X_n \to \omega^2 = \sum\gamma(h)$. AR(1): $\omega^2 = \gamma(0)(1 + \phi)/(1 - \phi)$.
+
+**Birkhoff.** $T$ preserva medida; $\mathcal I$ invariantes; ergódica se $\mathcal I$ trivial. Lema maximal $\E[f;M_n > 0] \geq 0$. $\frac1n\sum f \circ T^j \to \E[f \mid \mathcal I]$ q.c. e $L^1$. iid é ergódico (aproximação por cilindros). Misturador $\Rightarrow$ ergódico; funções de ergódicos são ergódicas; $\hat\gamma \to \gamma$.
+
+**Lineares.** $\sum\psi_j^2 < \infty$: $X_t = \sum\psi_j\varepsilon_{t-j}$ em $L^2$, $\gamma(h) = \sigma^2\sum\psi_j\psi_{j+h}$. Filtros $\sum\abs{a_j} < \infty$ compõem como séries de potências. AR($p$): raízes de $\phi(z)$ fora do círculo $\Rightarrow$ única solução estacionária, $\psi = 1/\phi$, $\abs{\psi_j} \leq Cr^j$. Yule–Walker. ARMA: causal ($\phi$), invertível ($\theta$); MA(1) $\theta \leftrightarrow 1/\theta$.
+
+**Wold.** $\mathcal H_t = \overline{\operatorname{span}}\{X_s, s \leq t\}$; $\varepsilon_t = X_t - P_{t-1}X_t$; $U$ unitário. $X_t = \sum_{j \geq 0}\psi_j\varepsilon_{t-j} + V_t$, $\psi_0 = 1$, $\psi_j = \E[X_t\varepsilon_{t-j}]/\sigma^2$, $V_t \in \mathcal H_{-\infty}$. Previsão $\sum_{j \geq h}\psi_j\varepsilon_{t+h-j}$, EQM $\sigma^2\sum_{j<h}\psi_j^2$. Representação fundamental, inovações só não correlacionadas.
+
+**Espectro.** $f(\omega) = \frac{1}{2\pi}\sum\gamma(h)e^{-i\omega h} \geq 0$ (Fejér); $\gamma(h) = \int_{-\pi}^\pi e^{i\omega h}f$; $\omega^2 = 2\pi f(0)$. Filtro: $f_Y = \abs{A(e^{-i\omega})}^2f_X$. Diferença: $2(1 - \cos\omega)$; HP: $\frac{4\lambda(1 - \cos\omega)^2}{1 + 4\lambda(1 - \cos\omega)^2}$. Periodograma não consistente; suavizar.
+:::
+
+## Notas bibliográficas {#sec-est-d02-notas}
+
+@hamilton1994 (capítulos 3 a 7) é a referência para processos estacionários, ARMA, Wold e análise espectral na perspectiva da econometria, com a notação usada aqui. @brockwell1991 desenvolve a teoria em espaços de Hilbert com rigor completo — a prova do teorema de Wold, o teorema de Herglotz, a representação espectral e a teoria assintótica do periodograma. @hansen2022 apresenta estacionariedade, ergodicidade e mistura como hipóteses da econometria de séries temporais, e @white2001 é a referência para leis dos grandes números e teoremas centrais do limite sob mistura. @durrett2019 (capítulo sobre teoremas ergódicos) traz a prova de Birkhoff pelo lema maximal na forma curta de Garsia (1965), seguida aqui. O teorema ergódico é de Birkhoff (1931); a decomposição é de Wold (1938), que a formulou para processos de covariância estacionária; o filtro de @hodrick1997 circulou como texto para discussão desde 1980.

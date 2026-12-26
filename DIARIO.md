@@ -2,6 +2,43 @@
 
 Registro curto de cada sessão: o que foi feito, decisões e pendências. Entradas mais recentes no topo.
 
+## 26/12/2026 — EST-D01 a EST-D04 (doutorado de Probabilidade e Estatística)
+
+**Feito** (quatro capítulos, status rascunho; leituras padrão mais referências novas: Norris, Levin–Peres, Meyn–Tweedie, Hamilton (1989), Diaconis–Freedman, Brockwell–Davis, White (2001), Hodrick–Prescott, Hall–Heyde, McLeish, Lo–MacKinlay, Hall (1978), Karatzas–Shreve, Mörters–Peres, Achdou et al.). Com eles, a Parte 2 está inteira escrita (16 de 16 capítulos).
+
+- **EST-D01** *Cadeias de Markov*:
+  - Chapman–Kolmogorov, propriedade de Markov, representação por choques uniformes; comunicação, recorrência (critério por funções geradoras), passeio em $\Z$ sem Stirling, cadeias finitas com cota geométrica;
+  - tempos de parada e Markov forte; visitas e excursões iid; medida invariante de um ciclo, unicidade, recorrência positiva $\iff$ distribuição estacionária, fórmula de Kac; balanço detalhado e reversibilidade;
+  - teorema ergódico por regeneração (paga a admissão do EST-M06); período, acoplamento de Doeblin, condição de Doeblin com taxa $(1-\delta)^{\lfloor n/m\rfloor}$, papel de $\abs{\lambda_2}$;
+  - núcleos, AR(1) gaussiano, funções aleatórias contrativas em média (iteração para trás, com prova), caudas de Kesten; filtro de Hamilton.
+  - Aplicação: modelo de Hamilton com dois regimes para o PIB (SGS 22109), estimado até 2019 e aplicado à amostra inteira; episódios de recessão gerados dos dados. Interativos: convergência numa cadeia de três estados do ciclo (com o caso periódico) e iteração para frente × para trás.
+- **EST-D02** *Processos estacionários, ergodicidade e representação de Wold*:
+  - estacionariedade forte e fraca, autocovariâncias positivas semidefinidas; lei em média quadrática (com a recíproca) e variância de longo prazo;
+  - transformações que preservam medida, lema maximal de Garsia e teorema de Birkhoff (q.c. e $L^1$, com identificação do limite); sequências iid são ergódicas; mistura;
+  - filtros lineares, AR($p$) causal (fatoração e cota geométrica), Yule–Walker, ARMA e invertibilidade; teorema de Wold com prova completa no espaço de Hilbert (operador de deslocamento unitário); previsão;
+  - densidade espectral (Fejér, inversão), filtros no domínio da frequência, ganho do filtro HP.
+  - Aplicação: sazonalidade, persistência (AR por BIC na série dessazonalizada), coeficientes de Wold e erro padrão da inflação média pela variância de longo prazo (IPCA 433, desde 2004). Interativos: explorador ARMA(2,1) com triângulo, autocorrelações, Wold e espectro; médias temporais ergódicas × não ergódicas.
+- **EST-D03** *Martingais*:
+  - filtrações e tempos de parada; decomposição de Doob; transformadas de martingal; parada opcional (limitada e com as três condições), identidades de Wald, ruína do jogador;
+  - desigualdades maximal e $L^p$ de Doob; lema dos cruzamentos e convergência; integrabilidade uniforme (quatro equivalências), martingal de Lévy, leis 0–1 de Lévy e de Kolmogorov; Azuma–Hoeffding;
+  - TCL de McLeish para arranjos de diferenças de martingal (prova completa, com a expansão $e^{ix} = (1+ix)e^{-x^2/2 + r(x)}$) e corolário de Billingsley–Ibragimov.
+  - Aplicação: o câmbio é um martingal? Autocorrelações com bandas robustas, razões de variância de Lo–MacKinlay e aglomeração de volatilidade (PTAX diária, SGS 1, desde jul/1999). Interativos: ruína do jogador e urna de Pólya.
+- **EST-D04** *Movimento browniano e cálculo de Itô*:
+  - caracterização gaussiana, construção de Lévy (com prova), escala e martingais; variação quadrática, variação total infinita, não diferenciabilidade em ponto fixo, princípio da reflexão;
+  - integral de Itô (isometria, extensão, continuidade via Doob), $\int B\,\dd B$; lema de Itô para $f(B_t)$ com prova; EDEs com coeficientes lipschitzianos (Picard + Grönwall), Ornstein–Uhlenbeck como AR(1) exato; Feynman–Kac;
+  - Girsanov com deriva constante (prova pela função geradora) e fórmula de Black–Scholes.
+  - Aplicação: Selic (SGS 432, mensal desde 2004) como processo de Ornstein–Uhlenbeck: reversão, meia-vida, leque de três anos e curva de Vasicek com prêmio de risco nulo. Interativos: variação quadrática × total (com Donsker) e arrasto da volatilidade no browniano geométrico.
+- Cada capítulo tem laboratório, 7 a 9 exercícios resolvidos e 14 flashcards (56 cartões no total).
+- Admitidos: suavizador de Kim; cadeias de Harris (Meyn–Tweedie) e o teorema ergódico em espaço contínuo; TCL para cadeias; Pólya em $d \geq 3$; teoria espectral de matrizes (MAT-M02); Herglotz e representação espectral; mistura de gaussianos com $\gamma \to 0$; teoria assintótica do periodograma; parada opcional geral para martingais UI; aproximação de Gordin; Markov forte do browniano; Donsker; Paley–Wiener–Zygmund; densidade geral dos processos simples; localização e extensões do lema de Itô; Girsanov geral (Novikov); existência no modelo CIR; ordem de Euler–Maruyama.
+- Infraestrutura: a série 1 do SGS (PTAX diária) entrou no catálogo do pacote `formacao` como `cambio` e no apêndice de dados.
+
+**Pendências**
+
+- [ ] David conferir no site as quatro aplicações com dados reais, testadas aqui só com dados sintéticos: PIB 22109 (o modelo de Hamilton converge? os episódios fazem sentido diante da cronologia do CODACE?), IPCA 433, câmbio diário (primeira série diária longa — verificar se a CI baixou as janelas de nove anos do SGS sem erro) e Selic 432.
+- [ ] David revisar EST-D01 a EST-D04, em especial o nível de detalhe das provas de Birkhoff, Wold, McLeish e da construção de Lévy, e a lista do que foi admitido.
+- [ ] Pendências anteriores continuam (aplicações com dados reais de micro, macro e estatística; revisões; trilha "Base quantitativa"; fonte dos sumários).
+- [ ] Próximos capítulos naturais: MAT-M02 *Álgebra linear II* (pré-requisito declarado do EST-D01, cuja teoria espectral ficou admitida) ou FIN-D02 *Tempo contínuo: não arbitragem e Black–Scholes–Merton*, que agora tem o cálculo de Itô.
+
 ## 17/12/2026 — MAC-G01 Contas nacionais e medidas macroeconômicas
 
 **Feito** (primeiro capítulo da Parte 6, status rascunho; leituras padrão: Blanchard e Mankiw, mais as notas metodológicas do IBGE, o SNA 2008 e o BPM6)

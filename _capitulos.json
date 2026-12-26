@@ -206,26 +206,26 @@
  "EST-D01": {
   "titulo": "Cadeias de Markov",
   "nivel": "D",
-  "status": "planejado",
-  "no_pdf": false
+  "status": "rascunho",
+  "no_pdf": true
  },
  "EST-D02": {
   "titulo": "Processos estacionários, ergodicidade e representação de Wold",
   "nivel": "D",
-  "status": "planejado",
-  "no_pdf": false
+  "status": "rascunho",
+  "no_pdf": true
  },
  "EST-D03": {
   "titulo": "Martingais",
   "nivel": "D",
-  "status": "planejado",
-  "no_pdf": false
+  "status": "rascunho",
+  "no_pdf": true
  },
  "EST-D04": {
   "titulo": "Movimento browniano e cálculo de Itô",
   "nivel": "D",
-  "status": "planejado",
-  "no_pdf": false
+  "status": "rascunho",
+  "no_pdf": true
  },
  "CMP-G01": {
   "titulo": "Python para economistas",

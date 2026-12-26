@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Doutorado]{.nivel .nivel-D} · [planejado]{.status} · `EST-D01`
+[Doutorado]{.nivel .nivel-D} · [rascunho]{.status} · `EST-D01`
 
 ::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-est-g03 (*Esperança, momentos e distribuições conjuntas*); @sec-mat-m02 (*Álgebra linear II: autovalores, decomposições e formas quadráticas*)
@@ -12,16 +12,1155 @@
 **Pré-requisitos:** @sec-est-g03 (*Esperança, momentos e distribuições conjuntas*); *Álgebra linear II: autovalores, decomposições e formas quadráticas* (MAT-M02)
 :::
 
-**Leituras principais:** @ljungqvist2018, @durrett2019
+**Leituras principais:** @ljungqvist2018, @durrett2019, @norris1997
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-est-d01-motivacao}
 
-1. Matriz de transição
-2. Distribuições estacionárias
-3. Irredutibilidade, aperiodicidade e ergodicidade
-4. Cadeias em espaço contínuo
-5. Aplicação: ciclos de negócios
+Muitos modelos econômicos descrevem um estado que evolui ao acaso, em que a distribuição de amanhã depende apenas do estado de hoje. O regime do ciclo de negócios (recessão ou expansão), a situação de um trabalhador no mercado de trabalho (ocupado, desocupado, fora da força de trabalho), a classificação de risco de uma empresa, o choque de produtividade de um modelo de ciclos reais e o choque de renda de um modelo de agentes heterogêneos são todos modelados como **cadeias de Markov**. O modelo de fluxos do @sec-mac-g01, em que um ocupado perde o emprego com probabilidade $s$ e um desocupado encontra emprego com probabilidade $f$, é uma cadeia de dois estados; as cadeias geradas pelos algoritmos de Monte Carlo do @sec-est-m06 também são cadeias de Markov.
+
+Quatro perguntas organizam o capítulo.
+
+1. **Distribuição no tempo.** Dada a situação de hoje, qual a distribuição do estado daqui a $t$ períodos? A resposta é uma potência de matriz (equações de Chapman–Kolmogorov).
+2. **Longo prazo.** A distribuição converge? Para qual distribuição, com que velocidade, e a partir de qualquer estado inicial? É o que garante, por exemplo, que a distribuição de riqueza de um modelo de Aiyagari ou a taxa de desemprego de um modelo de fluxos tenham um equilíbrio bem definido.
+3. **Médias temporais.** Observamos uma única trajetória — uma economia, uma cadeia de MCMC. A fração do tempo que ela passa em cada estado estima a distribuição estacionária? É o **teorema ergódico**, que o @sec-est-m06 admitiu e que provamos aqui.
+4. **Estados não observados.** Se o regime não é observado, mas apenas uma variável cuja distribuição depende dele — o crescimento do PIB, que é baixo nas recessões —, como inferir o regime? É o **filtro de Hamilton**, usado na aplicação para datar os ciclos da economia brasileira.
+
+O capítulo desenvolve:
+
+1. a definição, as equações de Chapman–Kolmogorov e a propriedade de Markov;
+2. a classificação dos estados (comunicação, recorrência, transitoriedade);
+3. tempos de parada e a propriedade de Markov forte;
+4. distribuições estacionárias, a medida invariante de um ciclo e a fórmula de Kac;
+5. reversibilidade e balanço detalhado;
+6. o teorema ergódico;
+7. periodicidade e convergência para o equilíbrio por acoplamento, e a convergência geométrica sob a condição de Doeblin;
+8. cadeias em espaço contínuo, com o teorema das funções aleatórias contrativas;
+9. cadeias ocultas e o filtro de Hamilton.
+
+## Definição e matriz de transição {#sec-est-d01-definicao}
+
+Fixe um conjunto **finito ou enumerável** $S$, o espaço de estados, com a $\sigma$-álgebra de todos os subconjuntos. Distribuições em $S$ são escritas como vetores-linha $\lambda = (\lambda_i)_{i \in S}$, com $\lambda_i \geq 0$ e $\sum_i\lambda_i = 1$; funções $f: S \to \R$, como vetores-coluna.
+
+::: {#def-est-d01-cadeia}
+## Cadeia de Markov
+Uma matriz $P = (p_{ij})_{i, j \in S}$ é **estocástica** se $p_{ij} \geq 0$ e $\sum_j p_{ij} = 1$ para todo $i$. Um processo $(X_t)_{t \geq 0}$ com valores em $S$ é uma **cadeia de Markov** com distribuição inicial $\lambda$ e matriz de transição $P$ — abreviadamente, Markov$(\lambda, P)$ — se $\Prob(X_0 = i) = \lambda_i$ e
+$$
+\Prob(X_{t+1} = j \mid X_0 = i_0, \dots, X_{t-1} = i_{t-1}, X_t = i) = p_{ij}
+$$
+para todo $t$ e todos os estados, sempre que o evento condicionante tem probabilidade positiva.
 :::
+
+A definição diz duas coisas: o futuro depende do passado apenas pelo presente (propriedade de Markov), e as probabilidades de transição não dependem de $t$ (homogeneidade no tempo). Escrevemos $\Prob_i$ e $\E_i$ para a probabilidade e a esperança quando $X_0 = i$, isto é, $\lambda = \delta_i$.
+
+::: {#prp-est-d01-trajetoria}
+## Probabilidade de uma trajetória
+$(X_t)$ é Markov$(\lambda, P)$ se, e somente se, para todo $t$ e todos $i_0, \dots, i_t \in S$,
+$$
+\Prob(X_0 = i_0, X_1 = i_1, \dots, X_t = i_t) = \lambda_{i_0}\,p_{i_0i_1}\,p_{i_1i_2}\cdots p_{i_{t-1}i_t} .
+$$ {#eq-est-d01-trajetoria}
+:::
+
+::: {.proof}
+Se $(X_t)$ é Markov$(\lambda, P)$, a regra do produto (@sec-est-g01) dá $\Prob(X_0 = i_0, \dots, X_t = i_t) = \Prob(X_0 = i_0)\prod_{s=1}^t\Prob(X_s = i_s \mid X_0 = i_0, \dots, X_{s-1} = i_{s-1})$, e cada fator é $p_{i_{s-1}i_s}$ (se algum evento condicionante tem probabilidade zero, os dois lados da @eq-est-d01-trajetoria são zero). Reciprocamente, se vale a @eq-est-d01-trajetoria, $\Prob(X_0 = i_0) = \lambda_{i_0}$ e, dividindo a expressão para $t + 1$ pela expressão para $t$, $\Prob(X_{t+1} = j \mid X_0 = i_0, \dots, X_t = i) = p_{ij}$.
+:::
+
+::: {#thm-est-d01-chapman}
+## Chapman–Kolmogorov
+Seja $(X_t)$ Markov$(\lambda, P)$ e $p^{(n)}_{ij} = (P^n)_{ij}$. Então:
+
+(a) $\Prob(X_t = j) = (\lambda P^t)_j$;
+(b) $\Prob(X_{t+n} = j \mid X_t = i) = p^{(n)}_{ij}$ sempre que $\Prob(X_t = i) > 0$;
+(c) $p^{(n+m)}_{ij} = \sum_k p^{(n)}_{ik}\,p^{(m)}_{kj}$;
+(d) para $f: S \to \R$ limitada, $\E[f(X_{t+n}) \mid X_0, \dots, X_t] = (P^nf)(X_t)$, em que $(P^nf)(i) = \sum_j p^{(n)}_{ij}f(j)$.
+:::
+
+::: {.proof}
+Para (a), some a @eq-est-d01-trajetoria sobre $i_0, \dots, i_{t-1}$: o resultado é $\sum_{i_0, \dots, i_{t-1}}\lambda_{i_0}p_{i_0i_1}\cdots p_{i_{t-1}j}$, que é a definição do produto de matrizes $\lambda P^t$. Em espaços enumeráveis, as somas são de termos não negativos e podem ser reordenadas (Tonelli para séries, @thm-est-m01-fubini). Para (b) e (d), fixe $i_0, \dots, i_t$ com $\Prob(X_0 = i_0, \dots, X_t = i_t) > 0$ e some a @eq-est-d01-trajetoria para o instante $t + n$ sobre os estados intermediários $i_{t+1}, \dots, i_{t+n-1}$:
+$$
+\Prob(X_0 = i_0, \dots, X_t = i_t, X_{t+n} = j) = \Prob(X_0 = i_0, \dots, X_t = i_t)\,p^{(n)}_{i_tj} .
+$$
+Logo $\Prob(X_{t+n} = j \mid X_0 = i_0, \dots, X_t = i_t) = p^{(n)}_{i_tj}$. A esperança condicional a $\sigma(X_0, \dots, X_t)$, gerada pela partição em eventos desse tipo, é a média em cada bloco (@exm-est-m02-particao), o que dá (d); somando sobre $i_0, \dots, i_{t-1}$, obtém-se (b). A parte (c) é a associatividade do produto de matrizes, $P^{n+m} = P^nP^m$.
+:::
+
+Em palavras: a distribuição evolui por $\mu_{t+1} = \mu_tP$ (multiplicação à direita), e as esperanças de funções do estado evoluem por $f \mapsto Pf$ (multiplicação à esquerda). As duas operações são duais: $\E_\lambda[f(X_t)] = \lambda P^tf$.
+
+A propriedade de Markov vale também para o futuro inteiro, e não apenas para o período seguinte.
+
+::: {#thm-est-d01-markov}
+## Propriedade de Markov
+Seja $(X_t)$ Markov$(\lambda, P)$ e $m \geq 0$. Condicionalmente a $X_m = i$, o processo $(X_{m+t})_{t \geq 0}$ é Markov$(\delta_i, P)$ e é independente de $(X_0, \dots, X_m)$.
+:::
+
+::: {.proof}
+Seja $A = \{X_0 = i_0, \dots, X_m = i_m\}$ com $i_m = i$. Pela @eq-est-d01-trajetoria,
+$$
+\Prob(\{X_m = j_0, \dots, X_{m+n} = j_n\} \cap A) = \delta_{ij_0}\,p_{j_0j_1}\cdots p_{j_{n-1}j_n}\,\Prob(A) .
+$$
+Dividindo por $\Prob(X_m = i)$: condicionalmente a $X_m = i$, a probabilidade da interseção é o produto da probabilidade da trajetória futura sob Markov$(\delta_i, P)$ pela de $A$. Todo evento de $\sigma(X_0, \dots, X_m)$ é união enumerável disjunta de eventos como $A$, e a identidade passa às uniões. Os eventos $\{X_m = j_0, \dots, X_{m+n} = j_n\}$, com $n$ e os $j$'s variando (mais o vazio), formam um $\pi$-sistema que gera a $\sigma$-álgebra do processo futuro; pelo @thm-est-m01-pi-lambda, a fatoração vale para todo evento dessa $\sigma$-álgebra.
+:::
+
+A existência de cadeias com quaisquer $\lambda$ e $P$, e a forma de simulá-las, vêm de uma representação por choques independentes.
+
+::: {#prp-est-d01-representacao}
+## Representação por choques independentes
+Enumere $S = \{1, 2, \dots\}$. Para uma distribuição $\mu$ em $S$ e $u \in [0, 1)$, seja $g_\mu(u)$ o único $j$ com $\sum_{k<j}\mu_k \leq u < \sum_{k \leq j}\mu_k$. Sejam $U_0, U_1, \dots$ iid uniformes em $[0, 1)$ e
+$$
+X_0 = g_\lambda(U_0), \qquad X_{t+1} = F(X_t, U_{t+1}), \quad\text{com } F(i, u) = g_{P(i, \cdot)}(u),
+$$
+em que $P(i, \cdot)$ é a linha $i$ de $P$. Então $(X_t)$ é Markov$(\lambda, P)$.
+:::
+
+::: {.proof}
+Para $U$ uniforme, $\Prob(g_\mu(U) = j)$ é o comprimento do intervalo $[\sum_{k<j}\mu_k, \sum_{k\leq j}\mu_k)$, isto é, $\mu_j$. (O conjunto dos $u$ em que $g_\mu$ não está definida tem medida nula quando $\sum_k \mu_k = 1$.) Pela independência dos $U_t$,
+$$
+\Prob(X_0 = i_0, \dots, X_t = i_t) = \Prob\big(g_\lambda(U_0) = i_0\big)\prod_{s=1}^t\Prob\big(F(i_{s-1}, U_s) = i_s\big) = \lambda_{i_0}p_{i_0i_1}\cdots p_{i_{t-1}i_t},
+$$
+que é a @eq-est-d01-trajetoria.
+:::
+
+A representação mostra também que **todo processo $X_{t+1} = F(X_t, \varepsilon_{t+1})$ com choques iid independentes de $X_0$ é uma cadeia de Markov** — a forma em que quase todos os modelos dinâmicos estocásticos da economia são escritos, e o ponto de partida da @sec-est-d01-continuo.
+
+::: {#exm-est-d01-exemplos}
+## Exemplos
+(a) **Dois estados.** Com $S = \{1, 2\}$ e
+$$
+P = \begin{pmatrix} 1 - \alpha & \alpha \\ \beta & 1 - \beta \end{pmatrix},
+$$
+o estado 1 pode ser "ocupado" e o 2, "desocupado", com $\alpha = s$ (separação) e $\beta = f$ (obtenção de emprego), como no @sec-mac-g01. O @exr-est-d01-dois-estados calcula $P^n$ explicitamente.
+
+(b) **Passeio aleatório em $\Z$.** $p_{i,i+1} = p$ e $p_{i,i-1} = q = 1 - p$. É a cadeia de $X_t = X_0 + \xi_1 + \dots + \xi_t$, com $\xi_s = \pm 1$ iid.
+
+(c) **Ruína do jogador.** Em $S = \{0, 1, \dots, N\}$, como em (b) no interior, mas com $p_{00} = p_{NN} = 1$: os estados 0 e $N$ são **absorventes**.
+
+(d) **Ciclo de negócios.** Três estados — recessão, crescimento moderado, expansão —, com transições estimadas de dados; voltamos a ele no interativo.
+:::
+
+## Classificação dos estados {#sec-est-d01-classificacao}
+
+::: {#def-est-d01-comunicacao}
+## Comunicação e classes
+O estado $i$ **leva a** $j$ ($i \to j$) se $p^{(n)}_{ij} > 0$ para algum $n \geq 0$; $i$ e $j$ **se comunicam** ($i \leftrightarrow j$) se $i \to j$ e $j \to i$. Uma classe $C$ é **fechada** se $i \in C$ e $i \to j$ implicam $j \in C$; um estado $i$ é **absorvente** se $\{i\}$ é fechada. A cadeia é **irredutível** se todos os estados se comunicam.
+:::
+
+A relação $\leftrightarrow$ é de equivalência (@sec-mat-g01): é reflexiva porque $p^{(0)}_{ii} = 1$, simétrica por definição e transitiva porque $p^{(n+m)}_{ik} \geq p^{(n)}_{ij}\,p^{(m)}_{jk}$ pelo @thm-est-d01-chapman. Suas classes de equivalência particionam $S$, e uma cadeia que entra numa classe fechada não sai mais dela.
+
+Sejam
+$$
+T_i = \inf\{t \geq 1 : X_t = i\} \qquad\text{e}\qquad H_A = \inf\{t \geq 0 : X_t \in A\}
+$$
+o **tempo de retorno** a $i$ e o **tempo de chegada** a $A \subseteq S$ (com $\inf\varnothing = \infty$), e seja $N_i = \sum_{t \geq 0}\ind{X_t = i}$ o número de visitas a $i$.
+
+::: {#def-est-d01-recorrencia}
+## Recorrência e transitoriedade
+O estado $i$ é **recorrente** se $f_i \defeq \Prob_i(T_i < \infty) = 1$ e **transitório** se $f_i < 1$. Um estado recorrente é **positivamente recorrente** se o tempo médio de retorno $m_i = \E_i[T_i]$ é finito e **nulo-recorrente** se $m_i = \infty$.
+:::
+
+::: {#thm-est-d01-recorrencia}
+## Critério de recorrência
+(a) $\E_i[N_i] = \sum_{n \geq 0}p^{(n)}_{ii} = 1/(1 - f_i)$, com $1/0 = \infty$. Em particular, $i$ é recorrente se, e somente se, $\sum_n p^{(n)}_{ii} = \infty$.
+(b) Recorrência e transitoriedade são propriedades de classe: se $i \leftrightarrow j$, ou ambos são recorrentes, ou ambos são transitórios.
+:::
+
+::: {.proof}
+Para (a), seja $\phi_k = \Prob_i(T_i = k)$. Para $n \geq 1$, o evento $\{X_n = i\}$ é a união disjunta dos eventos $\{T_i = k, X_n = i\}$, $k = 1, \dots, n$ — o primeiro retorno acontece em algum $k \leq n$. Como $\{T_i = k\} = \{X_1 \neq i, \dots, X_{k-1} \neq i, X_k = i\}$ está em $\sigma(X_0, \dots, X_k)$ e implica $X_k = i$, a propriedade de Markov no instante $k$ (@thm-est-d01-markov) dá $\Prob_i(T_i = k, X_n = i) = \phi_k\,p^{(n-k)}_{ii}$. Logo
+$$
+p^{(n)}_{ii} = \sum_{k=1}^n \phi_k\,p^{(n-k)}_{ii}, \qquad n \geq 1 .
+$$
+Para $s \in [0, 1)$, sejam $G(s) = \sum_{n \geq 0}p^{(n)}_{ii}s^n$ e $\Phi(s) = \sum_{k \geq 1}\phi_ks^k$ (séries de termos não negativos, convergentes porque os coeficientes estão em $[0, 1]$). Multiplicando a identidade por $s^n$ e somando em $n \geq 1$, $G(s) - 1 = \Phi(s)G(s)$, isto é, $G(s) = 1/(1 - \Phi(s))$. Quando $s \uparrow 1$, o @thm-est-m01-tcm (para a medida de contagem) dá $G(s) \uparrow \sum_n p^{(n)}_{ii}$ e $\Phi(s) \uparrow \sum_k\phi_k = f_i$, o que prova a fórmula. Por fim, $\E_i[N_i] = \sum_n\Prob_i(X_n = i)$ pelo @thm-est-m01-tcm.
+
+Para (b), tome $n, m$ com $p^{(n)}_{ij} > 0$ e $p^{(m)}_{ji} > 0$. Pelo @thm-est-d01-chapman, $p^{(m+k+n)}_{jj} \geq p^{(m)}_{ji}\,p^{(k)}_{ii}\,p^{(n)}_{ij}$; somando em $k$, se $\sum_kp^{(k)}_{ii} = \infty$, então $\sum_kp^{(k)}_{jj} = \infty$. Por simetria, vale a recíproca.
+:::
+
+::: {#exm-est-d01-passeio}
+## Passeio aleatório em $\Z$
+No passeio do @exm-est-d01-exemplos (b), só se volta à origem em tempos pares, e $p^{(2n)}_{00} = \binom{2n}{n}p^nq^n$. A desigualdade
+$$
+\frac{4^n}{2\sqrt n} \leq \binom{2n}{n} \leq 4^n
+$$
+vale para todo $n \geq 1$: a segunda porque $\binom{2n}{n}$ é uma das parcelas de $(1 + 1)^{2n}$; a primeira por indução, já que vale para $n = 1$ e a razão entre os termos consecutivos de $\binom{2n}{n}/4^n$ é $(2n+1)/(2n+2)$, que é maior ou igual a $\sqrt{n/(n+1)}$ porque $(2n + 1)^2(n + 1) - 4n(n + 1)^2 = n + 1 > 0$. Se $p = 1/2$, então $p^{(2n)}_{00} \geq 1/(2\sqrt n)$, a série diverge e o passeio é **recorrente**. Se $p \neq 1/2$, então $4pq < 1$, $p^{(2n)}_{00} \leq (4pq)^n$, a série converge e o passeio é **transitório**: com deriva, ele vai para $\pm\infty$ e visita a origem apenas um número finito de vezes. Em $\Z^d$, o passeio simétrico é recorrente para $d \leq 2$ e transitório para $d \geq 3$ (teorema de Pólya; ver o laboratório).
+:::
+
+Em espaços finitos, a recorrência é automática nas classes fechadas, e com uma cota geométrica.
+
+::: {#prp-est-d01-finita}
+## Cadeias finitas irredutíveis
+Seja $S$ finito e $P$ irredutível. Existem $N \geq 1$ e $\delta > 0$ tais que, para todos $i, j \in S$ e $k \geq 0$, $\Prob_j(T_i > kN) \leq (1 - \delta)^k$. Em particular, $\E_j[T_i] \leq N/\delta < \infty$, e todos os estados são positivamente recorrentes.
+:::
+
+::: {.proof}
+Para cada par $(j, i)$, a irredutibilidade dá $n_{ji} \geq 1$ com $p^{(n_{ji})}_{ji} > 0$ (se $j = i$ e $S$ tem mais de um estado, vá a outro estado e volte; se $S = \{i\}$, $n_{ii} = 1$). Sejam $N = \max n_{ji}$ e $\delta = \min p^{(n_{ji})}_{ji} > 0$, máximo e mínimo sobre um conjunto finito. Então $\Prob_j(T_i \leq N) \geq \Prob_j(X_{n_{ji}} = i) \geq \delta$ para todos $i, j$. O evento $\{T_i > kN\}$ está em $\sigma(X_0, \dots, X_{kN})$; pela propriedade de Markov no instante $kN$,
+$$
+\Prob_j\big(T_i > (k + 1)N\big) = \sum_l\Prob_j(T_i > kN, X_{kN} = l)\,\Prob_l(X_1 \neq i, \dots, X_N \neq i) \leq (1 - \delta)\,\Prob_j(T_i > kN),
+$$
+e a cota segue por indução. Pela fórmula da cauda (@prp-est-g03-cauda), $\E_j[T_i] = \sum_{n \geq 0}\Prob_j(T_i > n) \leq N\sum_{k \geq 0}(1 - \delta)^k = N/\delta$.
+:::
+
+## Tempos de parada e a propriedade de Markov forte {#sec-est-d01-forte}
+
+A propriedade de Markov vale num instante fixo $m$. Para estudar os retornos a um estado, é preciso aplicá-la em instantes aleatórios — o momento do primeiro retorno, por exemplo —, e isso só é legítimo para instantes que não "espiam o futuro".
+
+::: {#def-est-d01-parada}
+## Tempo de parada
+Uma variável aleatória $T$ com valores em $\{0, 1, 2, \dots\} \cup \{\infty\}$ é um **tempo de parada** se $\{T = t\} \in \sigma(X_0, \dots, X_t)$ para todo $t$. A $\sigma$-álgebra dos eventos **anteriores a $T$** é $\mathcal F_T = \{A : A \cap \{T = t\} \in \sigma(X_0, \dots, X_t) \text{ para todo } t\}$.
+:::
+
+Os tempos $T_i$ e $H_A$ são tempos de parada: para saber se $T_i = t$, basta olhar a trajetória até $t$. O **último** instante em que a cadeia visita $i$ antes de um horizonte não é: para saber se uma visita foi a última, é preciso conhecer o futuro. O @sec-est-d03 estende o conceito a filtrações gerais.
+
+::: {#thm-est-d01-forte}
+## Propriedade de Markov forte
+Seja $(X_t)$ Markov$(\lambda, P)$ e $T$ um tempo de parada. Condicionalmente a $\{T < \infty, X_T = i\}$ (suposto de probabilidade positiva), o processo $(X_{T+t})_{t \geq 0}$ é Markov$(\delta_i, P)$ e é independente de $\mathcal F_T$.
+:::
+
+::: {.proof}
+Seja $A \in \mathcal F_T$ e $j_0, \dots, j_n \in S$. Decompondo segundo o valor de $T$,
+$$
+\Prob\big(\{X_T = j_0, \dots, X_{T+n} = j_n\} \cap A \cap \{T < \infty, X_T = i\}\big) = \sum_{t \geq 0}\Prob\big(\{X_t = j_0, \dots, X_{t+n} = j_n\} \cap A \cap \{T = t, X_t = i\}\big).
+$$
+Como $A \cap \{T = t\} \in \sigma(X_0, \dots, X_t)$, o @thm-est-d01-markov no instante $t$ transforma cada parcela em $\delta_{ij_0}p_{j_0j_1}\cdots p_{j_{n-1}j_n}\,\Prob(A \cap \{T = t, X_t = i\})$. Somando em $t$ e dividindo por $\Prob(T < \infty, X_T = i)$, a probabilidade condicional da interseção é o produto da probabilidade da trajetória sob Markov$(\delta_i, P)$ pela probabilidade condicional de $A$. O argumento de $\pi$-$\lambda$ da prova do @thm-est-d01-markov estende a fatoração a todo evento do processo futuro.
+:::
+
+::: {#cor-est-d01-visitas}
+## Número de visitas e excursões
+Seja $T^{(0)} = 0$ e $T^{(k+1)} = \inf\{t > T^{(k)} : X_t = i\}$ o instante do $(k+1)$-ésimo retorno a $i$.
+
+(a) $\Prob_i(N_i > k) = f_i^k$ para $k \geq 0$. Se $i$ é recorrente, a cadeia volta a $i$ infinitas vezes, quase certamente; se é transitório, $N_i$ é geométrica, finita quase certamente.
+(b) Se $i$ é recorrente, sob $\Prob_i$ as **excursões** $\big(X_{T^{(k-1)}}, \dots, X_{T^{(k)} - 1}\big)$, $k = 1, 2, \dots$, são independentes e identicamente distribuídas; em particular, os comprimentos $T^{(k)} - T^{(k-1)}$ são iid com média $m_i$.
+(c) Para quaisquer $j, k$, $\E_j[N_k] = \Prob_j(H_k < \infty)\,\E_k[N_k] \leq \E_k[N_k]$.
+:::
+
+::: {.proof}
+Os $T^{(k)}$ são tempos de parada. Para (a), sob $\Prob_i$, $\{N_i > k + 1\} = \{T^{(k+1)} < \infty\}$ ocorre se $T^{(k)} < \infty$ e a cadeia que recomeça em $T^{(k)}$, no estado $i$, volta a $i$. Pelo @thm-est-d01-forte, $\Prob_i(T^{(k+1)} < \infty) = \Prob_i(T^{(k)} < \infty)\,f_i$, e por indução $\Prob_i(N_i > k) = \Prob_i(T^{(k)} < \infty) = f_i^k$. Para (b), as $k$ primeiras excursões são $\mathcal F_{T^{(k)}}$-mensuráveis, e o processo depois de $T^{(k)}$ — de onde se leem as excursões seguintes — é independente de $\mathcal F_{T^{(k)}}$ e tem a mesma lei que a cadeia a partir de $i$; por indução, as excursões são iid. Para (c), sob $\Prob_j$ não há visitas a $k$ antes de $H_k$, e a partir de $H_k$ a cadeia é Markov$(\delta_k, P)$ (@thm-est-d01-forte).
+:::
+
+## Distribuições estacionárias {#sec-est-d01-estacionarias}
+
+::: {#def-est-d01-estacionaria}
+## Distribuição estacionária e medida invariante
+Uma **medida invariante** é um vetor $\nu = (\nu_j)_{j \in S}$ com $0 \leq \nu_j < \infty$ e $\nu P = \nu$. Uma **distribuição estacionária** é uma medida invariante com $\sum_j\nu_j = 1$, usualmente denotada $\pi$.
+:::
+
+Se $X_0 \sim \pi$, então $X_t \sim \pi$ para todo $t$ pelo @thm-est-d01-chapman (a), e, pela @eq-est-d01-trajetoria, $(X_t, \dots, X_{t+n})$ tem a mesma distribuição que $(X_0, \dots, X_n)$: a cadeia iniciada na distribuição estacionária é um **processo estritamente estacionário** no sentido do @sec-est-d02.
+
+::: {#thm-est-d01-existencia-finita}
+## Existência em espaços finitos
+Toda matriz estocástica num espaço de estados finito tem ao menos uma distribuição estacionária.
+:::
+
+::: {.proof}
+Seja $\lambda$ uma distribuição qualquer e $\bar\mu_n = \frac1n\sum_{t=0}^{n-1}\lambda P^t$. Os $\bar\mu_n$ estão no simplexo $\Delta = \{\mu \in \R^S : \mu \geq 0, \sum_j\mu_j = 1\}$, que é fechado e limitado, logo compacto (@thm-mat-m01-heine-borel); pelo @cor-mat-m01-bolzano, uma subsequência $\bar\mu_{n_k}$ converge para algum $\pi \in \Delta$. Como $\bar\mu_nP - \bar\mu_n = (\lambda P^n - \lambda)/n$ tem norma $\ell^1$ no máximo $2/n$, e $\mu \mapsto \mu P$ é linear (logo contínua) em dimensão finita, $\pi P - \pi = \lim_k(\bar\mu_{n_k}P - \bar\mu_{n_k}) = 0$.
+:::
+
+Em espaços enumeráveis, pode não haver distribuição estacionária: no passeio aleatório em $\Z$, a massa escapa para o infinito (com deriva) ou se espalha sem convergir (sem deriva). A construção a seguir produz uma medida invariante a partir de um único estado recorrente.
+
+::: {#thm-est-d01-medida-invariante}
+## A medida invariante de um ciclo
+Seja $P$ irredutível e $i$ um estado recorrente. Seja
+$$
+\nu^i_j = \E_i\Big[\sum_{t=0}^{T_i - 1}\ind{X_t = j}\Big],
+$$
+o número esperado de visitas a $j$ antes do retorno a $i$. Então (a) $\nu^i_i = 1$; (b) $\nu^iP = \nu^i$; (c) $0 < \nu^i_j < \infty$ para todo $j$; (d) $\sum_j\nu^i_j = m_i$.
+:::
+
+::: {.proof}
+Para (a), sob $\Prob_i$, $X_0 = i$ e $X_t \neq i$ para $1 \leq t < T_i$. Para (b), pelo @thm-est-m01-tcm, $\nu^i_j = \sum_{t \geq 0}\Prob_i(X_t = j, t < T_i)$. Como $i$ é recorrente, $T_i < \infty$ e $X_{T_i} = i = X_0$ quase certamente, de modo que contar as visitas nos instantes $0, \dots, T_i - 1$ ou nos instantes $1, \dots, T_i$ dá o mesmo número:
+$$
+\nu^i_j = \E_i\Big[\sum_{t=1}^{T_i}\ind{X_t = j}\Big] = \sum_{t \geq 0}\Prob_i(X_{t+1} = j, t < T_i) .
+$$
+O evento $\{t < T_i\} = \{T_i \leq t\}^c$ está em $\sigma(X_0, \dots, X_t)$; pela propriedade de Markov no instante $t$, $\Prob_i(X_{t+1} = j, t < T_i) = \sum_k\Prob_i(X_t = k, t < T_i)\,p_{kj}$. Somando em $t$ e trocando as somas, $\nu^i_j = \sum_k\nu^i_kp_{kj}$.
+
+Para (c), dado $j$, tome $n, m$ com $p^{(n)}_{ij} > 0$ e $p^{(m)}_{ji} > 0$. Iterando (b), $\nu^i = \nu^iP^n = \nu^iP^m$; logo $\nu^i_j \geq \nu^i_ip^{(n)}_{ij} > 0$ e $1 = \nu^i_i \geq \nu^i_jp^{(m)}_{ji}$, isto é, $\nu^i_j \leq 1/p^{(m)}_{ji} < \infty$. Para (d), $\sum_j\nu^i_j = \E_i\big[\sum_{t < T_i}1\big] = \E_i[T_i]$.
+:::
+
+::: {#thm-est-d01-unicidade}
+## Unicidade da medida invariante
+Seja $P$ irredutível e recorrente e $\lambda$ uma medida invariante com $\lambda_i = 1$. Então $\lambda = \nu^i$.
+:::
+
+::: {.proof}
+Para $j \neq i$, a invariância dá $\lambda_j = \sum_{k_0}\lambda_{k_0}p_{k_0j} = p_{ij} + \sum_{k_0 \neq i}\lambda_{k_0}p_{k_0j}$. Substituindo a mesma expressão para $\lambda_{k_0}$, e repetindo $n$ vezes,
+$$
+\lambda_j = p_{ij} + \sum_{k_0 \neq i}p_{ik_0}p_{k_0j} + \dots + \sum_{k_0, \dots, k_{n-1} \neq i}p_{ik_{n-1}}\cdots p_{k_1k_0}p_{k_0j} + R_n,
+$$
+com $R_n \geq 0$. A parcela de ordem $t$ é a probabilidade, partindo de $i$, de evitar $i$ nos instantes $1, \dots, t - 1$ e estar em $j$ no instante $t$, isto é, $\Prob_i(X_t = j, T_i \geq t)$. Logo $\lambda_j \geq \sum_{t=1}^{n}\Prob_i(X_t = j, T_i \geq t)$ para todo $n$ e, fazendo $n \to \infty$, $\lambda_j \geq \E_i\big[\sum_{t=1}^{T_i}\ind{X_t = j}\big] = \nu^i_j$ (a igualdade é a da prova anterior). Assim $\mu = \lambda - \nu^i$ é uma medida invariante (diferença de medidas invariantes com entradas finitas) com $\mu \geq 0$ e $\mu_i = 0$. Para qualquer $j$, tome $n$ com $p^{(n)}_{ji} > 0$: $0 = \mu_i = \sum_k\mu_kp^{(n)}_{ki} \geq \mu_jp^{(n)}_{ji}$, logo $\mu_j = 0$.
+:::
+
+::: {#thm-est-d01-kac}
+## Recorrência positiva, distribuição estacionária e fórmula de Kac
+Seja $P$ irredutível. São equivalentes: (a) todos os estados são positivamente recorrentes; (b) algum estado é positivamente recorrente; (c) $P$ tem uma distribuição estacionária $\pi$. Nesse caso, $\pi$ é única, $\pi_j > 0$ para todo $j$, e
+$$
+\pi_j = \frac{1}{m_j} = \frac{1}{\E_j[T_j]} .
+$$ {#eq-est-d01-kac}
+:::
+
+::: {.proof}
+De (a) para (b) não há o que provar. De (b) para (c): se $i$ é positivamente recorrente, $\nu^i$ é invariante com massa total $m_i < \infty$ (@thm-est-d01-medida-invariante), e $\pi = \nu^i/m_i$ é estacionária.
+
+De (c) para (a): seja $\pi$ estacionária. Primeiro, $\pi_k > 0$ para todo $k$: existe $i$ com $\pi_i > 0$ e, tomando $n$ com $p^{(n)}_{ik} > 0$, $\pi_k = \sum_j\pi_jp^{(n)}_{jk} \geq \pi_ip^{(n)}_{ik} > 0$. Segundo, a cadeia é recorrente: se fosse transitória, então, pelo @cor-est-d01-visitas (c) e pelo @thm-est-d01-recorrencia, $\sum_np^{(n)}_{jk} = \E_j[N_k] \leq \E_k[N_k] < \infty$, logo $p^{(n)}_{jk} \to 0$ para todos $j, k$; pelo @thm-est-m01-tcd (aplicado à soma em $j$, dominada por $\pi_j$), $\pi_k = \sum_j\pi_jp^{(n)}_{jk} \to 0$, absurdo. Terceiro, para cada $k$, $\pi/\pi_k$ é invariante e vale 1 em $k$; pelo @thm-est-d01-unicidade, $\pi/\pi_k = \nu^k$, e pelo @thm-est-d01-medida-invariante (d), $m_k = \sum_j\nu^k_j = 1/\pi_k < \infty$. Isso prova (a), a fórmula de Kac e, por ela, a unicidade de $\pi$.
+:::
+
+A fórmula de Kac tem uma leitura imediata: se, no longo prazo, a economia passa 20% do tempo em recessão, então, saindo de uma recessão, espera-se voltar a uma recessão em média depois de 5 períodos. O passeio aleatório simétrico em $\Z$ é recorrente, mas não positivamente: a medida de contagem ($\lambda_j = 1$ para todo $j$) é invariante, porque $\frac12\lambda_{j-1} + \frac12\lambda_{j+1} = 1$; pelo @thm-est-d01-unicidade, $\nu^0 = \lambda$, e $m_0 = \sum_j\nu^0_j = \infty$. O tempo esperado para voltar à origem é infinito, embora a volta seja certa.
+
+Juntando o @thm-est-d01-kac e a @prp-est-d01-finita: **toda cadeia finita e irredutível tem uma única distribuição estacionária, com $\pi_j = 1/m_j > 0$.** Cadeias redutíveis podem ter várias: cada classe fechada recorrente sustenta uma distribuição estacionária própria, e as demais são combinações convexas delas.
+
+### Reversibilidade
+
+::: {#def-est-d01-reversivel}
+## Balanço detalhado
+Uma distribuição $\pi$ e uma matriz $P$ satisfazem o **balanço detalhado** se $\pi_ip_{ij} = \pi_jp_{ji}$ para todos $i, j$.
+:::
+
+::: {#prp-est-d01-reversivel}
+## Balanço detalhado implica estacionariedade e reversibilidade
+Se $\pi$ e $P$ satisfazem o balanço detalhado, então (a) $\pi$ é estacionária; (b) se $X_0 \sim \pi$, para todo $n$ o vetor $(X_0, \dots, X_n)$ tem a mesma distribuição que $(X_n, \dots, X_0)$.
+:::
+
+::: {.proof}
+Para (a), $\sum_i\pi_ip_{ij} = \sum_i\pi_jp_{ji} = \pi_j$. Para (b), aplicando o balanço detalhado fator por fator na @eq-est-d01-trajetoria,
+$$
+\pi_{i_0}p_{i_0i_1}p_{i_1i_2}\cdots p_{i_{n-1}i_n} = p_{i_1i_0}\pi_{i_1}p_{i_1i_2}\cdots p_{i_{n-1}i_n} = \dots = \pi_{i_n}p_{i_ni_{n-1}}\cdots p_{i_1i_0},
+$$
+que é a probabilidade da trajetória invertida.
+:::
+
+O balanço detalhado diz que, no equilíbrio, o fluxo de $i$ para $j$ é igual ao fluxo de $j$ para $i$ — e não apenas que as entradas e saídas de cada estado se compensam. Ele é a forma mais simples de verificar que uma distribuição é estacionária: o algoritmo de Metropolis–Hastings foi construído para satisfazê-lo (@eq-est-m06-balanco); as **cadeias de nascimento e morte** (que só andam para estados vizinhos numa reta, como no interativo) sempre o satisfazem, com $\pi_{i+1}/\pi_i = p_{i,i+1}/p_{i+1,i}$; e o passeio aleatório num grafo tem $\pi_v$ proporcional ao número de vizinhos de $v$ (@exr-est-d01-grafo).
+
+## O teorema ergódico {#sec-est-d01-ergodico}
+
+::: {#thm-est-d01-ergodico}
+## Teorema ergódico para cadeias de Markov
+Seja $P$ irredutível e $\lambda$ uma distribuição inicial qualquer. Seja $V_i(n) = \sum_{t=0}^{n-1}\ind{X_t = i}$ o número de visitas a $i$ antes de $n$. Então
+$$
+\frac{V_i(n)}{n} \to \frac{1}{m_i} \qquad\text{quase certamente}
+$$
+(com $1/\infty = 0$). Se, além disso, $P$ é positivamente recorrente, com distribuição estacionária $\pi$, então para toda $f: S \to \R$ com $\sum_j\pi_j\abs{f(j)} < \infty$,
+$$
+\frac1n\sum_{t=0}^{n-1}f(X_t) \to \bar f \defeq \sum_j\pi_jf(j) \qquad\text{quase certamente.}
+$$ {#eq-est-d01-ergodico}
+:::
+
+::: {.proof}
+*Caso transitório.* Pelo @cor-est-d01-visitas (c) e (a), $\E_\lambda[N_i] \leq \E_i[N_i] < \infty$, logo $V_i(n) \leq N_i < \infty$ quase certamente e $V_i(n)/n \to 0 = 1/m_i$.
+
+*Caso recorrente: a cadeia chega a $i$.* Primeiro, $\Prob_j(H_i < \infty) = 1$ para todo $j$. De fato, como $i \to j$, há probabilidade positiva $c$ de, partindo de $i$, visitar $j$ antes de voltar a $i$; se $\Prob_j(H_i = \infty) > 0$, a propriedade de Markov forte no instante da visita a $j$ daria $\Prob_i(T_i = \infty) \geq c\,\Prob_j(H_i = \infty) > 0$, contradizendo a recorrência. Pelo @thm-est-d01-forte, a cadeia a partir de $H_i$ é Markov$(\delta_i, P)$; como o trecho inicial $X_0, \dots, X_{H_i - 1}$ é finito, ele não afeta os limites das médias, e podemos supor $\lambda = \delta_i$.
+
+*Visitas.* Sob $\Prob_i$, sejam $T^{(k)}$ os instantes de retorno e $L_k = T^{(k)} - T^{(k-1)}$, iid com média $m_i$ (@cor-est-d01-visitas (b)). Pela lei forte (@thm-est-m03-lgn-forte), $T^{(k)}/k = \frac1k\sum_{l \leq k}L_l \to m_i$ quase certamente; se $m_i = \infty$, aplique a lei forte a $\min(L_l, M)$ para concluir que $\liminf_kT^{(k)}/k \geq \E[\min(L_1, M)]$ para todo $M$, e o lado direito tende a $\infty$ quando $M \to \infty$. Como as visitas acontecem nos instantes $T^{(0)} = 0 < T^{(1)} < \cdots$, com $V = V_i(n)$ vale $T^{(V-1)} \leq n - 1 < T^{(V)}$, isto é,
+$$
+\frac{T^{(V-1)}}{V} < \frac nV \leq \frac{T^{(V)}}{V} .
+$$
+Pela recorrência, $V_i(n) \to \infty$ quase certamente; os dois extremos tendem a $m_i$, logo $n/V_i(n) \to m_i$.
+
+*Médias de funções.* Suponha $P$ positivamente recorrente e, decompondo $f = f^+ - f^-$, $f \geq 0$. Seja $Y_l = \sum_{t=T^{(l-1)}}^{T^{(l)} - 1}f(X_t)$ a soma de $f$ na $l$-ésima excursão. Os $Y_l$ são iid (@cor-est-d01-visitas (b)) e, pelo @thm-est-d01-medida-invariante e pelo @thm-est-d01-kac, $\E_i[Y_1] = \sum_jf(j)\nu^i_j = m_i\sum_jf(j)\pi_j = m_i\bar f < \infty$. Como $f \geq 0$ e $T^{(V-1)} \leq n - 1 < T^{(V)}$,
+$$
+\frac{V - 1}{n}\cdot\frac{1}{V - 1}\sum_{l=1}^{V-1}Y_l \;\leq\; \frac1n\sum_{t=0}^{n-1}f(X_t) \;\leq\; \frac Vn\cdot\frac1V\sum_{l=1}^{V}Y_l .
+$$
+Pela lei forte aplicada aos $Y_l$ e pela primeira parte, os dois extremos tendem a $\frac{1}{m_i}\cdot m_i\bar f = \bar f$.
+:::
+
+O teorema tem três consequências que convém destacar.
+
+- **Não é preciso aperiodicidade.** As médias temporais convergem mesmo quando as distribuições $\lambda P^n$ oscilam (@sec-est-d01-convergencia); o que se exige é irredutibilidade e recorrência positiva.
+- **MCMC.** Para a cadeia de Metropolis–Hastings do @sec-est-m06, que tem $\pi$ como distribuição estacionária por construção, o teorema garante que $\frac1N\sum_tg(\theta_t) \to \int g\,\dd\pi$ — em espaços finitos ou enumeráveis, pela demonstração acima; em espaços contínuos, pela versão para cadeias de Harris (@meyn2009), que admitimos.
+- **Estimação.** A fração do tempo em cada estado estima consistentemente $\pi$, e a frequência das transições $i \to j$ estima $p_{ij}$ (@exr-est-d01-emv): os parâmetros de uma cadeia são identificados por uma única trajetória longa. As excursões iid também dão um teorema central do limite para $\sum_tf(X_t)$, com a variância de longo prazo no lugar da variância; o @sec-est-d03 o obtém por outro caminho, via martingais.
+
+## Periodicidade e convergência para o equilíbrio {#sec-est-d01-convergencia}
+
+A cadeia de dois estados com $\alpha = \beta = 1$ alterna deterministicamente entre os estados. Sua distribuição estacionária é $(1/2, 1/2)$, e o teorema ergódico vale, mas $p^{(n)}_{11}$ alterna entre 0 e 1 e não converge. O obstáculo é a periodicidade.
+
+::: {#def-est-d01-periodo}
+## Período
+O **período** de um estado $i$ é $d(i) = \operatorname{mdc}\{n \geq 1 : p^{(n)}_{ii} > 0\}$. O estado é **aperiódico** se $d(i) = 1$.
+:::
+
+O período é uma propriedade de classe: se $i \leftrightarrow j$, com $p^{(n)}_{ij} > 0$ e $p^{(m)}_{ji} > 0$, então $d(i)$ divide $n + m$ e também $n + k + m$ para todo $k$ com $p^{(k)}_{jj} > 0$; logo $d(i)$ divide todo $k$ desse conjunto, isto é, divide $d(j)$; por simetria, $d(i) = d(j)$. Uma condição suficiente para a aperiodicidade de uma cadeia irredutível é que algum $p_{ii}$ seja positivo — basta um pouco de inércia.
+
+::: {#lem-est-d01-aperiodico}
+## Retornos em todos os tempos grandes
+Se $P$ é irredutível e aperiódica, para todos $i, j$ existe $n_0$ tal que $p^{(n)}_{ij} > 0$ para todo $n \geq n_0$.
+:::
+
+::: {.proof}
+Seja $A = \{n \geq 1 : p^{(n)}_{jj} > 0\}$. Pelo @thm-est-d01-chapman, $A$ é fechado para a soma. O mdc de $A$ é o mdc de algum subconjunto finito (os mdc's de subconjuntos finitos crescentes formam uma sequência não crescente de inteiros positivos, que se estabiliza), e, pela identidade de Bézout, existem $a_1, \dots, a_r \in A$ e inteiros $c_1, \dots, c_r$ com $\sum_kc_ka_k = 1$. Sejam $a = \sum_{c_k > 0}c_ka_k$ e $b = \sum_{c_k < 0}\abs{c_k}a_k$; então $a = b + 1$. Se $b = 0$, então $1 \in A$ e $A$ contém todos os inteiros positivos. Se $b \geq 1$, então $a, b \in A$ e, para $n \geq b^2$, escrevendo $n = qb + r$ com $0 \leq r < b \leq q$, temos $n = (q - r)b + ra$, uma soma de elementos de $A$; logo $n \in A$. Por fim, tome $m$ com $p^{(m)}_{ij} > 0$: para $n \geq m + b^2$, $p^{(n)}_{ij} \geq p^{(m)}_{ij}\,p^{(n-m)}_{jj} > 0$.
+:::
+
+Para medir a distância entre distribuições, usamos a **distância de variação total**,
+$$
+\norm{\mu - \nu}_{\mathrm{VT}} = \sup_{A \subseteq S}\abs{\mu(A) - \nu(A)} = \frac12\sum_j\abs{\mu_j - \nu_j},
+$$
+em que a igualdade vem de o supremo ser atingido em $A = \{j : \mu_j > \nu_j\}$ (e as massas positivas e negativas de $\mu - \nu$ serem iguais, porque as duas distribuições somam 1).
+
+::: {#thm-est-d01-convergencia}
+## Convergência para o equilíbrio
+Seja $P$ irredutível, aperiódica e com distribuição estacionária $\pi$. Para toda distribuição inicial $\lambda$, $\norm{\lambda P^n - \pi}_{\mathrm{VT}} \to 0$. Em particular, $p^{(n)}_{ij} \to \pi_j$ para todos $i, j$.
+:::
+
+::: {.proof}
+A prova é por **acoplamento** (Doeblin). Sejam $(X_t)$ Markov$(\lambda, P)$ e $(Y_t)$ Markov$(\pi, P)$ independentes. O par $W_t = (X_t, Y_t)$ é uma cadeia de Markov em $S \times S$ com $\tilde p_{(i,k),(j,l)} = p_{ij}p_{kl}$, pela @eq-est-d01-trajetoria e pela independência. Ela é irredutível, porque $\tilde p^{(n)}_{(i,k),(j,l)} = p^{(n)}_{ij}\,p^{(n)}_{kl} > 0$ para $n$ grande (@lem-est-d01-aperiodico), e tem a distribuição estacionária $\tilde\pi_{(i,k)} = \pi_i\pi_k$. Pelo @thm-est-d01-kac, ela é positivamente recorrente; pela segunda parte da prova do @thm-est-d01-ergodico, chega a qualquer estado com probabilidade 1. Fixe $b \in S$ e seja $T = \inf\{t : X_t = Y_t = b\}$, finito quase certamente.
+
+Defina $Z_t = X_t$ para $t < T$ e $Z_t = Y_t$ para $t \geq T$. Pela propriedade de Markov forte do par no tempo de parada $T$, os processos $(X_{T+t})_{t \geq 0}$ e $(Y_{T+t})_{t \geq 0}$ são, ambos, Markov$(\delta_b, P)$ e independentes de $\mathcal F_T$; trocar um pelo outro depois de $T$ não altera a lei do processo, e $(Z_t)$ é Markov$(\lambda, P)$. Logo $\Prob(Z_n = j) = (\lambda P^n)_j$ e $\Prob(Y_n = j) = \pi_j$, e, para todo $A \subseteq S$,
+$$
+\abs{(\lambda P^n)(A) - \pi(A)} = \abs{\Prob(Z_n \in A) - \Prob(Y_n \in A)} \leq \Prob(Z_n \neq Y_n) \leq \Prob(T > n) \to 0 .
+$$
+:::
+
+A desigualdade final — a **desigualdade de acoplamento** — diz que a distância à distribuição estacionária é limitada pela probabilidade de as duas cópias ainda não terem se encontrado. Sem aperiodicidade, as duas cópias podem nunca se encontrar: na cadeia que alterna, cópias que começam em estados diferentes trocam de lugar a cada período.
+
+### Convergência geométrica
+
+O @thm-est-d01-convergencia não diz nada sobre a velocidade. Uma condição simples dá uma taxa geométrica explícita.
+
+::: {#thm-est-d01-doeblin}
+## Condição de Doeblin e convergência geométrica
+Suponha que existam um inteiro $m \geq 1$, um número $\delta \in (0, 1]$ e uma distribuição $\nu$ com
+$$
+p^{(m)}_{ij} \geq \delta\,\nu_j \qquad\text{para todos } i, j \in S .
+$$
+Então $P$ tem uma única distribuição estacionária $\pi$ e, para toda distribuição inicial $\lambda$,
+$$
+\norm{\lambda P^n - \pi}_{\mathrm{VT}} \leq (1 - \delta)^{\lfloor n/m\rfloor} .
+$$
+:::
+
+::: {.proof}
+*Contração.* Seja $Q = P^m$ e suponha $\delta < 1$ (se $\delta = 1$, todas as linhas de $Q$ são iguais a $\nu$ e $\mu Q = \nu$ para toda distribuição $\mu$). A matriz $R = (Q - \delta\mathbf 1\nu)/(1 - \delta)$, em que $\mathbf 1\nu$ tem todas as linhas iguais a $\nu$, é estocástica: suas entradas são não negativas pela hipótese, e cada linha soma $(1 - \delta)/(1 - \delta) = 1$. Para distribuições $\mu, \mu'$, $(\mu - \mu')\mathbf 1 = 0$, logo $(\mu - \mu')Q = (1 - \delta)(\mu - \mu')R$. Para um vetor $\sigma$ com $\sum_i\abs{\sigma_i} < \infty$ e uma matriz estocástica $R$, $\sum_j\abs{(\sigma R)_j} \leq \sum_j\sum_i\abs{\sigma_i}r_{ij} = \sum_i\abs{\sigma_i}$. Portanto
+$$
+\norm{\mu Q - \mu'Q}_{\mathrm{VT}} \leq (1 - \delta)\norm{\mu - \mu'}_{\mathrm{VT}}, \qquad \norm{\mu P - \mu'P}_{\mathrm{VT}} \leq \norm{\mu - \mu'}_{\mathrm{VT}} .
+$$
+
+*Existência e unicidade.* Para qualquer $\lambda$, $\norm{\lambda Q^{k+1} - \lambda Q^k}_{\mathrm{VT}} \leq (1 - \delta)^k$, de modo que $(\lambda Q^k)$ é de Cauchy em $\ell^1(S)$, que é completo (@thm-mat-m10-exemplos-banach); seu limite $\pi$ é uma distribuição (o simplexo é fechado em $\ell^1$). Por continuidade, $\pi Q = \pi$. Além disso, $\norm{\pi P - \pi}_{\mathrm{VT}} = \norm{\pi PQ^k - \pi Q^k}_{\mathrm{VT}} \leq (1 - \delta)^k \to 0$, logo $\pi P = \pi$. Se $\pi'$ também é estacionária, $\norm{\pi - \pi'}_{\mathrm{VT}} = \norm{\pi Q - \pi'Q}_{\mathrm{VT}} \leq (1 - \delta)\norm{\pi - \pi'}_{\mathrm{VT}}$, logo $\pi = \pi'$.
+
+*Taxa.* Escreva $n = km + r$ com $0 \leq r < m$. Então $\norm{\lambda P^n - \pi}_{\mathrm{VT}} = \norm{(\lambda P^r)Q^k - \pi Q^k}_{\mathrm{VT}} \leq (1 - \delta)^k\norm{\lambda P^r - \pi}_{\mathrm{VT}} \leq (1 - \delta)^k$.
+:::
+
+Em espaços finitos, toda cadeia irredutível e aperiódica satisfaz a condição de Doeblin: pelo @lem-est-d01-aperiodico, $P^m$ tem todas as entradas positivas para $m$ grande, e basta tomar $\delta = \sum_j\min_ip^{(m)}_{ij}$ e $\nu_j = \min_ip^{(m)}_{ij}/\delta$. **A convergência de cadeias finitas irredutíveis e aperiódicas é, portanto, sempre geométrica.** A taxa exata é dada pelos autovalores de $P$. Como $\norm{Pv}_\infty \leq \norm v_\infty$, todos os autovalores têm módulo no máximo 1, e o autovalor 1 tem autovetor à direita $\mathbf 1$ e à esquerda $\pi$. Se $P$ é diagonalizável com autovalores $1 = \lambda_1, \lambda_2, \dots$, ordenados por módulo decrescente, então $\lambda P^n - \pi = \sum_{k \geq 2}c_k\lambda_k^nw_k$ para vetores $w_k$ fixos, e a distância decai como $\abs{\lambda_2}^n$: o **segundo maior autovalor em módulo** governa a velocidade de convergência. Na cadeia de dois estados, $\lambda_2 = 1 - \alpha - \beta$: quanto mais persistentes os estados, mais lenta a convergência (@exr-est-d01-dois-estados). Para cadeias reversíveis, $P$ é autoadjunta no produto interno $\inner fg_\pi = \sum_j\pi_jf_jg_j$, e os autovalores são reais; o @sec-mat-m02 desenvolve a teoria espectral que justifica essas afirmações.
+
+## Cadeias em espaço contínuo {#sec-est-d01-continuo}
+
+Nos modelos macroeconômicos, o estado costuma ser contínuo: o choque de produtividade segue um AR(1), a riqueza de um agente é um número real. A definição se estende trocando a matriz por um núcleo.
+
+::: {#def-est-d01-nucleo}
+## Núcleo de transição
+Seja $(S, \mathcal S)$ um espaço mensurável. Um **núcleo de transição** é uma função $K: S \times \mathcal S \to [0, 1]$ tal que $K(x, \cdot)$ é uma probabilidade para cada $x$ e $K(\cdot, A)$ é mensurável para cada $A$. Um processo $(X_t)$ é uma cadeia de Markov com núcleo $K$ se $\Prob(X_{t+1} \in A \mid X_0, \dots, X_t) = K(X_t, A)$ para todo $A \in \mathcal S$. Para uma distribuição $\mu$ e uma função $f$ limitada e mensurável, $(\mu K)(A) = \int K(x, A)\,\mu(\dd x)$ e $(Kf)(x) = \int f(y)\,K(x, \dd y)$. Uma distribuição $\pi$ é **estacionária** se $\pi K = \pi$.
+:::
+
+As fórmulas são as do caso discreto, com somas trocadas por integrais. O que muda é a teoria da recorrência: em espaços contínuos, a cadeia em geral nunca volta exatamente a um ponto, e as noções de irredutibilidade e recorrência precisam ser reformuladas para conjuntos (cadeias de Harris, @meyn2009). Para os processos da forma $X_{t+1} = F(X_t, \varepsilon_{t+1})$, há um caminho mais direto, baseado em contração.
+
+::: {#prp-est-d01-ar1}
+## O AR(1) gaussiano
+Seja $X_{t+1} = c + \rho X_t + \sigma\varepsilon_{t+1}$, com $\abs\rho < 1$, $\sigma > 0$, $\varepsilon_t$ iid $\Normal(0, 1)$ e $X_0$ independente dos choques. A distribuição
+$$
+\pi = \Normal\Big(\frac{c}{1 - \rho},\ \frac{\sigma^2}{1 - \rho^2}\Big)
+$$
+é a única distribuição estacionária, e $X_t \dto \pi$ a partir de qualquer $X_0$.
+:::
+
+::: {.proof}
+Iterando, $X_t = c\frac{1 - \rho^t}{1 - \rho} + \rho^tX_0 + \sigma\sum_{k=0}^{t-1}\rho^k\varepsilon_{t-k}$. Se $X_0 \sim \pi$, então $X_1 = c + \rho X_0 + \sigma\varepsilon_1$ é normal com média $c + \rho c/(1 - \rho) = c/(1 - \rho)$ e variância $\rho^2\sigma^2/(1 - \rho^2) + \sigma^2 = \sigma^2/(1 - \rho^2)$: $\pi$ é estacionária. Para qualquer $X_0$, $\rho^tX_0 \to 0$ quase certamente, e a soma tem distribuição $\Normal\big(0, \sigma^2(1 - \rho^{2t})/(1 - \rho^2)\big)$, cuja função característica converge para a de $\Normal(0, \sigma^2/(1 - \rho^2))$; pelo @thm-est-m03-levy e pelo @thm-est-m03-slutsky, $X_t \dto \pi$. Se $\pi'$ é estacionária e $X_0 \sim \pi'$, então $X_t \sim \pi'$ para todo $t$ e $X_t \dto \pi$; logo $\pi' = \pi$.
+:::
+
+O argumento usou a forma explícita da solução. O teorema seguinte troca a linearidade por uma condição de contração em média, e a prova contém uma ideia notável: **iterar as funções aleatórias de trás para frente**.
+
+::: {#thm-est-d01-contracao}
+## Funções aleatórias contrativas em média
+Seja $X_{t+1} = F(X_t, \varepsilon_{t+1})$ em $\R^k$, com $(\varepsilon_t)$ iid, $X_0$ independente dos choques e $F$ mensurável. Suponha que exista $L(\varepsilon) \geq 0$ mensurável com
+$$
+\norm{F(x, \varepsilon) - F(y, \varepsilon)} \leq L(\varepsilon)\norm{x - y} \quad\text{para todos } x, y, \qquad \bar L \defeq \E[L(\varepsilon_1)] < 1,
+$$
+e que $C \defeq \E\norm{F(x_0, \varepsilon_1) - x_0} < \infty$ para algum $x_0$. Então:
+
+(a) existe uma única distribuição estacionária $\pi$ com $\int\norm x\,\pi(\dd x) < \infty$;
+(b) se $\E\norm{X_0} < \infty$, então $X_t \dto \pi$; mais precisamente, para toda $g$ lipschitziana com constante 1 e $Y_0 \sim \pi$,
+$$
+\abs{\E[g(X_t)] - \textstyle\int g\,\dd\pi} \leq \bar L^t\,\E\norm{X_0 - Y_0} .
+$$
+:::
+
+::: {.proof}
+Escreva $F_\varepsilon(x) = F(x, \varepsilon)$. A cadeia **para frente** é $X_t = F_{\varepsilon_t} \circ \cdots \circ F_{\varepsilon_1}(X_0)$. Defina a iteração **para trás**, a partir de $x_0$:
+$$
+Z_t = F_{\varepsilon_1} \circ F_{\varepsilon_2} \circ \cdots \circ F_{\varepsilon_t}(x_0) .
+$$
+Como $(\varepsilon_1, \dots, \varepsilon_t)$ e $(\varepsilon_t, \dots, \varepsilon_1)$ têm a mesma distribuição, **$Z_t$ tem a mesma distribuição que a cadeia para frente no instante $t$, partindo de $x_0$**. Mas $Z_t$ converge quase certamente: aplicando a condição de Lipschitz $t$ vezes,
+$$
+\norm{Z_{t+1} - Z_t} = \norm{F_{\varepsilon_1} \circ \cdots \circ F_{\varepsilon_t}\big(F_{\varepsilon_{t+1}}(x_0)\big) - F_{\varepsilon_1} \circ \cdots \circ F_{\varepsilon_t}(x_0)} \leq L(\varepsilon_1)\cdots L(\varepsilon_t)\,\norm{F_{\varepsilon_{t+1}}(x_0) - x_0},
+$$
+e, pela independência, $\E\norm{Z_{t+1} - Z_t} \leq \bar L^t\,C$. Pelo @thm-est-m01-tcm, $\E\sum_t\norm{Z_{t+1} - Z_t} \leq C/(1 - \bar L) < \infty$; logo a série converge quase certamente, $(Z_t)$ é de Cauchy, e $Z_t \to Z_\infty$ quase certamente, com $\E\norm{Z_\infty - x_0} \leq C/(1 - \bar L)$. Seja $\pi$ a distribuição de $Z_\infty$; ela tem primeiro momento finito.
+
+*Estacionariedade.* Seja $Z'_t = F_{\varepsilon_2} \circ \cdots \circ F_{\varepsilon_{t+1}}(x_0)$, a mesma construção com os choques deslocados. Pelo mesmo argumento, $Z'_t \to Z'_\infty \sim \pi$, e $Z'_\infty$ é função de $(\varepsilon_2, \varepsilon_3, \dots)$, independente de $\varepsilon_1$. Como $Z_{t+1} = F_{\varepsilon_1}(Z'_t)$ e $F_{\varepsilon_1}$ é contínua, $Z_\infty = F(Z'_\infty, \varepsilon_1)$: um passo da cadeia a partir de $\pi$ dá $\pi$.
+
+*Convergência.* Seja $Y_0 \sim \pi$, independente dos choques, e rode as duas cadeias com **os mesmos choques**: $Y_t \sim \pi$ para todo $t$ e $\norm{X_t - Y_t} \leq L(\varepsilon_t)\cdots L(\varepsilon_1)\norm{X_0 - Y_0}$, de modo que $\E\norm{X_t - Y_t} \leq \bar L^t\,\E\norm{X_0 - Y_0}$, finito porque $X_0$ e $Y_0$ têm primeiro momento. Para $g$ com constante de Lipschitz 1, $\abs{\E g(X_t) - \E g(Y_t)} \leq \E\norm{X_t - Y_t}$, o que dá a cota de (b) e, pelo @thm-est-m03-portmanteau (b), $X_t \dto \pi$. Se $\pi'$ é outra distribuição estacionária com primeiro momento finito, iniciando a cadeia em $\pi'$ obtemos $\int g\,\dd\pi' = \int g\,\dd\pi$ para toda $g$ lipschitziana e limitada, e essas funções determinam a distribuição; logo $\pi' = \pi$.
+:::
+
+Para o AR(1), $L = \abs\rho$, e o teorema recupera a @prp-est-d01-ar1 sem usar a normalidade dos choques. A condição é sobre a **média** de $L$, e permite que a função seja expansiva em alguns períodos. O caso mais importante em economia é o da acumulação de riqueza com retornos aleatórios, $W_{t+1} = R_{t+1}W_t + Y_{t+1}$: se $\E[R] < 1$ (na escala apropriada), há uma distribuição estacionária; mas, se $\Prob(R > 1) > 0$, essa distribuição tem cauda de Pareto — momentos altos infinitos —, um mecanismo (de Kesten) para a concentração de riqueza no topo (@exr-est-d01-kesten e laboratório).
+
+A distinção entre as duas iterações é sutil. A iteração para frente $X_t(\omega)$ **não converge** para um ponto: ela continua flutuando para sempre, e só sua distribuição converge. A iteração para trás $Z_t(\omega)$ converge para um ponto, porque os novos choques entram "no início" da composição e são amortecidos pelas contrações posteriores. As duas têm a mesma distribuição para cada $t$ — e é por isso que a convergência quase certa de uma dá a convergência em distribuição da outra. O segundo interativo mostra a diferença.
+
+## Cadeias ocultas e o filtro de Hamilton {#sec-est-d01-hamilton}
+
+Em muitas aplicações, o estado da cadeia não é observado. No modelo de @hamilton1989, o regime $s_t \in \{1, \dots, K\}$ — recessão ou expansão — é uma cadeia de Markov com matriz $P$, e o que se observa é o crescimento do PIB,
+$$
+y_t = \mu_{s_t} + \sigma_{s_t}e_t, \qquad e_t \iid \Normal(0, 1),
+$$
+mais geralmente com densidade condicional $f_k(y_t \mid y_1, \dots, y_{t-1})$ quando $s_t = k$. Supomos que o regime evolui independentemente das observações passadas — $\Prob(s_t = k \mid s_{t-1} = j, \text{passado}) = p_{jk}$ — e que, dado o regime corrente e o passado, $y_t$ tem densidade $f_{s_t}(\cdot \mid y_1, \dots, y_{t-1})$. Sejam
+$$
+\xi_{t \mid t}(k) = \Prob(s_t = k \mid y_1, \dots, y_t), \qquad \xi_{t \mid t-1}(k) = \Prob(s_t = k \mid y_1, \dots, y_{t-1})
+$$
+as probabilidades **filtradas** e **previstas** dos regimes, vistas como vetores-linha.
+
+::: {#prp-est-d01-filtro}
+## Filtro de Hamilton
+Para $t \geq 1$, com $\xi_{1 \mid 0}$ dada (por exemplo, a distribuição estacionária de $P$):
+
+(a) **atualização:** $\xi_{t \mid t}(k) = \xi_{t \mid t-1}(k)\,f_k(y_t)/\ell_t$, em que $\ell_t = \sum_j\xi_{t \mid t-1}(j)\,f_j(y_t)$ é a densidade de $y_t$ dado o passado;
+(b) **previsão:** $\xi_{t+1 \mid t} = \xi_{t \mid t}\,P$;
+(c) **verossimilhança:** a densidade conjunta das observações é $\prod_{t=1}^T\ell_t$, e $\log\mathcal L = \sum_{t=1}^T\log\ell_t$.
+:::
+
+::: {.proof}
+Para (a), condicionalmente a $y_1, \dots, y_{t-1}$, o par $(s_t, y_t)$ tem "densidade" $\xi_{t \mid t-1}(k)f_k(y_t)$ (probabilidade do regime vezes densidade da observação dado o regime); a densidade marginal de $y_t$ é a soma em $k$, $\ell_t$, e a fórmula de Bayes dá a distribuição condicional do regime. Para (b), pela lei da probabilidade total e pela hipótese sobre a evolução do regime, $\Prob(s_{t+1} = k \mid y_1, \dots, y_t) = \sum_j\Prob(s_t = j \mid y_1, \dots, y_t)\,p_{jk}$. Para (c), a densidade conjunta fatora no produto das densidades condicionais sucessivas.
+:::
+
+O filtro é uma recursão de custo $O(K^2)$ por período: prever com $P$, corrigir pela verossimilhança da nova observação. A verossimilhança é maximizada numericamente nos parâmetros $(\mu_k, \sigma_k, P)$. As probabilidades **suavizadas** $\Prob(s_t = k \mid y_1, \dots, y_T)$, que usam também as observações posteriores a $t$, saem de uma recursão para trás (o suavizador de Kim, que admitimos); elas é que se usam para datar recessões depois do fato. O filtro de Kalman do @sec-ecm-d03 é o análogo para estados contínuos e gaussianos, e o @sec-ecm-d10 trata dos modelos com mudança de regime em geral.
+
+## Pontes {#sec-est-d01-pontes}
+
+- **Programação dinâmica estocástica (@sec-mat-d03).** O choque de um problema de Bellman é uma cadeia de Markov; a política ótima induz uma cadeia para o estado endógeno, cuja distribuição invariante é o objeto de estudo — e a existência e a convergência para ela são versões dos teoremas deste capítulo.
+- **Discretização (@sec-cmp-m04).** Os métodos de Tauchen e Rouwenhorst aproximam um AR(1) por uma cadeia finita; o @thm-est-d01-doeblin e a @prp-est-d01-ar1 dizem o que se deve preservar.
+- **Agentes heterogêneos (@sec-mac-d01).** No modelo de Aiyagari, a distribuição estacionária da riqueza é a distribuição invariante de uma cadeia em espaço contínuo; a cauda de Pareto vem do mecanismo de Kesten.
+- **Mercado de trabalho (@sec-mac-g01, @sec-mac-m08).** O modelo de fluxos é uma cadeia de dois ou três estados, e a taxa de desemprego de equilíbrio é a distribuição estacionária.
+- **MCMC (@sec-est-m06).** O balanço detalhado garante a estacionariedade, e o @thm-est-d01-ergodico garante a convergência das médias.
+- **Processos estacionários e martingais (@sec-est-d02, @sec-est-d03).** Uma cadeia iniciada em $\pi$ é um processo estritamente estacionário; se $Pf = f$ ($f$ harmônica), $f(X_t)$ é um martingal; a equação de Poisson $g - Pg = f - \bar f$ transforma somas $\sum_tf(X_t)$ em martingais e dá o TCL para cadeias.
+- **Mudança de regime (@sec-ecm-d10) e risco de crédito (@sec-fin-d06).** Modelos de Hamilton para o crescimento, a inflação e os juros; matrizes de migração de *ratings*.
+
+## Interativo {#sec-est-d01-interativo}
+
+::: {.content-visible when-format="html"}
+**Convergência para o equilíbrio.** Uma cadeia de três estados do ciclo de negócios — recessão (R), crescimento moderado (M) e expansão (E). Os controles fixam a persistência de cada estado; quem sai de R ou de E vai para M, e quem sai de M vai para R ou E com probabilidades iguais (uma cadeia de nascimento e morte, logo reversível). O primeiro gráfico mostra a distribuição $\lambda P^t$ a partir do estado inicial escolhido; o segundo, a distância de variação total a $\pi$ em escala logarítmica, com a referência $\abs{\lambda_2}^t$. Com todas as persistências iguais a zero, a cadeia tem período 2 e não converge.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof pRD01 = controle("persistência da recessão, p(R→R)", [0, 0.98], {valor: 0.75, passo: 0.01, casas: 2})
+viewof pMD01 = controle("persistência do crescimento moderado, p(M→M)", [0, 0.98], {valor: 0.85, passo: 0.01, casas: 2})
+viewof pED01 = controle("persistência da expansão, p(E→E)", [0, 0.98], {valor: 0.8, passo: 0.01, casas: 2})
+viewof iniD01 = seletor("estado inicial", ["recessão", "moderado", "expansão"])
+```
+
+```{ojs}
+//| echo: false
+md`Distribuição estacionária: π = (${fmtD01(piD01[0], 3)}; ${fmtD01(piD01[1], 3)}; ${fmtD01(piD01[2], 3)}). Autovalores de P: 1; ${fmtD01(autD01[0], 3)}; ${fmtD01(autD01[1], 3)}, e |λ₂| = **${fmtD01(lam2D01, 3)}**. Duração média de uma recessão: ${pRD01 < 1 ? fmtD01(1 / (1 - pRD01), 1) : "∞"} períodos; tempo médio entre recessões (Kac): ${fmtD01(1 / piD01[0], 1)} períodos.${lam2D01 > 0.9999 ? " A cadeia é periódica: a distribuição oscila e não converge." : ""}`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 280, grid: true,
+  x: {label: "t"}, y: {label: "probabilidade", domain: [0, 1]},
+  color: {legend: true, domain: ["recessão", "moderado", "expansão"], range: ["#8C2F39", "#9AA5B1", "#2F5D8A"]},
+  marks: [
+    Plot.line(trajD01, {x: "t", y: "p", stroke: "estado", strokeWidth: 2}),
+    Plot.ruleY(piD01.map((p, k) => ({p, estado: nomesD01[k]})), {y: "p", stroke: "estado", strokeDasharray: "4,3", strokeOpacity: 0.7})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 240, grid: true,
+  x: {label: "t"}, y: {label: "distância de variação total", type: "log", domain: [1e-6, 1]},
+  marks: [
+    Plot.line(vtD01.filter(d => d.vt > 1e-6), {x: "t", y: "vt", stroke: "#2F5D8A", strokeWidth: 2}),
+    Plot.line(vtD01.map(d => ({t: d.t, r: Math.pow(lam2D01, d.t)})).filter(d => d.r > 1e-6), {x: "t", y: "r", stroke: "#B7791F", strokeDasharray: "5,3"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+fmtD01 = (v, c) => v.toFixed(c).replace(".", ",")
+nomesD01 = ["recessão", "moderado", "expansão"]
+PD01 = [[pRD01, 1 - pRD01, 0], [(1 - pMD01) / 2, pMD01, (1 - pMD01) / 2], [0, 1 - pED01, pED01]]
+piD01 = {
+  const w = [1, PD01[0][1] / PD01[1][0], (PD01[0][1] / PD01[1][0]) * (PD01[1][2] / PD01[2][1])]
+  const s = w[0] + w[1] + w[2]
+  return w.map(v => v / s)
+}
+autD01 = {
+  const tr = PD01[0][0] + PD01[1][1] + PD01[2][2] - 1
+  const m = [[PD01[0][0], PD01[0][1], PD01[0][2]], [PD01[1][0], PD01[1][1], PD01[1][2]], [PD01[2][0], PD01[2][1], PD01[2][2]]]
+  const det = m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
+  const disc = Math.max(0, tr * tr - 4 * det)
+  return [(tr + Math.sqrt(disc)) / 2, (tr - Math.sqrt(disc)) / 2]
+}
+lam2D01 = Math.max(Math.abs(autD01[0]), Math.abs(autD01[1]))
+distD01 = {
+  let mu = [0, 0, 0]
+  mu[nomesD01.indexOf(iniD01)] = 1
+  const out = [mu]
+  for (let t = 1; t <= 60; t++) {
+    mu = [0, 1, 2].map(j => mu[0] * PD01[0][j] + mu[1] * PD01[1][j] + mu[2] * PD01[2][j])
+    out.push(mu)
+  }
+  return out
+}
+trajD01 = distD01.flatMap((mu, t) => mu.map((p, k) => ({t, p, estado: nomesD01[k]})))
+vtD01 = distD01.map((mu, t) => ({t, vt: 0.5 * mu.reduce((s, p, k) => s + Math.abs(p - piD01[k]), 0)}))
+```
+:::
+
+**Para frente e para trás.** O processo $X_{t+1} = \rho X_t + \varepsilon_{t+1}$, com choques normais, a partir de cinco pontos iniciais e com os mesmos choques. Na iteração para frente (esquerda), as trajetórias se juntam — é o acoplamento da prova do @thm-est-d01-contracao —, mas continuam flutuando. Na iteração para trás (direita), $Z_t = F_{\varepsilon_1} \circ \cdots \circ F_{\varepsilon_t}(x_0)$ converge para um ponto, o mesmo para todos os $x_0$. Com o coeficiente aleatório, $\rho$ é sorteado a cada período entre $0{,}2$ e $1{,}3$ com média igual ao valor escolhido: mesmo com períodos expansivos, a contração em média basta.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof rhoD01 = controle("ρ (média, se aleatório)", [0.2, 0.95], {valor: 0.8, passo: 0.01, casas: 2})
+viewof aleatD01 = alternador("coeficiente aleatório", {valor: false})
+viewof sementeD01 = controle("semente", [1, 50], {valor: 7, passo: 1, casas: 0})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 300, grid: true,
+  fx: {domain: ["para frente: X_t", "para trás: Z_t"], label: null},
+  x: {label: "t"}, y: {label: null},
+  color: {type: "ordinal", legend: false},
+  marks: [Plot.line(caminhosD01, {fx: "modo", x: "t", y: "v", z: "x0", stroke: "x0", strokeWidth: 1.6})]
+})
+```
+
+```{ojs}
+//| echo: false
+caminhosD01 = {
+  const r = geradorD01(sementeD01), T = 60, eps = [], coef = []
+  for (let t = 0; t < T; t++) {
+    const u1 = Math.max(r(), 1e-12), u2 = r()
+    eps.push(Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2))
+    const peso = Math.max(0, (rhoD01 - 0.2) / 1.1)
+    coef.push(aleatD01 ? (r() < peso ? 1.3 : 0.2) : rhoD01)
+  }
+  const out = []
+  for (const x0 of [-10, -5, 0, 5, 10]) {
+    let x = x0
+    out.push({modo: "para frente: X_t", t: 0, v: x, x0: String(x0)})
+    for (let t = 0; t < T; t++) { x = coef[t] * x + eps[t]; out.push({modo: "para frente: X_t", t: t + 1, v: x, x0: String(x0)}) }
+    out.push({modo: "para trás: Z_t", t: 0, v: x0, x0: String(x0)})
+    for (let n = 1; n <= T; n++) {
+      let z = x0
+      for (let k = n - 1; k >= 0; k--) z = coef[k] * z + eps[k]
+      out.push({modo: "para trás: Z_t", t: n, v: z, x0: String(x0)})
+    }
+  }
+  return out
+}
+geradorD01 = semente => {
+  let s = semente * 9973 + 17
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — a convergência da distribuição de uma cadeia de três estados do ciclo de negócios, com a taxa dada pelo segundo autovalor, e a comparação entre as iterações para frente e para trás de um processo autorregressivo — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-est-d01-laboratorio}
+
+### Chapman–Kolmogorov e a distribuição estacionária
+
+Calculamos a distribuição estacionária de uma cadeia de três estados de quatro maneiras: autovetor à esquerda de $P$, sistema linear $\pi(P - I) = 0$ com $\sum_j\pi_j = 1$, potência $P^{200}$ (cujas linhas convergem para $\pi$) e frequências ao longo de uma trajetória simulada (teorema ergódico). A fórmula de Kac é verificada pelo tempo médio de retorno simulado.
+
+```{python}
+import numpy as np
+
+rng = np.random.default_rng(1)
+P = np.array([[0.75, 0.25, 0.00],
+              [0.075, 0.85, 0.075],
+              [0.00, 0.20, 0.80]])
+
+
+def estacionaria(P):
+    autoval, autovet = np.linalg.eig(P.T)
+    v = np.real(autovet[:, np.argmin(np.abs(autoval - 1))])
+    return v / v.sum()
+
+
+autoval = np.linalg.eigvals(P)
+pi_eig = estacionaria(P)
+A = np.vstack([(P - np.eye(3)).T, np.ones(3)])
+pi_sis = np.linalg.lstsq(A, np.r_[0, 0, 0, 1], rcond=None)[0]
+pi_pot = np.linalg.matrix_power(P, 200)[0]
+
+
+def simular(P, x0, n, rng):
+    acum = P.cumsum(axis=1)
+    u = rng.uniform(size=n)
+    x = np.empty(n, dtype=int)
+    x[0] = x0
+    for t in range(1, n):
+        x[t] = np.searchsorted(acum[x[t - 1]], u[t], side="right")
+    return x
+
+
+x = simular(P, 0, 200_000, rng)
+pi_sim = np.bincount(x, minlength=3) / len(x)
+for nome, p in [("autovetor", pi_eig), ("sistema", pi_sis),
+                ("P^200", pi_pot), ("simulacao", pi_sim)]:
+    print(f"{nome:<10}", np.round(p, 4))
+visitas = np.flatnonzero(x == 0)
+print(f"Kac: retorno medio a R {np.diff(visitas).mean():.2f}; "
+      f"1/pi_R = {1 / pi_eig[0]:.2f}")
+print("autovalores:", np.round(np.sort(np.real(autoval))[::-1], 4))
+```
+
+### Recorrência dos passeios aleatórios em $\Z^d$
+
+O passeio simétrico em $\Z^d$ escolhe uma coordenada ao acaso e a move em $\pm 1$. Simulamos 2 000 passeios de 20 000 passos e contamos a fração que voltou à origem. Em $d = 1$ a fração se aproxima de 1; em $d = 2$ também, mas muito devagar (a recorrência é "por pouco": $p^{(2n)}_{00} \approx 1/(\pi n)$); em $d = 3$ ela se estabiliza perto de 0,34, a probabilidade de retorno calculada por Pólya.
+
+```{python}
+def fracao_retorno(d, n_passeios=2000, passos=20_000, rng=rng):
+    voltou = np.zeros(n_passeios, dtype=bool)
+    pos = np.zeros((n_passeios, d), dtype=np.int32)
+    bloco = 2000
+    marcos = {}
+    for inicio in range(0, passos, bloco):
+        eixo = rng.integers(0, d, size=(n_passeios, bloco))
+        sinal = rng.choice([-1, 1], size=(n_passeios, bloco))
+        passos_b = np.zeros((n_passeios, bloco, d), dtype=np.int32)
+        np.put_along_axis(passos_b, eixo[..., None], sinal[..., None],
+                          axis=2)
+        traj = pos[:, None, :] + passos_b.cumsum(axis=1)
+        voltou |= (np.abs(traj).sum(axis=2) == 0).any(axis=1)
+        pos = traj[:, -1, :]
+        marcos[inicio + bloco] = voltou.mean()
+    return marcos
+
+
+for d in [1, 2, 3]:
+    m = fracao_retorno(d)
+    print(f"d = {d}: voltaram ate 2000 passos {m[2000]:.3f}; "
+          f"ate 20000 passos {m[20000]:.3f}")
+```
+
+### Periodicidade e acoplamento
+
+Na cadeia de nascimento e morte do interativo, com persistências nulas, a cadeia tem período 2 e $\lambda_2 = -1$. Com um pouco de persistência, ela se torna aperiódica e converge. Simulamos também o tempo de acoplamento $T$ da prova do @thm-est-d01-convergencia (duas cadeias independentes, uma em R e outra em $\pi$, até se encontrarem em M) e comparamos a distância de variação total com a cota $\Prob(T > n)$.
+
+```{python}
+def nascimento_morte(pR, pM, pE):
+    return np.array([[pR, 1 - pR, 0],
+                     [(1 - pM) / 2, pM, (1 - pM) / 2],
+                     [0, 1 - pE, pE]])
+
+
+def dist_vt(P, pi, n, inicio=0):
+    mu = np.eye(len(pi))[inicio]
+    out = []
+    for _ in range(n):
+        out.append(0.5 * np.abs(mu - pi).sum())
+        mu = mu @ P
+    return np.array(out)
+
+
+Pper = nascimento_morte(0, 0, 0)
+Pape = nascimento_morte(0.3, 0.3, 0.3)
+for nome, Q in [("periodica", Pper), ("aperiodica", Pape)]:
+    lam = np.sort(np.abs(np.linalg.eigvals(Q)))[::-1]
+    piQ = estacionaria(Q)
+    print(f"{nome}: |lambda_2| = {lam[1]:.3f}")
+    print("   VT em t = 1..6:", np.round(dist_vt(Q, piQ, 7)[1:], 3))
+
+piP = estacionaria(P)
+rep = 20_000
+X = np.zeros(rep, dtype=int)
+Y = rng.choice(3, size=rep, p=piP)
+T = np.full(rep, -1)
+acum = P.cumsum(axis=1)
+for t in range(200):
+    enc = (X == 1) & (Y == 1) & (T < 0)
+    T[enc] = t
+    X = (rng.uniform(size=rep)[:, None] > acum[X]).sum(axis=1)
+    Y = (rng.uniform(size=rep)[:, None] > acum[Y]).sum(axis=1)
+T[T < 0] = 200
+vt = dist_vt(P, piP, 41)
+for n in [5, 10, 20, 40]:
+    print(f"n = {n:>2}: VT = {vt[n]:.4f} <= P(T > n) = "
+          f"{(T > n).mean():.4f}")
+```
+
+### A cota de Doeblin
+
+Para a cadeia de três estados, $P^m$ tem todas as entradas positivas a partir de $m = 2$; o coeficiente $\delta_m = \sum_j\min_ip^{(m)}_{ij}$ dá a cota $(1 - \delta_m)^{\lfloor n/m\rfloor}$. A cota é válida, mas conservadora: a taxa verdadeira é $\abs{\lambda_2}^n$.
+
+```{python}
+vt = dist_vt(P, piP, 61)
+lam2 = np.sort(np.abs(np.linalg.eigvals(P)))[::-1][1]
+for m in [2, 4, 8]:
+    delta = np.linalg.matrix_power(P, m).min(axis=0).sum()
+    cotas = [(1 - delta) ** (n // m) for n in [20, 40, 60]]
+    print(f"m = {m}: delta = {delta:.3f}; cota em n = 20, 40, 60:",
+          np.round(cotas, 4))
+print("VT verdadeira em n = 20, 40, 60:", np.round(vt[[20, 40, 60]], 5))
+print(f"|lambda_2|^n:", np.round([lam2 ** n for n in [20, 40, 60]], 5))
+```
+
+### Iteração para trás e caudas de Kesten
+
+Para $X_{t+1} = A_{t+1}X_t + B_{t+1}$ com $A = e^{\eta}$, $\eta \sim \Normal(m, s^2)$, a contração em média exige $\E[A] = e^{m + s^2/2} < 1$. A distribuição estacionária tem cauda de Pareto com índice $\kappa$ tal que $\E[A^\kappa] = 1$, isto é, $\kappa = -2m/s^2$: momentos de ordem acima de $\kappa$ são infinitos. Obtemos uma amostra da distribuição estacionária pela iteração para trás (cada réplica converge para um ponto) e estimamos $\kappa$ pelo estimador de Hill nas maiores observações.
+
+```{python}
+m_, s_ = -0.35, 0.6
+print(f"E[A] = {np.exp(m_ + s_ ** 2 / 2):.3f}; "
+      f"kappa teorico = {-2 * m_ / s_ ** 2:.3f}")
+rep, T = 100_000, 400
+Z, Z2 = np.ones(rep), np.ones(rep)
+for t in reversed(range(T)):
+    a = np.exp(rng.normal(m_, s_, size=rep))
+    b = rng.uniform(0.5, 1.5, size=rep)
+    Z = a * Z + b
+    if t < T - 50:
+        Z2 = a * Z2 + b
+print(f"diferenca entre iterar 350 e 400 passos para tras: "
+      f"{np.median(np.abs(Z - Z2)):.2e} (mediana)")
+cauda = np.sort(Z)[::-1][:2000]
+hill = 1 / np.mean(np.log(cauda[:-1] / cauda[-1]))
+print(f"Hill (2 000 maiores): kappa = {hill:.3f}")
+```
+
+### O filtro de Hamilton numa série simulada
+
+Simulamos 300 períodos de um modelo com dois regimes — recessão, com média $-1$, e expansão, com média $0{,}8$ —, implementamos o filtro da @prp-est-d01-filtro e estimamos os parâmetros por máxima verossimilhança. Os parâmetros são transformados para que as probabilidades fiquem em $(0, 1)$ e os desvios padrão sejam positivos.
+
+```{python}
+from scipy import optimize
+
+Pv = np.array([[0.8, 0.2], [0.05, 0.95]])
+mu_v, sig_v = np.array([-1.0, 0.8]), np.array([1.0, 0.6])
+s = simular(Pv, 1, 300, rng)
+y = mu_v[s] + sig_v[s] * rng.standard_normal(300)
+
+
+def filtro(theta, y):
+    mu = theta[:2]
+    sig = np.exp(theta[2:4])
+    p11, p22 = 1 / (1 + np.exp(-theta[4:6]))
+    Pm = np.array([[p11, 1 - p11], [1 - p22, p22]])
+    xi = np.array([1 - p22, 1 - p11]) / (2 - p11 - p22)
+    f = np.exp(-0.5 * ((y[:, None] - mu) / sig) ** 2) / (
+        sig * np.sqrt(2 * np.pi))
+    loglik, filtradas = 0.0, []
+    for ft in f:
+        dens = xi * ft
+        ell = dens.sum()
+        loglik += np.log(ell)
+        xi_tt = dens / ell
+        filtradas.append(xi_tt)
+        xi = xi_tt @ Pm
+    return loglik, np.array(filtradas)
+
+
+chute = np.array([-0.5, 0.5, 0.0, 0.0, 1.0, 2.0])
+res = optimize.minimize(lambda th: -filtro(th, y)[0], chute,
+                        method="Nelder-Mead",
+                        options={"maxiter": 4000, "xatol": 1e-6,
+                                 "fatol": 1e-8})
+th = res.x
+p_est = 1 / (1 + np.exp(-th[4:6]))
+print("mu  :", np.round(th[:2], 2), " verdadeiro", mu_v)
+print("sig :", np.round(np.exp(th[2:4]), 2), " verdadeiro", sig_v)
+print("p11, p22:", np.round(p_est, 3), " verdadeiro", [0.8, 0.95])
+filt = filtro(th, y)[1]
+acerto = np.mean((filt[:, 0] > 0.5) == (s == 0))
+print(f"regime classificado corretamente em {acerto:.1%} dos periodos")
+```
+
+## Aplicação: ciclos de negócios no Brasil com o modelo de Hamilton {#sec-est-d01-aplicacao}
+
+Estimamos o modelo de @hamilton1989 com dois regimes e variâncias distintas para o crescimento trimestral do PIB dessazonalizado (SGS 22109), $y_t = 100\,\Delta\log\mathrm{PIB}_t$. Os quatro trimestres da pandemia têm variações tão extremas que formariam, sozinhos, um "regime"; por isso estimamos os parâmetros com dados até o fim de 2019 e aplicamos o filtro e o suavizador à amostra inteira com os parâmetros estimados — o que também mostra como o modelo teria lido 2020 em tempo real. As probabilidades suavizadas de recessão são calculadas pela implementação do `statsmodels`.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+import statsmodels.api as sm
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+try:
+    pib = dados.sgs("pib_dessaz")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    pib.index = pd.PeriodIndex(pib.index, freq="Q")
+    y = 100 * np.log(pib).diff().dropna()
+    y_est = y.loc[:"2019Q4"]
+    mod = sm.tsa.MarkovRegression(y_est.to_numpy(), k_regimes=2,
+                                  switching_variance=True)
+    res = mod.fit(search_reps=30, disp=False)
+    par = dict(zip(mod.param_names, res.params))
+    medias = np.array([par["const[0]"], par["const[1]"]])
+    rec = int(np.argmin(medias))
+    exp_ = 1 - rec
+    Pm = res.regime_transition[:, :, 0].T
+    p_rec, p_exp = Pm[rec, rec], Pm[exp_, exp_]
+    dur_rec, dur_exp = 1 / (1 - p_rec), 1 / (1 - p_exp)
+    pi_rec = (1 - p_exp) / (2 - p_rec - p_exp)
+    dp = np.sqrt([par["sigma2[0]"], par["sigma2[1]"]])
+    print(f"amostra de estimacao: {y_est.index[0]} a {y_est.index[-1]}"
+          f" ({len(y_est)} trimestres)")
+    print(f"media na recessao {medias[rec]:.2f}% (dp {dp[rec]:.2f}); "
+          f"na expansao {medias[exp_]:.2f}% (dp {dp[exp_]:.2f})")
+    print(f"p(rec->rec) = {p_rec:.3f}; p(exp->exp) = {p_exp:.3f}")
+    print(f"duracao media: recessao {dur_rec:.1f}, expansao "
+          f"{dur_exp:.1f} trimestres")
+    print(f"fracao do tempo em recessao: {pi_rec:.2f}")
+
+    mod_tot = sm.tsa.MarkovRegression(y.to_numpy(), k_regimes=2,
+                                      switching_variance=True)
+    suav = mod_tot.smooth(res.params).smoothed_marginal_probabilities
+    prob = pd.Series(np.asarray(suav)[:, rec], index=y.index)
+
+    datas = y.index.to_timestamp(how="end")
+    fig, ax = plt.subplots(2, 1, figsize=(9.5, 5.2), sharex=True)
+    ax[0].bar(datas, y.to_numpy(), width=70,
+              color=np.where(prob.to_numpy() > 0.5,
+                             graficos.PALETA["vinho"],
+                             graficos.PALETA["azul"]))
+    ax[0].axhline(0, color="black", lw=0.6)
+    ax[0].set_ylabel("crescimento trimestral (%)")
+    ax[1].fill_between(datas, prob.to_numpy(), step="mid",
+                       color=graficos.PALETA["vinho"], alpha=0.35)
+    ax[1].plot(datas, prob.to_numpy(), drawstyle="steps-mid",
+               color=graficos.PALETA["vinho"], lw=1)
+    ax[1].axvline(pd.Timestamp("2019-12-31"), color="black", lw=0.8,
+                  ls="--")
+    ax[1].set_ylabel("P(recessão | dados)")
+    ax[1].set_ylim(0, 1)
+    graficos.fonte(ax[1], "IBGE (PIB trimestral dessazonalizado), "
+                   "via SGS/BCB, série 22109. Linha tracejada: fim da "
+                   "amostra de estimação.")
+    plt.tight_layout()
+    plt.show()
+
+    em_rec = (prob > 0.5).to_numpy()
+    episodios, inicio = [], None
+    for k, flag in enumerate(em_rec):
+        if flag and inicio is None:
+            inicio = k
+        if inicio is not None and (not flag or k == len(em_rec) - 1):
+            fim = k if flag else k - 1
+            episodios.append((y.index[inicio], y.index[fim]))
+            inicio = None
+    fmt = lambda p: f"{p.quarter}º tri. de {p.year}"
+    br = lambda v, c=2: f"{v:.{c}f}".replace(".", ",")
+    lista = "; ".join(fmt(a) if a == b else f"{fmt(a)} a {fmt(b)}"
+                      for a, b in episodios)
+    resumo = (f"Com dados de {fmt(y_est.index[0])} a "
+              f"{fmt(y_est.index[-1])}, o regime de recessão tem "
+              f"crescimento médio de {br(medias[rec])}% por trimestre "
+              f"(desvio padrão {br(dp[rec])}), contra "
+              f"{br(medias[exp_])}% na expansão. As probabilidades "
+              f"de permanência são {br(p_rec, 3)} e {br(p_exp, 3)}, o "
+              f"que dá durações médias de {br(dur_rec, 1)} trimestres "
+              f"para as recessões e {br(dur_exp, 1)} para as "
+              f"expansões, e uma fração de longo prazo de "
+              f"{br(100 * pi_rec, 0)}% do tempo em recessão. ")
+    k = len(episodios)
+    if k == 0:
+        resumo += ("Nenhum trimestre tem probabilidade suavizada de "
+                   "recessão acima de 1/2.")
+    else:
+        resumo += ("Os trimestres com probabilidade suavizada de "
+                   "recessão acima de 1/2 formam "
+                   + ("um episódio" if k == 1 else f"{k} episódios")
+                   + f": {lista}.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+Os episódios identificados podem ser comparados com a cronologia de ciclos do Comitê de Datação de Ciclos Econômicos (CODACE) da FGV, que usa um conjunto amplo de indicadores e julgamento. Três observações ajudam a ler o resultado. Primeiro, o modelo reconhece uma recessão pelo crescimento **baixo**, e não necessariamente negativo: o regime de recessão tem média e variância próprias, e um trimestre fraco depois de outros fracos é mais provavelmente recessivo que um trimestre fraco isolado — é a persistência da cadeia agindo no filtro. Segundo, a duração média de uma recessão é $1/(1 - p_{RR})$, e a fração do tempo em recessão é a distribuição estacionária da cadeia de dois estados; as duas vêm diretamente da matriz estimada. Terceiro, as probabilidades suavizadas usam informação posterior a cada trimestre: em tempo real, com as probabilidades filtradas, as viradas de ciclo são reconhecidas com atraso.
+
+## Exercícios resolvidos {#sec-est-d01-exercicios}
+
+::: {#exr-est-d01-dois-estados}
+Para a cadeia de dois estados do @exm-est-d01-exemplos (a), com $0 < \alpha + \beta < 2$, mostre que
+$$
+P^n = \frac{1}{\alpha + \beta}\begin{pmatrix}\beta & \alpha \\ \beta & \alpha\end{pmatrix} + \frac{(1 - \alpha - \beta)^n}{\alpha + \beta}\begin{pmatrix}\alpha & -\alpha \\ -\beta & \beta\end{pmatrix}.
+$$
+Conclua que $\pi = (\beta, \alpha)/(\alpha + \beta)$ e que a distância de variação total a $\pi$ decai como $\abs{1 - \alpha - \beta}^n$. Interprete com $\alpha = s$ e $\beta = f$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Sejam $\Pi = \frac{1}{\alpha + \beta}\begin{pmatrix}\beta & \alpha \\ \beta & \alpha\end{pmatrix}$ e $D = \frac{1}{\alpha + \beta}\begin{pmatrix}\alpha & -\alpha \\ -\beta & \beta\end{pmatrix}$. Verifica-se diretamente que $P = \Pi + (1 - \alpha - \beta)D$, $\Pi^2 = \Pi$, $D^2 = D$ e $\Pi D = D\Pi = 0$ — $\Pi$ e $D$ são as projeções sobre os autoespaços dos autovalores 1 e $1 - \alpha - \beta$. Logo $P^n = \Pi + (1 - \alpha - \beta)^nD$, por indução. Como $\abs{1 - \alpha - \beta} < 1$, $P^n \to \Pi$, cujas linhas são $\pi = (\beta, \alpha)/(\alpha + \beta)$. A partir do estado 1, $\lambda P^n - \pi = (1 - \alpha - \beta)^n\frac{(\alpha, -\alpha)}{\alpha + \beta}$, com distância de variação total $\frac{\alpha}{\alpha + \beta}\abs{1 - \alpha - \beta}^n$. Com $\alpha = s$ (separação) e $\beta = f$ (obtenção de emprego), $\pi_2 = s/(s + f)$ é a taxa de desemprego de equilíbrio do @sec-mac-g01, e a convergência é tanto mais rápida quanto maiores os fluxos: com $s = 0{,}02$ e $f = 0{,}3$ por mês, $1 - s - f = 0{,}68$, e a meia-vida de um desvio é $\log 0{,}5/\log 0{,}68 \approx 1{,}8$ meses.
+:::
+
+::: {#exr-est-d01-ruina}
+(Ruína do jogador.) No @exm-est-d01-exemplos (c), seja $h_i = \Prob_i(H_N < H_0)$ a probabilidade de atingir $N$ antes de 0 a partir de $i$. Mostre que $h_i = ph_{i+1} + qh_{i-1}$ para $0 < i < N$, com $h_0 = 0$ e $h_N = 1$, e resolva.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Partindo de $0 < i < N$, o primeiro passo leva a $i + 1$ com probabilidade $p$ e a $i - 1$ com probabilidade $q$; pela propriedade de Markov no instante 1, a cadeia recomeça do novo estado, e $h_i = ph_{i+1} + qh_{i-1}$ ("análise do primeiro passo"). Escrevendo $h_i = (p + q)h_i$, a equação fica $p(h_{i+1} - h_i) = q(h_i - h_{i-1})$, isto é, $h_{i+1} - h_i = r(h_i - h_{i-1})$ com $r = q/p$. Logo $h_i - h_{i-1} = r^{i-1}h_1$ e $h_i = h_1\sum_{k=0}^{i-1}r^k$. A condição $h_N = 1$ determina $h_1$:
+$$
+h_i = \frac{1 - r^i}{1 - r^N} \quad (p \neq q), \qquad h_i = \frac iN \quad (p = q = 1/2).
+$$
+A recursão de segunda ordem com dois valores de fronteira tem solução única, de modo que esta é a probabilidade procurada. Num jogo desfavorável ($p < 1/2$, $r > 1$), $h_i \approx r^{-(N-i)}$ quando $N - i$ é grande: um jogador com capital $i$ contra uma banca de capital muito maior quase certamente se arruína, por pequena que seja a desvantagem por rodada. O @sec-est-d03 obtém o mesmo resultado em duas linhas pelo teorema da parada opcional.
+:::
+
+::: {#exr-est-d01-duracao}
+Mostre que o tempo de permanência num estado $i$ com $p_{ii} < 1$ — o número de períodos consecutivos em $i$ a partir da entrada — tem distribuição geométrica com média $1/(1 - p_{ii})$. No modelo de Hamilton, o que isso implica sobre a duração das recessões?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Seja $R = \inf\{t \geq 1 : X_t \neq i\}$ sob $\Prob_i$. Pela @eq-est-d01-trajetoria, $\Prob_i(R > k) = \Prob_i(X_1 = \dots = X_k = i) = p_{ii}^k$, logo $R$ é geométrica com $\Prob_i(R = k) = p_{ii}^{k-1}(1 - p_{ii})$ e, pela fórmula da cauda, $\E_i[R] = \sum_{k \geq 0}p_{ii}^k = 1/(1 - p_{ii})$. No modelo de Hamilton, a duração das recessões é geométrica: a probabilidade de a recessão terminar no próximo trimestre é sempre $1 - p_{RR}$, quanto tempo quer que ela já tenha durado — não há "dependência da duração". Testar essa implicação (recessões longas terminam com mais probabilidade?) motivou modelos com probabilidades de transição que dependem da duração ou de variáveis observadas.
+:::
+
+::: {#exr-est-d01-emv}
+Observa-se uma trajetória $x_0, x_1, \dots, x_n$ de uma cadeia com $S$ finito e $P$ desconhecida. Seja $n_{ij}$ o número de transições $i \to j$ e $n_i = \sum_jn_{ij}$. Mostre que o estimador de máxima verossimilhança é $\hat p_{ij} = n_{ij}/n_i$ (para $n_i > 0$) e que ele é consistente se a cadeia é irredutível.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pela @eq-est-d01-trajetoria, condicionalmente a $x_0$, a verossimilhança é $\prod_{t=1}^np_{x_{t-1}x_t} = \prod_{i,j}p_{ij}^{n_{ij}}$, e a log-verossimilhança $\sum_{i,j}n_{ij}\log p_{ij}$ se separa por linhas. Para cada $i$, maximize $\sum_jn_{ij}\log p_{ij}$ sujeito a $\sum_jp_{ij} = 1$: o lagrangiano dá $n_{ij}/p_{ij} = \theta_i$ (@sec-mat-g07), logo $p_{ij} \propto n_{ij}$ e $\hat p_{ij} = n_{ij}/n_i$; a função é côncava, e o ponto crítico é o máximo. Para a consistência, aplique o @thm-est-d01-ergodico à cadeia dos pares $(X_{t-1}, X_t)$, que é irredutível (nos pares com $p_{ij} > 0$) e tem distribuição estacionária $\pi_ip_{ij}$: $n_{ij}/n \to \pi_ip_{ij}$ e $n_i/n \to \pi_i$ quase certamente, logo $\hat p_{ij} \to p_{ij}$.
+:::
+
+::: {#exr-est-d01-grafo}
+Seja $G$ um grafo finito e conexo, e considere o passeio aleatório que, de cada vértice $v$, vai para um vizinho escolhido ao acaso. Mostre que $\pi_v = \deg(v)/(2\abs E)$, em que $\abs E$ é o número de arestas. Um cavalo de xadrez se move ao acaso num tabuleiro vazio, a partir de um canto: quanto tempo leva, em média, para voltar ao canto?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para vizinhos $v$ e $w$, $\pi_vp_{vw} = \frac{\deg v}{2\abs E}\cdot\frac{1}{\deg v} = \frac{1}{2\abs E} = \pi_wp_{wv}$; para não vizinhos, os dois lados são zero. Pela @prp-est-d01-reversivel, $\pi$ é estacionária, e $\sum_v\deg v = 2\abs E$ porque cada aresta é contada duas vezes. A cadeia é irredutível (o grafo é conexo) e finita, logo, pelo @thm-est-d01-kac, o tempo médio de retorno a $v$ é $2\abs E/\deg v$. No tabuleiro, contando os movimentos possíveis de cada casa (2 nos cantos, 3, 4, 6 ou 8 nas demais), a soma dos graus é 336; o canto tem grau 2, e o tempo médio de retorno é $336/2 = 168$ lances.
+:::
+
+::: {#exr-est-d01-ehrenfest}
+(Urna de Ehrenfest.) $N$ bolas estão distribuídas entre duas urnas; a cada período, uma bola é escolhida ao acaso e trocada de urna. Seja $X_t$ o número de bolas na urna A. Mostre que a distribuição estacionária é Binomial$(N, 1/2)$, que a cadeia tem período 2 e calcule o tempo médio para voltar ao estado em que todas as bolas estão na urna A.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+As transições são $p_{k,k-1} = k/N$ e $p_{k,k+1} = (N - k)/N$ — uma cadeia de nascimento e morte. O balanço detalhado exige $\pi_{k+1}/\pi_k = p_{k,k+1}/p_{k+1,k} = (N - k)/(k + 1)$, que é a razão entre $\binom{N}{k+1}$ e $\binom Nk$; logo $\pi_k = \binom Nk2^{-N}$. Cada passo muda a paridade de $X_t$, e só se volta a um estado em tempos pares: o período é 2, e $p^{(n)}_{kk}$ não converge (alterna entre zero e valores positivos), embora o teorema ergódico valha. Pela fórmula de Kac, o tempo médio de retorno ao estado $N$ é $1/\pi_N = 2^N$. Com $N = 100$ moléculas, $2^{100} \approx 10^{30}$ períodos: o modelo, proposto pelos Ehrenfest para discutir a irreversibilidade na termodinâmica, mostra que a volta a um estado de baixa entropia é certa, mas leva um tempo astronomicamente longo.
+:::
+
+::: {#exr-est-d01-kesten}
+Seja $X_{t+1} = A_{t+1}X_t + B_{t+1}$, com $(A_t, B_t)$ iid, $A_t > 0$, $B_t \geq b > 0$ e $\E[A] < 1$, e seja $\pi$ a distribuição estacionária do @thm-est-d01-contracao. Mostre que, se $\kappa > 0$ satisfaz $\E[A^\kappa] \geq 1$, então $\int x^\kappa\,\pi(\dd x) = \infty$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+A distribuição estacionária está concentrada em $[b, \infty)$, porque $X = AX' + B \geq b$. Seja $X \sim \pi$ independente de $(A, B)$, de modo que $AX + B \sim \pi$. Suponha, por absurdo, que $M = \E[X^\kappa] < \infty$. Como $B \geq b > 0$ e $AX > 0$, $(AX + B)^\kappa > (AX)^\kappa$, e a diferença é positiva com probabilidade 1; tomando esperanças, $M = \E[(AX + B)^\kappa] > \E[A^\kappa]\,\E[X^\kappa] \geq M$, absurdo. Logo os momentos de ordem $\kappa$ com $\E[A^\kappa] \geq 1$ são infinitos, embora $\E[A] < 1$ garanta a estacionariedade: a distribuição tem cauda pesada. O resultado completo de Kesten diz que $\pi(x, \infty) \sim c\,x^{-\kappa}$ para o $\kappa$ que resolve $\E[A^\kappa] = 1$ — a cauda de Pareto estimada no laboratório.
+:::
+
+::: {#exr-est-d01-tempo-esperado}
+No passeio simétrico em $\{0, 1, \dots, N\}$ com 0 e $N$ absorventes, seja $k_i = \E_i[H_{\{0, N\}}]$ a duração esperada do jogo. Mostre que $k_i = i(N - i)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pela análise do primeiro passo, $k_i = 1 + \frac12k_{i+1} + \frac12k_{i-1}$ para $0 < i < N$, com $k_0 = k_N = 0$ (pela @prp-est-d01-finita aplicada a uma cadeia modificada, os tempos são integráveis). A diferença segunda $k_{i+1} - 2k_i + k_{i-1} = -2$ é constante, logo $k_i$ é um polinômio de grau 2 em $i$ com coeficiente líder $-1$ que se anula em $0$ e $N$: $k_i = i(N - i)$. Com capitais iguais a 50 de cada lado, o jogo dura em média 2 500 rodadas — o quadrado da distância, a escala difusiva que reaparece no movimento browniano (@sec-est-d04).
+:::
+
+## Flashcards {#sec-est-d01-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é uma cadeia de Markov Markov$(\lambda, P)$?
+Um processo com $\Prob(X_0 = i) = \lambda_i$ e $\Prob(X_{t+1} = j \mid X_0, \dots, X_t = i) = p_{ij}$: o futuro depende do passado só pelo presente, com transições que não dependem de $t$. Equivale a $\Prob(X_0 = i_0, \dots, X_t = i_t) = \lambda_{i_0}p_{i_0i_1}\cdots p_{i_{t-1}i_t}$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que dizem as equações de Chapman–Kolmogorov?
+$P^{n+m} = P^nP^m$; a distribuição em $t$ é $\lambda P^t$; $\E[f(X_{t+n}) \mid X_0, \dots, X_t] = (P^nf)(X_t)$. Distribuições multiplicam à esquerda, funções à direita.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é o critério de recorrência de um estado?
+$i$ é recorrente ($\Prob_i(T_i < \infty) = 1$) se, e somente se, $\sum_np^{(n)}_{ii} = \infty$; e $\E_i[N_i] = 1/(1 - f_i)$. Recorrência é propriedade de classe.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O passeio aleatório em $\Z$ é recorrente?
+Sim se $p = 1/2$ ($p^{(2n)}_{00} \geq 1/(2\sqrt n)$, série divergente), mas nulo-recorrente ($m_0 = \infty$); transitório se $p \neq 1/2$ ($p^{(2n)}_{00} \leq (4pq)^n$). Em $\Z^d$: recorrente para $d \leq 2$, transitório para $d \geq 3$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um tempo de parada, e o que diz a propriedade de Markov forte?
+$T$ com $\{T = t\} \in \sigma(X_0, \dots, X_t)$. Dado $\{T < \infty, X_T = i\}$, a cadeia a partir de $T$ é Markov$(\delta_i, P)$ e independente de $\mathcal F_T$. Consequência: excursões entre retornos são iid.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se constrói uma medida invariante a partir de um estado recorrente $i$?
+$\nu^i_j = \E_i\big[\sum_{t<T_i}\ind{X_t = j}\big]$, visitas esperadas a $j$ num ciclo de $i$. É invariante, positiva, finita e única a menos de escala (cadeia irredutível e recorrente); massa total $m_i$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a fórmula de Kac?
+Para $P$ irredutível: existe distribuição estacionária $\iff$ recorrência positiva, e então $\pi_j = 1/\E_j[T_j]$, única e positiva.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é o balanço detalhado, e o que ele garante?
+$\pi_ip_{ij} = \pi_jp_{ji}$: fluxos iguais em cada par de estados. Implica $\pi P = \pi$ e reversibilidade no tempo. Vale em cadeias de nascimento e morte, passeios em grafos ($\pi \propto$ grau) e Metropolis–Hastings.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema ergódico para cadeias de Markov, e o que ele não exige?
+$P$ irredutível e positivamente recorrente: $\frac1n\sum_{t<n}f(X_t) \to \sum_j\pi_jf(j)$ q.c., de qualquer estado inicial. Não exige aperiodicidade. Prova: excursões iid e lei forte.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando $\lambda P^n \to \pi$, e como se prova?
+$P$ irredutível, aperiódica, com distribuição estacionária. Acoplamento: duas cópias independentes (de $\lambda$ e de $\pi$) se encontram em tempo finito $T$, e $\norm{\lambda P^n - \pi}_{\mathrm{VT}} \leq \Prob(T > n)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a condição de Doeblin?
+Se $p^{(m)}_{ij} \geq \delta\nu_j$ para todos $i, j$, então $\norm{\lambda P^n - \pi}_{\mathrm{VT}} \leq (1 - \delta)^{\lfloor n/m\rfloor}$. Vale em toda cadeia finita, irredutível e aperiódica: a convergência é geométrica, à taxa $\abs{\lambda_2}^n$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a distribuição estacionária do AR(1) $X_{t+1} = c + \rho X_t + \sigma\varepsilon_{t+1}$?
+Para $\abs\rho < 1$ e choques normais: $\Normal\big(c/(1 - \rho), \sigma^2/(1 - \rho^2)\big)$, única, com convergência a partir de qualquer $X_0$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que iterar funções aleatórias "para trás" ajuda?
+$Z_t = F_{\varepsilon_1} \circ \cdots \circ F_{\varepsilon_t}(x_0)$ tem a mesma lei que a cadeia para frente, mas converge quase certamente se $\E[L] < 1$ (contração em média). O limite tem a distribuição estacionária.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que faz o filtro de Hamilton?
+Para um regime oculto markoviano: prevê $\xi_{t \mid t-1} = \xi_{t-1 \mid t-1}P$, atualiza por Bayes com a densidade de $y_t$ em cada regime, e acumula a log-verossimilhança $\sum_t\log\ell_t$.
+:::
+
+## Ficha-resumo {#sec-est-d01-ficha}
+
+::: {.ficha-resumo}
+**Definição.** Markov$(\lambda, P)$: $\Prob(X_0 = i_0, \dots, X_t = i_t) = \lambda_{i_0}p_{i_0i_1}\cdots p_{i_{t-1}i_t}$. Chapman–Kolmogorov $P^{n+m} = P^nP^m$; $\mu_t = \lambda P^t$; $\E[f(X_{t+n}) \mid \mathcal F_t] = P^nf(X_t)$. Representação $X_{t+1} = F(X_t, U_{t+1})$, $U$ iid uniformes.
+
+**Classificação.** $i \leftrightarrow j$, classes, fechadas, irredutível. $T_i = \inf\{t \geq 1: X_t = i\}$; recorrente se $\Prob_i(T_i < \infty) = 1$ $\iff \sum_np^{(n)}_{ii} = \infty$ (funções geradoras). Positivamente recorrente: $m_i = \E_iT_i < \infty$. Passeio em $\Z$: recorrente nulo se $p = 1/2$, transitório se não. Finita irredutível: $\Prob_j(T_i > kN) \leq (1 - \delta)^k$.
+
+**Markov forte.** $T$ tempo de parada; dado $X_T = i$, recomeça Markov$(\delta_i, P)$, independente de $\mathcal F_T$. Visitas: $\Prob_i(N_i > k) = f_i^k$; excursões iid.
+
+**Estacionárias.** $\pi P = \pi$. Finita: existe (Cesàro + compacidade). Ciclo: $\nu^i_j = \E_i\sum_{t<T_i}\ind{X_t = j}$ invariante, única a menos de escala. Irredutível: $\exists\pi \iff$ recorrência positiva; $\pi_j = 1/m_j$ (Kac). Balanço detalhado $\pi_ip_{ij} = \pi_jp_{ji}$ $\Rightarrow$ estacionária e reversível.
+
+**Ergódico.** Irredutível: $V_i(n)/n \to 1/m_i$ q.c.; positivamente recorrente: $\frac1n\sum f(X_t) \to \sum\pi_jf(j)$ q.c. Sem aperiodicidade. Prova: excursões + lei forte.
+
+**Convergência.** Período $d(i) = \operatorname{mdc}\{n : p^{(n)}_{ii} > 0\}$; aperiódica $\Rightarrow p^{(n)}_{ij} > 0$ para $n$ grande. Irredutível + aperiódica + $\pi$: $\norm{\lambda P^n - \pi}_{\mathrm{VT}} \to 0$ (acoplamento: $\leq \Prob(T > n)$). Doeblin $p^{(m)}_{ij} \geq \delta\nu_j$: $\leq (1 - \delta)^{\lfloor n/m\rfloor}$. Taxa $\abs{\lambda_2}^n$; dois estados: $\lambda_2 = 1 - \alpha - \beta$, $\pi = (\beta, \alpha)/(\alpha + \beta)$.
+
+**Espaço contínuo.** Núcleo $K(x, A)$; AR(1): $\pi = \Normal(c/(1 - \rho), \sigma^2/(1 - \rho^2))$. $X_{t+1} = F(X_t, \varepsilon)$ com $\E L < 1$: iteração para trás converge q.c.; $\pi$ única, $\abs{\E g(X_t) - \pi g} \leq \bar L^t\E\norm{X_0 - Y_0}$. Kesten: $\E A^\kappa \geq 1 \Rightarrow$ momento $\kappa$ infinito.
+
+**Hamilton.** $\xi_{t \mid t} \propto \xi_{t \mid t-1}\odot f(y_t)$, $\xi_{t+1 \mid t} = \xi_{t \mid t}P$, $\log\mathcal L = \sum\log\ell_t$. Duração média do regime $1/(1 - p_{kk})$.
+:::
+
+## Notas bibliográficas {#sec-est-d01-notas}
+
+@norris1997 é a melhor introdução às cadeias em espaço discreto, com demonstrações completas e muitos exemplos; a construção da medida invariante e a prova de unicidade seguidas aqui são as dele. @durrett2019 trata as cadeias no contexto da teoria da medida, com o acoplamento e os tempos de parada, e estende a teoria a espaços gerais. @levin2017 é a referência para velocidades de convergência (tempos de mistura, autovalores, acoplamento). Para cadeias em espaços gerais, @meyn2009 desenvolve a teoria das cadeias de Harris, com condições de deriva e minoração que generalizam a de Doeblin. @diaconis1999 é um artigo de revisão claro sobre funções aleatórias iteradas, com o argumento da iteração para trás (atribuído a Letac) e muitos exemplos. @ljungqvist2018 apresenta as cadeias de Markov como ferramenta de modelagem macroeconômica, com distribuições estacionárias e aplicações a modelos de busca e de agentes heterogêneos. O modelo de mudança de regime é de @hamilton1989, aplicado originalmente ao PNB americano; @hamilton1994 o expõe em livro, com o filtro e o suavizador.

@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Movimento browniano e cálculo de Itô* (EST-D04); *Preços de estado, mercados completos e não-arbitragem* (FIN-M02)
+**Pré-requisitos:** @sec-est-d04 (*Movimento browniano e cálculo de Itô*); *Preços de estado, mercados completos e não-arbitragem* (FIN-M02)
 :::
 
 **Leituras principais:** @shreve2004, @black1973, @duffie2001

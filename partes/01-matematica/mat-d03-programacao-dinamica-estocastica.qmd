@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Programação dinâmica determinística* (MAT-D02); *Cadeias de Markov* (EST-D01)
+**Pré-requisitos:** *Programação dinâmica determinística* (MAT-D02); @sec-est-d01 (*Cadeias de Markov*)
 :::
 
 **Leituras principais:** @stokey1989, @ljungqvist2018

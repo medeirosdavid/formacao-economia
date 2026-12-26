@@ -2,20 +2,864 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Doutorado]{.nivel .nivel-D} · [planejado]{.status} · `EST-D03`
+[Doutorado]{.nivel .nivel-D} · [rascunho]{.status} · `EST-D03`
 
 **Pré-requisitos:** @sec-est-m02 (*Esperança condicional*)
 
-**Leituras principais:** @durrett2019, @shreve2004
+**Leituras principais:** @durrett2019, @shreve2004, @williams1991
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-est-d03-motivacao}
 
-1. Filtrações e tempos de parada
-2. Martingais em tempo discreto
-3. Teorema da parada opcional
-4. Convergência de martingais
-5. TCL para diferenças de martingal
+Um **martingal** é um processo cuja melhor previsão do valor futuro, dada toda a informação presente, é o valor presente: $\E[M_{t+1} \mid \mathcal F_t] = M_t$. A definição formaliza a ideia de **jogo justo** — o patrimônio esperado de um jogador depois da próxima rodada é o patrimônio atual — e aparece em toda parte em economia.
+
+- **Preços de ativos.** Em mercados sem arbitragem, os preços descontados são martingais sob a medida neutra ao risco (@sec-fin-m02); Samuelson observou que preços "corretamente antecipados flutuam ao acaso".
+- **Consumo.** Na hipótese da renda permanente com utilidade quadrática e $\beta(1 + r) = 1$, a equação de Euler dá $\E_t[c_{t+1}] = c_t$: o consumo é um martingal, e suas variações são imprevisíveis (@hall1978).
+- **Previsões e aprendizado.** A sequência de previsões racionais de uma mesma variável, $\E[Y \mid \mathcal F_t]$, é um martingal: as revisões de previsão são imprevisíveis. A média a posteriori de um parâmetro, num modelo bayesiano, também é.
+- **Verossimilhanças.** A razão de verossimilhanças entre duas hipóteses é um martingal sob a hipótese do denominador — a base dos testes sequenciais.
+
+As ferramentas deste capítulo respondem a perguntas que os teoremas sobre variáveis independentes não alcançam. **Pode-se vencer um jogo justo escolhendo a hora de parar?** (Não, sob condições que o teorema da parada opcional torna precisas.) **Um martingal converge?** (Sim, se for limitado em $L^1$ — e o limite pode ter esperança diferente.) **Somas de diferenças de martingal são aproximadamente normais?** (Sim: o teorema central do limite para martingais, que é o TCL que a econometria de séries temporais realmente usa, porque admite heterocedasticidade condicional e qualquer dependência que não torne os incrementos previsíveis.)
+
+O capítulo desenvolve:
+
+1. filtrações e tempos de parada;
+2. martingais, submartingais e a decomposição de Doob;
+3. transformadas de martingal e o teorema da parada opcional, com as identidades de Wald;
+4. as desigualdades maximais de Doob;
+5. o lema dos cruzamentos e o teorema de convergência;
+6. integrabilidade uniforme, os martingais de Lévy e a lei 0–1;
+7. a desigualdade de Azuma–Hoeffding;
+8. o teorema central do limite para diferenças de martingal.
+
+## Filtrações e tempos de parada {#sec-est-d03-filtracoes}
+
+Fixe um espaço de probabilidade $(\Omega, \mathcal F, \Prob)$.
+
+::: {#def-est-d03-filtracao}
+## Filtração, processos adaptados e previsíveis
+Uma **filtração** é uma sequência crescente de sub-$\sigma$-álgebras $\mathcal F_0 \subseteq \mathcal F_1 \subseteq \cdots \subseteq \mathcal F$; $\mathcal F_n$ é a informação disponível na data $n$, e $\mathcal F_\infty = \sigma(\bigcup_n\mathcal F_n)$. Um processo $(X_n)$ é **adaptado** se $X_n$ é $\mathcal F_n$-mensurável para todo $n$, e **previsível** se $X_n$ é $\mathcal F_{n-1}$-mensurável para todo $n \geq 1$. A **filtração natural** de $X$ é $\mathcal F_n = \sigma(X_0, \dots, X_n)$.
 :::
+
+::: {#def-est-d03-parada}
+## Tempo de parada
+Uma variável aleatória $T$ com valores em $\{0, 1, 2, \dots\} \cup \{\infty\}$ é um **tempo de parada** se $\{T = n\} \in \mathcal F_n$ para todo $n$ (equivalentemente, $\{T \leq n\} \in \mathcal F_n$). A $\sigma$-álgebra dos eventos anteriores a $T$ é $\mathcal F_T = \{A \in \mathcal F : A \cap \{T \leq n\} \in \mathcal F_n \text{ para todo } n\}$.
+:::
+
+A definição generaliza a do @sec-est-d01: a decisão de parar na data $n$ só pode depender do que se sabe em $n$. Tempos de chegada a um conjunto, $T = \inf\{n : X_n \in B\}$ com $X$ adaptado, são tempos de parada; "o último dia antes de uma queda da bolsa" não é.
+
+::: {#prp-est-d03-parada}
+## Propriedades dos tempos de parada
+Sejam $S$ e $T$ tempos de parada e $X$ um processo adaptado. Então:
+
+(a) $S \wedge T$, $S \vee T$ e $S + T$ são tempos de parada, e $\mathcal F_T$ é uma $\sigma$-álgebra;
+(b) $T$ é $\mathcal F_T$-mensurável, e se $S \leq T$, então $\mathcal F_S \subseteq \mathcal F_T$;
+(c) $X_T\ind{T < \infty}$ é $\mathcal F_T$-mensurável, e o **processo parado** $X^T_n = X_{T \wedge n}$ é adaptado.
+:::
+
+::: {.proof}
+Para (a), $\{S \wedge T \leq n\} = \{S \leq n\} \cup \{T \leq n\}$, $\{S \vee T \leq n\} = \{S \leq n\} \cap \{T \leq n\}$ e $\{S + T = n\} = \bigcup_{k=0}^n\{S = k\} \cap \{T = n - k\}$, todos em $\mathcal F_n$; que $\mathcal F_T$ é fechada para complementos e uniões enumeráveis segue de $A^c \cap \{T \leq n\} = \{T \leq n\} \setminus (A \cap \{T \leq n\})$. Para (b), $\{T \leq k\} \cap \{T \leq n\} = \{T \leq k \wedge n\} \in \mathcal F_n$; se $S \leq T$ e $A \in \mathcal F_S$, então $A \cap \{T \leq n\} = (A \cap \{S \leq n\}) \cap \{T \leq n\} \in \mathcal F_n$. Para (c), $\{X_T \in B, T < \infty\} \cap \{T \leq n\} = \bigcup_{k \leq n}\{X_k \in B\} \cap \{T = k\} \in \mathcal F_n$; e $X_{T \wedge n} = \sum_{k<n}X_k\ind{T = k} + X_n\ind{T \geq n}$ é $\mathcal F_n$-mensurável.
+:::
+
+## Martingais {#sec-est-d03-martingais}
+
+::: {#def-est-d03-martingal}
+## Martingal, submartingal e supermartingal
+Um processo $(M_n)$ adaptado e integrável é um **martingal** se $\E[M_{n+1} \mid \mathcal F_n] = M_n$ para todo $n$; um **submartingal** se $\E[M_{n+1} \mid \mathcal F_n] \geq M_n$; um **supermartingal** se $\E[M_{n+1} \mid \mathcal F_n] \leq M_n$. As diferenças $D_n = M_n - M_{n-1}$ de um martingal formam uma **sequência de diferenças de martingal**: $\E[D_n \mid \mathcal F_{n-1}] = 0$.
+:::
+
+Pela torre (@thm-est-m02-propriedades), $\E[M_m \mid \mathcal F_n] = M_n$ para $m \geq n$, e $\E M_n = \E M_0$ para todo $n$. Um submartingal "tende a subir" (é um jogo favorável), e um supermartingal, a descer — a nomenclatura vem das funções sub- e superharmônicas, e é contraintuitiva para quem pensa em jogos.
+
+::: {#exm-est-d03-exemplos}
+## Exemplos
+(a) **Somas.** Se $\xi_1, \xi_2, \dots$ são independentes e integráveis com média zero, $S_n = \xi_1 + \dots + \xi_n$ é um martingal na filtração natural. Se, além disso, $\E\xi_k^2 = \sigma^2$, então $S_n^2 - n\sigma^2$ também é.
+
+(b) **Produtos e verossimilhanças.** Se $Y_1, Y_2, \dots$ são independentes, não negativas e com média 1, $M_n = Y_1\cdots Y_n$ é um martingal. Em particular, se $X_1, X_2, \dots$ são iid com densidade $p$ e $q$ é outra densidade, a razão de verossimilhanças $L_n = \prod_{k \leq n}q(X_k)/p(X_k)$ é um martingal sob $p$, porque $\E_p[q(X)/p(X)] = \int q = 1$.
+
+(c) **Martingal exponencial.** Se os $\xi_k$ são iid com $\varphi(\theta) = \E e^{\theta\xi_1} < \infty$, então $\exp(\theta S_n)/\varphi(\theta)^n$ é um martingal.
+
+(d) **Martingal de Doob.** Para $Y \in L^1$, $M_n = \E[Y \mid \mathcal F_n]$ é um martingal: a sequência das previsões de $Y$ com informação crescente.
+
+(e) **Urna de Pólya.** Uma urna tem $r$ bolas vermelhas e $g$ verdes; a cada período, sorteia-se uma bola e devolve-se ela com mais uma da mesma cor. A fração de bolas vermelhas é um martingal: com $V_n$ vermelhas entre $N_n = r + g + n$ bolas, $\E[V_{n+1}/N_{n+1} \mid \mathcal F_n] = \frac{V_n}{N_n}\cdot\frac{V_n + 1}{N_n + 1} + \big(1 - \frac{V_n}{N_n}\big)\frac{V_n}{N_n + 1} = \frac{V_n}{N_n}$.
+:::
+
+::: {#prp-est-d03-convexa}
+## Funções convexas de martingais
+Se $M$ é um martingal e $\varphi$ é convexa com $\varphi(M_n)$ integrável, então $\varphi(M_n)$ é um submartingal. Se $M$ é um submartingal e $\varphi$ é convexa e não decrescente, a conclusão também vale. Em particular, $\abs{M_n}$, $M_n^2$ (se $M_n \in L^2$) e $(M_n - a)^+$ são submartingais.
+:::
+
+::: {.proof}
+Pelo @thm-est-m02-jensen, $\E[\varphi(M_{n+1}) \mid \mathcal F_n] \geq \varphi(\E[M_{n+1} \mid \mathcal F_n])$, que é $\varphi(M_n)$ no primeiro caso e $\geq \varphi(M_n)$ no segundo, pela monotonicidade de $\varphi$.
+:::
+
+::: {#thm-est-d03-doob}
+## Decomposição de Doob
+Todo processo adaptado e integrável $(X_n)$ se escreve de modo único como $X_n = X_0 + M_n + A_n$, com $M$ martingal, $A$ previsível e $M_0 = A_0 = 0$. O processo $X$ é um submartingal se, e somente se, $A$ é não decrescente.
+:::
+
+::: {.proof}
+*Existência.* Defina $A_n = \sum_{k=1}^n\E[X_k - X_{k-1} \mid \mathcal F_{k-1}]$, previsível, e $M_n = X_n - X_0 - A_n$. Então $\E[M_n - M_{n-1} \mid \mathcal F_{n-1}] = \E[X_n - X_{n-1} \mid \mathcal F_{n-1}] - (A_n - A_{n-1}) = 0$. *Unicidade.* Se $X_0 + M_n + A_n = X_0 + M'_n + A'_n$, então $M - M' = A' - A$ é um martingal previsível que começa em zero; um martingal previsível é constante, porque $N_n = \E[N_n \mid \mathcal F_{n-1}] = N_{n-1}$. A última afirmação vem de $A_n - A_{n-1} = \E[X_n - X_{n-1} \mid \mathcal F_{n-1}]$.
+:::
+
+O martingal $M$ concentra a parte **imprevisível** de $X$, e $A$, a parte previsível — a tendência. Para um martingal de quadrado integrável $M$, o compensador de $M^2$ é a **variação quadrática previsível** $\langle M\rangle_n = \sum_{k \leq n}\E[(M_k - M_{k-1})^2 \mid \mathcal F_{k-1}]$, e $M_n^2 - \langle M\rangle_n$ é um martingal; para somas de iid, $\langle S\rangle_n = n\sigma^2$. A versão em tempo contínuo dessa ideia é central no @sec-est-d04.
+
+### Transformadas de martingal
+
+Seja $H_n$ a aposta feita na rodada $n$ de um jogo em que se ganha $X_n - X_{n-1}$ por unidade apostada. A aposta precisa ser decidida antes da rodada: $H$ é previsível. O ganho acumulado é a **transformada de martingal**
+$$
+(H \cdot X)_n = \sum_{k=1}^nH_k(X_k - X_{k-1}),
+$$
+o análogo discreto da integral estocástica do @sec-est-d04.
+
+::: {#thm-est-d03-transformada}
+## Não se vence um jogo justo
+Seja $H$ previsível e limitado. Se $X$ é um martingal, $H \cdot X$ é um martingal. Se $X$ é um supermartingal e $H \geq 0$, então $H \cdot X$ é um supermartingal.
+:::
+
+::: {.proof}
+$H_k(X_k - X_{k-1})$ é integrável porque $H_k$ é limitado, e, retirando o que é conhecido (@thm-est-m02-propriedades), $\E[H_k(X_k - X_{k-1}) \mid \mathcal F_{k-1}] = H_k\,\E[X_k - X_{k-1} \mid \mathcal F_{k-1}]$, que é zero no primeiro caso e $\leq 0$ no segundo.
+:::
+
+::: {#cor-est-d03-parado}
+## Processos parados
+Se $X$ é um martingal (supermartingal) e $T$ é um tempo de parada, o processo parado $X_{T \wedge n}$ é um martingal (supermartingal).
+:::
+
+::: {.proof}
+Com $H_k = \ind{T \geq k}$, previsível porque $\{T \geq k\} = \{T \leq k - 1\}^c \in \mathcal F_{k-1}$, temos $X_{T \wedge n} = X_0 + (H \cdot X)_n$.
+:::
+
+## O teorema da parada opcional {#sec-est-d03-parada-opcional}
+
+::: {#thm-est-d03-parada-limitada}
+## Parada opcional com tempos limitados
+Seja $X$ um martingal (submartingal) e $S \leq T \leq N$ tempos de parada limitados por uma constante $N$. Então $X_T$ é integrável e $\E[X_T \mid \mathcal F_S] = X_S$ ($\geq X_S$). Em particular, $\E X_T = \E X_0$ ($\geq \E X_0$).
+:::
+
+::: {.proof}
+$\abs{X_T} \leq \sum_{k \leq N}\abs{X_k}$ é integrável, e $X_S$ é $\mathcal F_S$-mensurável (@prp-est-d03-parada). Para $A \in \mathcal F_S$, seja $H_k = \mathbf 1_A\ind{S < k \leq T}$. Como $A \cap \{S \leq k - 1\} \in \mathcal F_{k-1}$ e $\{T \geq k\} \in \mathcal F_{k-1}$, $H$ é previsível, e $(H \cdot X)_N = \mathbf 1_A(X_T - X_S)$. Pelo @thm-est-d03-transformada, $\E[(H \cdot X)_N] = 0$ (ou $\geq 0$ para submartingais, aplicando o teorema a $-X$), isto é, $\E[X_T\mathbf 1_A] = \E[X_S\mathbf 1_A]$ (ou $\geq$). Pela @def-est-m02-esperanca-condicional, $\E[X_T \mid \mathcal F_S] = X_S$ (ou $\geq$).
+:::
+
+Com tempos de parada **não limitados**, a conclusão pode falhar. No passeio aleatório simétrico a partir de 0, seja $T = \inf\{n : S_n = 1\}$. Pela recorrência (@exm-est-d01-passeio), $T < \infty$ quase certamente, e $S_T = 1$; logo $\E S_T = 1 \neq 0 = \E S_0$. A estratégia "jogue até estar um real à frente" ganha com certeza — mas exige crédito ilimitado e tempo ilimitado: $\E T = \infty$, e antes de chegar a $+1$ o jogador passa por perdas arbitrariamente grandes. O teorema seguinte diz quando a conclusão sobrevive.
+
+::: {#thm-est-d03-parada}
+## Parada opcional
+Seja $X$ um martingal e $T$ um tempo de parada finito quase certamente. Então $\E X_T = \E X_0$ em cada um dos casos: (a) $T$ é limitado; (b) o processo parado é limitado, $\abs{X_{T \wedge n}} \leq K$ para todo $n$; (c) $\E T < \infty$ e os incrementos são limitados, $\abs{X_n - X_{n-1}} \leq c$.
+:::
+
+::: {.proof}
+O caso (a) é o @thm-est-d03-parada-limitada. Nos demais, $\E X_{T \wedge n} = \E X_0$ para todo $n$ pelo mesmo teorema, e $X_{T \wedge n} \to X_T$ quase certamente porque $T < \infty$. Em (b), a convergência limitada passa a esperança ao limite. Em (c), $\abs{X_{T \wedge n} - X_0} \leq \sum_{k=1}^{T}\abs{X_k - X_{k-1}} \leq cT$, integrável, e o @thm-est-m01-tcd conclui.
+:::
+
+::: {#cor-est-d03-wald}
+## Identidades de Wald
+Sejam $\xi_1, \xi_2, \dots$ iid e integráveis, com média $\mu$, $S_n = \xi_1 + \dots + \xi_n$, e $T$ um tempo de parada (na filtração natural) com $\E T < \infty$. Então (a) $\E S_T = \mu\,\E T$; (b) se $\mu = 0$ e $\E\xi_1^2 = \sigma^2 < \infty$, $\E S_T^2 = \sigma^2\,\E T$.
+:::
+
+::: {.proof}
+Para (a), como $\{T \geq k\} \in \mathcal F_{k-1}$ é independente de $\xi_k$,
+$$
+\E\sum_{k=1}^T\abs{\xi_k} = \sum_{k \geq 1}\E\big[\abs{\xi_k}\ind{T \geq k}\big] = \E\abs{\xi_1}\sum_{k \geq 1}\Prob(T \geq k) = \E\abs{\xi_1}\,\E T < \infty .
+$$
+O martingal $S_n - n\mu$ parado em $T$ dá $\E S_{T \wedge n} = \mu\,\E(T \wedge n)$; o lado esquerdo converge para $\E S_T$ por convergência dominada (por $\sum_{k \leq T}\abs{\xi_k}$), e o direito para $\mu\,\E T$ por convergência monótona. Para (b), $S_n^2 - n\sigma^2$ é um martingal, logo $\E S_{T \wedge n}^2 = \sigma^2\E(T \wedge n)$. Para $m > n$, os incrementos de um martingal de quadrado integrável são ortogonais, e $\E(S_{T \wedge m} - S_{T \wedge n})^2 = \E S_{T \wedge m}^2 - \E S_{T \wedge n}^2 = \sigma^2\E[(T \wedge m) - (T \wedge n)] \to 0$. Logo $S_{T \wedge n}$ é de Cauchy em $L^2$ e converge, em $L^2$, para o seu limite quase certo $S_T$; então $\E S_T^2 = \lim\E S_{T \wedge n}^2 = \sigma^2\,\E T$.
+:::
+
+::: {#exm-est-d03-ruina}
+## Ruína do jogador pela parada opcional
+No passeio simétrico a partir de 0, seja $T$ o primeiro instante em que $S_n \in \{-a, b\}$, com $a, b > 0$. O tempo $T$ tem esperança finita (@prp-est-d01-finita) e $\abs{S_{T \wedge n}} \leq a \vee b$. Pelo @thm-est-d03-parada (b), $0 = \E S_T = b\,\Prob(S_T = b) - a\,\Prob(S_T = -a)$, logo $\Prob(S_T = b) = a/(a + b)$. Pela identidade de Wald (b), $\E T = \E S_T^2 = b^2\frac{a}{a+b} + a^2\frac{b}{a+b} = ab$. Compare com os cálculos por análise do primeiro passo no @exr-est-d01-ruina e no @exr-est-d01-tempo-esperado: o martingal certo transforma uma equação de recorrência numa linha.
+:::
+
+## Desigualdades maximais {#sec-est-d03-maximais}
+
+::: {#thm-est-d03-maximal}
+## Desigualdade maximal de Doob
+Seja $X$ um submartingal não negativo e $X_n^* = \max_{k \leq n}X_k$. Para todo $\lambda > 0$,
+$$
+\lambda\,\Prob(X_n^* \geq \lambda) \leq \E\big[X_n\ind{X_n^* \geq \lambda}\big] \leq \E X_n .
+$$
+:::
+
+::: {.proof}
+Seja $T = \inf\{k : X_k \geq \lambda\} \wedge n$, um tempo de parada limitado por $n$, e $A = \{X_n^* \geq \lambda\}$. Em $A$, a primeira passagem acontece até $n$ e $X_T \geq \lambda$; fora de $A$, $T = n$ e $X_T = X_n < \lambda$. Logo $A = \{X_T \geq \lambda\} \in \mathcal F_T$. Pelo @thm-est-d03-parada-limitada com $T \leq n$, $\E[X_n\mathbf 1_A] \geq \E[X_T\mathbf 1_A] \geq \lambda\,\Prob(A)$.
+:::
+
+Aplicada ao submartingal $S_n^2$ de uma soma de independentes de média zero, a desigualdade é a **desigualdade de Kolmogorov**: $\Prob(\max_{k \leq n}\abs{S_k} \geq \lambda) \leq \Var(S_n)/\lambda^2$ — a cota de Chebyshev para $S_n$ vale para o **máximo** de toda a trajetória.
+
+::: {#thm-est-d03-lp}
+## Desigualdade $L^p$ de Doob
+Seja $X$ um submartingal não negativo e $p > 1$. Então
+$$
+\E\big[(X_n^*)^p\big] \leq \Big(\frac{p}{p - 1}\Big)^p\E[X_n^p] .
+$$
+Em particular, para um martingal $M$ de quadrado integrável, $\E\big[\max_{k \leq n}M_k^2\big] \leq 4\,\E[M_n^2]$.
+:::
+
+::: {.proof}
+Suponha $\E X_n^p < \infty$ (senão não há o que provar); então $X_n^* \leq \sum_{k \leq n}X_k$ está em $L^p$, porque cada $X_k^p \leq \E[X_n \mid \mathcal F_k]^p \leq \E[X_n^p \mid \mathcal F_k]$ é integrável. Pela fórmula da cauda, por Tonelli e pelo @thm-est-d03-maximal,
+$$
+\E(X_n^*)^p = \int_0^\infty p\lambda^{p-1}\Prob(X_n^* \geq \lambda)\,\dd\lambda \leq \int_0^\infty p\lambda^{p-2}\E\big[X_n\ind{X_n^* \geq \lambda}\big]\dd\lambda = \frac{p}{p - 1}\E\big[X_n(X_n^*)^{p-1}\big].
+$$
+Pela desigualdade de Hölder com expoentes $p$ e $p/(p - 1)$ (@thm-est-m02-holder), o último termo é no máximo $\frac{p}{p-1}\norm{X_n}_p\norm{X_n^*}_p^{p-1}$. Divida por $\norm{X_n^*}_p^{p-1}$ (se for zero, não há o que provar). Para a última afirmação, aplique a $\abs{M_n}$ (@prp-est-d03-convexa) com $p = 2$.
+:::
+
+## Convergência de martingais {#sec-est-d03-convergencia}
+
+A ideia da prova de convergência é que uma sequência real que não converge oscila: existem $a < b$ tais que ela fica abaixo de $a$ e acima de $b$ infinitas vezes. Um submartingal limitado não pode fazer isso, porque cada oscilação completa seria uma oportunidade de lucro, e não se ganha de um jogo (sub)justo com estratégias limitadas.
+
+Para $a < b$, seja $U_n[a, b]$ o número de **cruzamentos ascendentes** de $[a, b]$ por $X_0, \dots, X_n$: o número de vezes em que a trajetória vai de um valor $\leq a$ a um valor $\geq b$.
+
+::: {#lem-est-d03-cruzamentos}
+## Lema dos cruzamentos (Doob)
+Se $X$ é um submartingal, $(b - a)\,\E U_n[a, b] \leq \E(X_n - a)^+ - \E(X_0 - a)^+$.
+:::
+
+::: {.proof}
+Seja $Y_k = (X_k - a)^+$, um submartingal pela @prp-est-d03-convexa. Os cruzamentos de $[a, b]$ por $X$ são os cruzamentos de $[0, b - a]$ por $Y$. Defina os tempos de parada $\sigma_1 = \inf\{k : Y_k = 0\}$, $\tau_1 = \inf\{k > \sigma_1 : Y_k \geq b - a\}$, $\sigma_2 = \inf\{k > \tau_1 : Y_k = 0\}$, e assim por diante, e a estratégia $H_k = \sum_j\ind{\sigma_j < k \leq \tau_j}$ — "aposte enquanto um cruzamento está em andamento" —, que é previsível. Cada cruzamento completo até $n$ rende pelo menos $b - a$, e um cruzamento incompleto no fim rende $Y_n - Y_{\sigma_j} = Y_n \geq 0$; logo $(b - a)U_n[a, b] \leq (H \cdot Y)_n$. Por outro lado, $((1 - H) \cdot Y)_n$ tem esperança não negativa, pelo @thm-est-d03-transformada aplicado a $-Y$ com $1 - H \geq 0$. Somando, $\E(H \cdot Y)_n \leq \E(1 \cdot Y)_n = \E Y_n - \E Y_0$.
+:::
+
+::: {#thm-est-d03-convergencia}
+## Teorema de convergência de martingais
+Seja $X$ um submartingal com $\sup_n\E X_n^+ < \infty$. Então $X_n$ converge quase certamente para uma variável integrável $X_\infty$. Em particular, todo martingal limitado em $L^1$ e todo supermartingal não negativo convergem quase certamente.
+:::
+
+::: {.proof}
+Como $(X_n - a)^+ \leq X_n^+ + \abs a$, o @lem-est-d03-cruzamentos dá $\E U_n[a, b] \leq (\sup_k\E X_k^+ + \abs a)/(b - a)$. Pelo @thm-est-m01-tcm, o número total de cruzamentos $U_\infty[a, b] = \lim_nU_n[a, b]$ tem esperança finita, logo é finito quase certamente. O evento $\{\liminf X_n < a < b < \limsup X_n\}$ está contido em $\{U_\infty[a, b] = \infty\}$ e tem probabilidade zero; unindo sobre os racionais $a < b$, $X_n$ converge em $[-\infty, \infty]$ quase certamente. Pelo @lem-est-m01-fatou, $\E X_\infty^+ \leq \liminf\E X_n^+ < \infty$ e $\E X_\infty^- \leq \liminf\E X_n^- = \liminf(\E X_n^+ - \E X_n) \leq \sup_n\E X_n^+ - \E X_0 < \infty$, usando $\E X_n \geq \E X_0$. Para um supermartingal não negativo $X$, aplique o resultado a $-X$, com $(-X)^+ = 0$.
+:::
+
+A convergência quase certa **não** implica a convergência das esperanças. A razão de verossimilhanças $L_n$ do @exm-est-d03-exemplos (b) é um martingal não negativo, logo converge; pela lei forte aplicada a $\log L_n = \sum_k\log(q(X_k)/p(X_k))$, $\frac1n\log L_n \to -\mathrm{KL}(p \,\|\, q) < 0$ se $q \neq p$, e $L_n \to 0$ quase certamente — embora $\E L_n = 1$ para todo $n$. A massa da esperança fica em eventos cada vez mais raros em que $L_n$ é enorme. É a contrapartida da advertência do @sec-est-m03 sobre convergência quase certa sem integrabilidade uniforme.
+
+::: {#thm-est-d03-ui}
+## Martingais uniformemente integráveis
+Para um martingal $(M_n)$, são equivalentes:
+
+(a) $(M_n)$ é uniformemente integrável;
+(b) $M_n$ converge em $L^1$;
+(c) $M_n$ converge quase certamente e em $L^1$ para $M_\infty$, e $M_n = \E[M_\infty \mid \mathcal F_n]$ para todo $n$;
+(d) existe $Y \in L^1$ com $M_n = \E[Y \mid \mathcal F_n]$ para todo $n$.
+:::
+
+::: {.proof}
+De (a) para (b): a integrabilidade uniforme dá $\sup_n\E\abs{M_n} < \infty$, e o @thm-est-d03-convergencia dá $M_n \to M_\infty$ quase certamente. A família $\abs{M_n - M_\infty}$ é uniformemente integrável (soma de uma família uniformemente integrável com uma variável integrável) e converge a zero quase certamente; pelo @thm-est-m03-ui, $\E\abs{M_n - M_\infty} \to 0$.
+
+De (b) para (c): limitada em $L^1$, a sequência converge quase certamente, e o limite quase certo coincide com o limite em $L^1$. Para $A \in \mathcal F_n$ e $m \geq n$, $\E[M_m\mathbf 1_A] = \E[M_n\mathbf 1_A]$; fazendo $m \to \infty$, $\E[M_\infty\mathbf 1_A] = \E[M_n\mathbf 1_A]$, isto é, $M_n = \E[M_\infty \mid \mathcal F_n]$. De (c) para (d), tome $Y = M_\infty$.
+
+De (d) para (a): mostramos que a família $\{\E[Y \mid \mathcal G] : \mathcal G \subseteq \mathcal F\}$ é uniformemente integrável. Pelo Jensen condicional, $\abs{\E[Y \mid \mathcal G]} \leq \E[\abs Y \mid \mathcal G] \defeq Z_{\mathcal G}$, e $\Prob(Z_{\mathcal G} > M) \leq \E\abs Y/M$ pela desigualdade de Markov. Como $\{Z_{\mathcal G} > M\} \in \mathcal G$,
+$$
+\E\big[\abs{\E[Y \mid \mathcal G]}\,\ind{\abs{\E[Y \mid \mathcal G]} > M}\big] \leq \E\big[Z_{\mathcal G}\ind{Z_{\mathcal G} > M}\big] = \E\big[\abs Y\ind{Z_{\mathcal G} > M}\big] \leq \E\big[\abs Y\ind{\abs Y > K}\big] + K\,\frac{\E\abs Y}{M}
+$$
+para todo $K > 0$. Dado $\varepsilon$, escolha $K$ com o primeiro termo menor que $\varepsilon/2$ (@thm-est-m01-tcd) e depois $M$ com o segundo menor que $\varepsilon/2$, uniformemente em $\mathcal G$.
+:::
+
+::: {#thm-est-d03-levy}
+## Martingal de Lévy
+Para $Y \in L^1$, $\E[Y \mid \mathcal F_n] \to \E[Y \mid \mathcal F_\infty]$ quase certamente e em $L^1$.
+:::
+
+::: {.proof}
+$M_n = \E[Y \mid \mathcal F_n]$ é uniformemente integrável pelo @thm-est-d03-ui, logo converge quase certamente e em $L^1$ para um $M_\infty$, que é $\mathcal F_\infty$-mensurável. Para $A \in \mathcal F_n$, $\E[M_\infty\mathbf 1_A] = \E[M_n\mathbf 1_A] = \E[Y\mathbf 1_A]$. A família dos $A \in \mathcal F_\infty$ que satisfazem $\E[M_\infty\mathbf 1_A] = \E[Y\mathbf 1_A]$ é fechada para diferenças próprias e uniões crescentes (convergência dominada), e contém o $\pi$-sistema $\bigcup_n\mathcal F_n$; pelo @thm-est-m01-pi-lambda, contém $\mathcal F_\infty$. Logo $M_\infty = \E[Y \mid \mathcal F_\infty]$.
+:::
+
+::: {#cor-est-d03-zero-um}
+## Leis 0–1 de Lévy e de Kolmogorov
+(a) Se $A \in \mathcal F_\infty$, então $\Prob(A \mid \mathcal F_n) \to \mathbf 1_A$ quase certamente: com informação crescente, a incerteza sobre um evento determinado no limite se resolve. (b) Se $X_1, X_2, \dots$ são independentes, todo evento da $\sigma$-álgebra caudal $\mathcal T = \bigcap_n\sigma(X_{n+1}, X_{n+2}, \dots)$ tem probabilidade 0 ou 1.
+:::
+
+::: {.proof}
+A parte (a) é o @thm-est-d03-levy com $Y = \mathbf 1_A$. Para (b), seja $\mathcal F_n = \sigma(X_1, \dots, X_n)$ e $A \in \mathcal T \subseteq \mathcal F_\infty$. Como $A \in \sigma(X_{n+1}, \dots)$, independente de $\mathcal F_n$, $\Prob(A \mid \mathcal F_n) = \Prob(A)$ para todo $n$; por (a), $\Prob(A) = \mathbf 1_A$ quase certamente, o que só é possível se $\Prob(A) \in \{0, 1\}$.
+:::
+
+A lei 0–1 de Kolmogorov diz, por exemplo, que a convergência de $\sum_k\xi_k$ para variáveis independentes ou acontece quase certamente ou falha quase certamente (@exr-est-d03-series). O teorema da parada opcional também se estende a martingais uniformemente integráveis e a tempos de parada quaisquer: $\E[M_\infty \mid \mathcal F_T] = M_T$, com $M_T = M_\infty$ em $\{T = \infty\}$. Para $T$ limitado por $N$, isso sai diretamente do @thm-est-d03-ui (c): se $A \in \mathcal F_T$, então $\E[M_\infty\mathbf 1_A] = \sum_{k \leq N}\E[M_\infty\mathbf 1_{A \cap \{T = k\}}] = \sum_{k \leq N}\E[M_k\mathbf 1_{A \cap \{T = k\}}] = \E[M_T\mathbf 1_A]$; o caso geral se obtém por aproximação (@durrett2019).
+
+## Concentração: a desigualdade de Azuma–Hoeffding {#sec-est-d03-azuma}
+
+::: {#thm-est-d03-azuma}
+## Desigualdade de Azuma–Hoeffding
+Seja $M$ um martingal com incrementos limitados, $\abs{M_k - M_{k-1}} \leq c_k$. Para todo $\lambda > 0$,
+$$
+\Prob(M_n - M_0 \geq \lambda) \leq \exp\Big(-\frac{\lambda^2}{2\sum_{k=1}^nc_k^2}\Big), \qquad \Prob(\abs{M_n - M_0} \geq \lambda) \leq 2\exp\Big(-\frac{\lambda^2}{2\sum_{k=1}^nc_k^2}\Big).
+$$
+:::
+
+::: {.proof}
+*Lema de Hoeffding.* Se $\E[D \mid \mathcal G] = 0$ e $\abs D \leq c$, então $\E[e^{sD} \mid \mathcal G] \leq e^{s^2c^2/2}$. De fato, pela convexidade de $x \mapsto e^{sx}$ no intervalo $[-c, c]$, $e^{sx} \leq \frac{c - x}{2c}e^{-sc} + \frac{c + x}{2c}e^{sc}$; tomando a esperança condicional, $\E[e^{sD} \mid \mathcal G] \leq \cosh(sc)$, e $\cosh y = \sum_k\frac{y^{2k}}{(2k)!} \leq \sum_k\frac{y^{2k}}{2^kk!} = e^{y^2/2}$, porque $(2k)! \geq 2^kk!$.
+
+*Chernoff.* Condicionando sucessivamente em $\mathcal F_{n-1}, \mathcal F_{n-2}, \dots$ e aplicando o lema a cada incremento, $\E e^{s(M_n - M_0)} \leq \exp(s^2\sum_kc_k^2/2)$. Pela desigualdade de Markov aplicada a $e^{s(M_n - M_0)}$, $\Prob(M_n - M_0 \geq \lambda) \leq \exp(-s\lambda + s^2\sum_kc_k^2/2)$ para todo $s > 0$; o mínimo em $s = \lambda/\sum_kc_k^2$ dá a cota. A versão bilateral aplica a mesma cota a $-M$.
+:::
+
+A desigualdade dá caudas **gaussianas** para martingais com incrementos limitados, sem nenhuma hipótese de independência. Aplicada ao martingal de Doob $\E[f(X_1, \dots, X_n) \mid X_1, \dots, X_k]$ de uma função de variáveis independentes que muda no máximo $c_k$ quando se altera a $k$-ésima coordenada, ela dá a **desigualdade de McDiarmid**, base de muitos resultados de concentração em estatística de alta dimensão e aprendizado de máquina (@sec-ecm-d08).
+
+## O teorema central do limite para martingais {#sec-est-d03-tcl}
+
+Os teoremas centrais do limite do @sec-est-m03 supõem independência. Em séries temporais, as variáveis que se somam — o escore de uma verossimilhança, o produto $x_tu_t$ de um regressor por um erro — raramente são independentes, mas frequentemente são **diferenças de martingal**: não previsíveis a partir do passado. Isso basta.
+
+Um **arranjo de diferenças de martingal** é uma família $\{X_{nj}, \mathcal F_{nj} : 1 \leq j \leq k_n, n \geq 1\}$ em que, para cada $n$, $\mathcal F_{n0} \subseteq \mathcal F_{n1} \subseteq \cdots$, $X_{nj}$ é $\mathcal F_{nj}$-mensurável, de quadrado integrável e $\E[X_{nj} \mid \mathcal F_{n,j-1}] = 0$.
+
+::: {#lem-est-d03-mcleish}
+## Expansão de McLeish
+Para todo $x$ real, $e^{ix} = (1 + ix)\exp\big(-\tfrac{x^2}{2} + r(x)\big)$, com $\abs{r(x)} \leq \abs x^3/3$.
+:::
+
+::: {.proof}
+Como $1 + ix$ tem parte real positiva, $\log(1 + ix)$ (ramo principal) é infinitamente diferenciável em $x$, e $r(x) = ix + x^2/2 - \log(1 + ix)$ satisfaz a identidade. Derivando, $r'(x) = i + x - i(1 + ix)^{-1}$, $r''(x) = 1 - (1 + ix)^{-2}$ e $r'''(x) = 2i(1 + ix)^{-3}$, com $r(0) = r'(0) = r''(0) = 0$ e $\abs{r'''(x)} = 2\abs{1 + ix}^{-3} \leq 2$. Pela fórmula de Taylor com resto integral, $r(x) = \int_0^x\frac{(x - s)^2}{2}r'''(s)\,\dd s$, e $\abs{r(x)} \leq \frac{\abs x^3}{6}\cdot 2$.
+:::
+
+::: {#thm-est-d03-tcl}
+## TCL para arranjos de diferenças de martingal (McLeish)
+Seja $\{X_{nj}, \mathcal F_{nj}\}$ um arranjo de diferenças de martingal tal que
+
+(i) $\E\big[\max_jX_{nj}^2\big]$ é limitado em $n$;
+(ii) $\max_j\abs{X_{nj}} \pto 0$;
+(iii) $\sum_jX_{nj}^2 \pto 1$.
+
+Então $S_n = \sum_{j=1}^{k_n}X_{nj} \dto \Normal(0, 1)$.
+:::
+
+::: {.proof}
+*Passo 1: truncamento.* Seja $J_n$ o menor $j$ com $\sum_{l \leq j}X_{nl}^2 > 2$ (ou $J_n = k_n$, se não houver), e $Z_{nj} = X_{nj}\ind{j \leq J_n}$. Como $\{j \leq J_n\} = \{\sum_{l \leq j-1}X_{nl}^2 \leq 2\} \in \mathcal F_{n,j-1}$, os $Z_{nj}$ formam um arranjo de diferenças de martingal. Além disso, $\Prob(Z_{nj} \neq X_{nj}\ \text{para algum}\ j) \leq \Prob(\sum_jX_{nj}^2 > 2) \to 0$ por (iii). Basta provar o resultado para $\sum_jZ_{nj}$ (@thm-est-m03-slutsky), e (ii) e (iii) continuam valendo para os $Z_{nj}$.
+
+*Passo 2: o produto $T_n$.* Fixe $t$ e seja $T_n = \prod_j(1 + itZ_{nj})$. Como $\abs{1 + iy}^2 = 1 + y^2 \leq e^{y^2}$ e $\sum_{j<J_n}Z_{nj}^2 \leq 2$,
+$$
+\abs{T_n} = \prod_j(1 + t^2Z_{nj}^2)^{1/2} \leq \exp\Big(\frac{t^2}{2}\sum_{j<J_n}Z_{nj}^2\Big)\big(1 + \abs t\abs{Z_{nJ_n}}\big) \leq e^{t^2}\big(1 + \abs t\max_j\abs{X_{nj}}\big),
+$$
+que, por (i), é limitado em $L^2$ uniformemente em $n$; logo $(T_n)$ é uniformemente integrável. Os produtos parciais $\prod_{j \leq m}(1 + itZ_{nj})$ têm a mesma cota, são $\mathcal F_{nm}$-mensuráveis e, multiplicados por $Z_{n,m+1} \in L^2$, integráveis; condicionando sucessivamente, $\E T_n = \E\big[\prod_{j<k_n}(1 + itZ_{nj})\,\E[1 + itZ_{nk_n} \mid \mathcal F_{n,k_n-1}]\big] = \cdots = 1$.
+
+*Passo 3: a expansão.* Pelo @lem-est-d03-mcleish, $e^{itS_n} = T_nW_n$, com $W_n = \exp\big(-\frac{t^2}{2}\sum_jZ_{nj}^2 + \sum_jr(tZ_{nj})\big)$, onde $S_n$ agora denota $\sum_jZ_{nj}$. Como $\abs{\sum_jr(tZ_{nj})} \leq \frac{\abs t^3}{3}\max_j\abs{Z_{nj}}\sum_jZ_{nj}^2 \pto 0$ por (ii) e (iii), $W_n \pto e^{-t^2/2}$. Escreva
+$$
+e^{itS_n} = e^{-t^2/2}T_n + T_n\big(W_n - e^{-t^2/2}\big).
+$$
+O segundo termo converge a zero em probabilidade ($T_n$ é limitado em probabilidade por ser limitado em $L^1$) e é uniformemente integrável, por ser dominado por $\abs{e^{itS_n}} + e^{-t^2/2}\abs{T_n} = 1 + e^{-t^2/2}\abs{T_n}$. Pelo @thm-est-m03-ui (aplicado às partes real e imaginária), sua esperança tende a zero. Logo $\E e^{itS_n} = e^{-t^2/2}\E T_n + o(1) \to e^{-t^2/2}$, e o @thm-est-m03-levy conclui.
+:::
+
+As hipóteses são naturais: (ii) diz que nenhuma parcela domina, como a condição de Lindeberg; (iii) diz que a **variação quadrática realizada** se estabiliza. É a soma dos quadrados observados que precisa convergir, e não as variâncias: é por isso que o resultado admite heterocedasticidade condicional. Para processos estacionários, a hipótese (iii) é uma lei dos grandes números, dada pelo teorema ergódico.
+
+::: {#cor-est-d03-billingsley}
+## TCL para diferenças de martingal estacionárias (Billingsley–Ibragimov)
+Seja $(X_t)$ estritamente estacionário e ergódico, com $\E[X_t \mid \mathcal F_{t-1}] = 0$ para $\mathcal F_t = \sigma(X_s : s \leq t)$ e $\E X_t^2 = \sigma^2 \in (0, \infty)$. Então $\frac{1}{\sqrt n}\sum_{t=1}^nX_t \dto \Normal(0, \sigma^2)$.
+:::
+
+::: {.proof}
+Aplique o @thm-est-d03-tcl a $X_{nt} = X_t/(\sigma\sqrt n)$, $t = 1, \dots, n$. Para (iii), $\frac{1}{n\sigma^2}\sum_tX_t^2 \to 1$ quase certamente pelo @thm-est-d02-birkhoff. Para (ii), pela estacionariedade e porque $\ind{\abs{X_1} > \varepsilon\sqrt n} \leq X_1^2/(\varepsilon^2n)$ nesse evento,
+$$
+\Prob\big(\max_{t \leq n}\abs{X_t} > \varepsilon\sigma\sqrt n\big) \leq n\,\Prob(\abs{X_1} > \varepsilon\sigma\sqrt n) \leq \frac{1}{\varepsilon^2\sigma^2}\E\big[X_1^2\ind{\abs{X_1} > \varepsilon\sigma\sqrt n}\big] \to 0 .
+$$
+Para (i), $\E\max_tX_{nt}^2 \leq \sum_t\E X_{nt}^2 = 1$.
+:::
+
+A variância limite é $\sigma^2 = \E X_t^2$, sem termos de autocovariância — diferenças de martingal são não correlacionadas. Duas aplicações centrais na econometria:
+
+- **Mínimos quadrados com erros que são diferenças de martingal.** Se $\E[u_t \mid x_t, \text{passado}] = 0$, então $x_tu_t$ é uma diferença de martingal, e, pelo @cor-est-d03-billingsley e por Cramér–Wold, $\frac{1}{\sqrt n}\sum_tx_tu_t \dto \Normal(0, \E[x_tx_t\T u_t^2])$: o estimador de MQO é assintoticamente normal com a variância "sanduíche" de White, que permite heterocedasticidade condicional mas **não** exige correção para autocorrelação (@sec-ecm-m02).
+- **Escore da verossimilhança.** O escore de uma verossimilhança condicional, avaliado no parâmetro verdadeiro, é uma diferença de martingal; o @cor-est-d03-billingsley dá a normalidade assintótica do estimador de máxima verossimilhança em séries temporais (@sec-ecm-m05).
+
+Para somas de processos estacionários quaisquer, cujos termos são correlacionados, a técnica é a **aproximação por martingais** (Gordin): sob condições de dependência fraca, $\sum_{t \leq n}X_t = M_n + R_n$, com $M$ um martingal com diferenças estacionárias e $R_n/\sqrt n \pto 0$, e o TCL vale com a variância de longo prazo $\omega^2$ do @sec-est-d02; admitimos esse resultado (@hall1980).
+
+## Pontes {#sec-est-d03-pontes}
+
+- **Movimento browniano e cálculo de Itô (@sec-est-d04).** O browniano é o martingal contínuo por excelência; a integral de Itô é o limite das transformadas de martingal, e a desigualdade $L^2$ de Doob dá a sua continuidade.
+- **Apreçamento de ativos (@sec-fin-m02, @sec-fin-m03, @sec-fin-d02).** O teorema fundamental: ausência de arbitragem equivale à existência de uma medida sob a qual os preços descontados são martingais.
+- **Consumo e expectativas racionais (@sec-mac-m04, @sec-mac-d09).** O consumo como martingal de @hall1978; testes de racionalidade de previsões (revisões imprevisíveis).
+- **Econometria de séries temporais (@sec-ecm-m02, @sec-ecm-m05, @sec-ecm-m06).** O TCL para diferenças de martingal é o que justifica a normalidade assintótica de MQO, máxima verossimilhança e GMM com dados dependentes.
+- **Cadeias de Markov (@sec-est-d01).** Se $Pf = f$, $f(X_n)$ é um martingal; a ruína do jogador e os tempos esperados saem da parada opcional.
+- **Inferência bayesiana (@sec-est-m06).** A média a posteriori é um martingal de Doob, e o @thm-est-d03-levy dá a consistência de Doob (@exr-est-d03-bayes).
+- **Previsibilidade de retornos (@sec-fin-m07).** A hipótese de martingal para preços e os testes de razão de variância da aplicação.
+
+## Interativo {#sec-est-d03-interativo}
+
+::: {.content-visible when-format="html"}
+**Ruína do jogador e parada opcional.** O jogador começa com 0, ganha $+1$ com probabilidade $p$ e perde $1$ com probabilidade $1 - p$ a cada rodada, e para quando atinge $b$ (meta) ou $-a$ (ruína). Simulamos 2 000 jogos; o gráfico mostra 30 trajetórias, e o texto compara as frequências com as fórmulas obtidas pela parada opcional — $\Prob(\text{meta}) = a/(a + b)$ e $\E T = ab$ no jogo justo; com $r = (1 - p)/p$, $\Prob(\text{meta}) = (1 - r^a)/(1 - r^{a+b})$ e, pela identidade de Wald, $\E T = \E S_T/(2p - 1)$.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof pD03 = controle("probabilidade de ganhar a rodada, p", [0.4, 0.6], {valor: 0.5, passo: 0.005, casas: 3})
+viewof aD03 = controle("capital inicial (distância até a ruína), a", [1, 30], {valor: 10, passo: 1, casas: 0})
+viewof bD03 = controle("meta (distância até a meta), b", [1, 30], {valor: 10, passo: 1, casas: 0})
+```
+
+```{ojs}
+//| echo: false
+md`Frequência da meta: **${fmtD03(jogosD03.meta, 3)}** (teórica ${fmtD03(teoD03.h, 3)}). Duração média: **${fmtD03(jogosD03.dur, 1)}** rodadas (teórica ${fmtD03(teoD03.dur, 1)}). Ganho médio E[S_T]: ${fmtD03(jogosD03.ganho, 2)} (teórico ${fmtD03(teoD03.h * bD03 - (1 - teoD03.h) * aD03, 2)}).`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 300, grid: true,
+  x: {label: "rodada"}, y: {label: "ganho acumulado S_n", domain: [-aD03 - 1, bD03 + 1]},
+  marks: [
+    Plot.ruleY([-aD03], {stroke: "#8C2F39", strokeWidth: 2}),
+    Plot.ruleY([bD03], {stroke: "#2E7D5B", strokeWidth: 2}),
+    Plot.line(jogosD03.trajs, {x: "n", y: "s", z: "k", stroke: "#2F5D8A", strokeOpacity: 0.45})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+fmtD03 = (v, c) => v.toFixed(c).replace(".", ",")
+geradorD03 = semente => {
+  let s = semente * 104729 + 7
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+teoD03 = {
+  const a = aD03, b = bD03, p = pD03
+  if (Math.abs(p - 0.5) < 1e-9) return {h: a / (a + b), dur: a * b}
+  const r = (1 - p) / p, h = (1 - Math.pow(r, a)) / (1 - Math.pow(r, a + b))
+  return {h, dur: (h * b - (1 - h) * a) / (2 * p - 1)}
+}
+jogosD03 = {
+  const r = geradorD03(5), trajs = []
+  let metas = 0, soma = 0, ganho = 0
+  for (let k = 0; k < 2000; k++) {
+    let s = 0, n = 0
+    if (k < 30) trajs.push({n: 0, s: 0, k})
+    while (s > -aD03 && s < bD03) {
+      s += r() < pD03 ? 1 : -1
+      n++
+      if (k < 30) trajs.push({n, s, k})
+    }
+    if (s === bD03) metas++
+    soma += n; ganho += s
+  }
+  return {meta: metas / 2000, dur: soma / 2000, ganho: ganho / 2000, trajs}
+}
+```
+:::
+
+**A urna de Pólya.** Começando com $r$ bolas vermelhas e $g$ verdes, a fração de vermelhas é um martingal limitado e, pelo @thm-est-d03-convergencia, converge — mas para um limite **aleatório**, cada urna para o seu. O limite tem distribuição Beta$(r, g)$ (@exr-est-d03-polya). O gráfico de cima mostra 40 urnas ao longo de 1 000 sorteios; o de baixo, o histograma do valor final em 2 000 urnas, com a densidade Beta.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof rD03 = controle("bolas vermelhas iniciais, r", [1, 10], {valor: 2, passo: 1, casas: 0})
+viewof gD03 = controle("bolas verdes iniciais, g", [1, 10], {valor: 3, passo: 1, casas: 0})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 260, grid: true,
+  x: {label: "sorteio", type: "log", domain: [1, 1000]}, y: {label: "fração de vermelhas", domain: [0, 1]},
+  marks: [Plot.line(urnasD03.trajs, {x: "n", y: "f", z: "k", stroke: "#8C2F39", strokeOpacity: 0.5, strokeWidth: 1})]
+})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 220, grid: true,
+  x: {label: "fração final de vermelhas", domain: [0, 1]}, y: {label: "densidade"},
+  marks: [
+    Plot.rectY(urnasD03.bins, {x1: "x1", x2: "x2", y: "y", fill: "#2F5D8A", fillOpacity: 0.5}),
+    Plot.line(d3.range(0.005, 1, 0.005).map(x => ({x, y: betaD03(x, rD03, gD03)})), {x: "x", y: "y", stroke: "#B7791F", strokeWidth: 2})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+urnasD03 = {
+  const r = geradorD03(9), trajs = [], finais = []
+  for (let k = 0; k < 2000; k++) {
+    let v = rD03, tot = rD03 + gD03
+    for (let n = 1; n <= 1000; n++) {
+      if (r() < v / tot) v++
+      tot++
+      if (k < 40 && (n < 20 || n % 10 === 0)) trajs.push({n, f: v / tot, k})
+    }
+    finais.push(v / tot)
+  }
+  const m = 25, cont = new Array(m).fill(0)
+  for (const f of finais) cont[Math.min(m - 1, Math.floor(f * m))]++
+  return {trajs, bins: cont.map((c, j) => ({x1: j / m, x2: (j + 1) / m, y: c * m / finais.length}))}
+}
+lgammaD03 = z => {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]
+  let x = z, y = z, tmp = x + 5.5
+  tmp -= (x + 0.5) * Math.log(tmp)
+  let ser = 1.000000000190015
+  for (const cj of c) ser += cj / ++y
+  return -tmp + Math.log(2.5066282746310005 * ser / x)
+}
+betaD03 = (x, a, b) => Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log(1 - x) + lgammaD03(a + b) - lgammaD03(a) - lgammaD03(b))
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — a ruína do jogador, com as probabilidades e durações dadas pela parada opcional, e a convergência da urna de Pólya para um limite aleatório com distribuição Beta — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-est-d03-laboratorio}
+
+### Parada opcional: quando funciona e quando falha
+
+O passeio simétrico parado em $T = \inf\{n : S_n = 1\}$ vale 1 quase certamente no limite, mas $\E S_{T \wedge N} = 0$ para todo $N$: a média é preservada por perdas raras e muito grandes nas trajetórias que ainda não chegaram a 1. Já para a saída de $\{-a, b\}$, a identidade de Wald vale.
+
+```{python}
+import numpy as np
+from scipy import stats
+
+rng = np.random.default_rng(4)
+rep, N = 4000, 4000
+passos = rng.choice([-1, 1], size=(rep, N)).astype(np.int32)
+S = passos.cumsum(axis=1)
+chegou = S >= 1
+T = np.where(chegou.any(axis=1), chegou.argmax(axis=1) + 1, N + 1)
+parado = np.where(T <= N, 1, S[:, -1])
+print(f"P(T <= {N}) = {(T <= N).mean():.4f}")
+print(f"media de S_min(T,N) = {parado.mean():+.3f} "
+      f"(erro padrao {parado.std() / np.sqrt(rep):.3f})")
+print(f"pior perda entre os que nao chegaram: {parado.min()}")
+
+a, b = 5, 8
+fora = (S <= -a) | (S >= b)
+T2 = fora.argmax(axis=1) + 1
+ST = S[np.arange(rep), T2 - 1]
+print(f"saida de (-{a}, {b}): P(meta) = {(ST == b).mean():.4f} "
+      f"(teorico {a / (a + b):.4f})")
+print(f"E[T] = {T2.mean():.2f} (teorico {a * b}); "
+      f"E[S_T^2] = {np.mean(ST ** 2.0):.2f}")
+```
+
+### Decomposição de Doob e a desigualdade de Kolmogorov
+
+Para o passeio simétrico, $S_n^2 = M_n + n$, com $M_n = S_n^2 - n$ martingal. Verificamos $\E M_n = 0$ e a desigualdade de Kolmogorov $\Prob(\max_{k \leq n}\abs{S_k} \geq \lambda) \leq n/\lambda^2$, comparada com a probabilidade para $\abs{S_n}$ apenas.
+
+```{python}
+n = 1000
+Sn = S[:, :n]
+M = Sn[:, -1].astype(float) ** 2 - n
+print(f"E[S_n^2 - n] = {M.mean():+.2f} (erro padrao "
+      f"{M.std() / np.sqrt(rep):.2f})")
+for lam in [50, 70, 90]:
+    pmax = np.mean(np.abs(Sn).max(axis=1) >= lam)
+    pfim = np.mean(np.abs(Sn[:, -1]) >= lam)
+    print(f"lambda = {lam}: P(max|S_k| >= l) = {pmax:.4f}, "
+          f"P(|S_n| >= l) = {pfim:.4f}, cota {n / lam ** 2:.4f}")
+```
+
+### A razão de verossimilhanças: convergência sem convergência de médias
+
+Sob $p = \Normal(0, 1)$, a razão $L_n$ contra $q = \Normal(0{,}3; 1)$ é um martingal com média 1, mas converge a zero. A desigualdade de Ville — a desigualdade maximal para o supermartingal não negativo $L_n$ — diz que $\Prob(\sup_nL_n \geq 1/\alpha) \leq \alpha$: rejeitar $p$ assim que $L_n$ passar de 20 é um teste sequencial de tamanho no máximo 5%, por mais que se olhe para os dados.
+
+```{python}
+rep_l, n_l, d = 20_000, 400, 0.3
+X = rng.standard_normal((rep_l, n_l))
+logL = np.cumsum(d * X - d ** 2 / 2, axis=1)
+L = np.exp(logL)
+for k in [10, 100, 400]:
+    print(f"n = {k:>3}: media de L_n {L[:, k - 1].mean():.3f}; "
+          f"mediana {np.median(L[:, k - 1]):.4f}; "
+          f"P(L_n > 1) {np.mean(L[:, k - 1] > 1):.3f}")
+print(f"P(max L_n >= 20) = {np.mean(L.max(axis=1) >= 20):.4f} "
+      "(cota de Ville: 0,05)")
+```
+
+### O TCL para diferenças de martingal com heterocedasticidade condicional
+
+Um processo ARCH(1), $u_t = \sigma_tz_t$ com $\sigma_t^2 = \omega + \alpha u_{t-1}^2$, é uma diferença de martingal: não correlacionado, mas com volatilidade previsível. A média $\sqrt n\,\bar u$ é aproximadamente normal com variância $\E u_t^2$, como diz o @cor-est-d03-billingsley. Mas a autocorrelação amostral $\sqrt n\hat\rho(1)$ **não** tem variância 1, como teria com dados iid: sua variância é $\E[u_t^2u_{t-1}^2]/(\E u_t^2)^2 > 1$, porque $u_tu_{t-1}$ é uma diferença de martingal com essa variância. As bandas usuais de $\pm 1{,}96/\sqrt n$ para autocorrelações são estreitas demais.
+
+```{python}
+def arch(n, rep, omega, alfa, rng):
+    u = np.zeros((rep, n))
+    s2 = np.full(rep, omega / (1 - alfa))
+    for t in range(n):
+        u[:, t] = np.sqrt(s2) * rng.standard_normal(rep)
+        s2 = omega + alfa * u[:, t] ** 2
+    return u
+
+
+omega, alfa = 0.7, 0.3
+u = arch(2000, 5000, omega, alfa, rng)
+var_u = omega / (1 - alfa)
+m4 = 3 * omega ** 2 * (1 + alfa) / ((1 - alfa) * (1 - 3 * alfa ** 2))
+delta_teo = (omega * var_u + alfa * m4) / var_u ** 2
+z = np.sqrt(u.shape[1]) * u.mean(axis=1) / np.sqrt(var_u)
+print(f"sqrt(n) media / dp: variancia {z.var():.3f}; "
+      f"curtose {stats.kurtosis(z):+.3f}")
+uc = u - u.mean(axis=1, keepdims=True)
+rho1 = (uc[:, 1:] * uc[:, :-1]).sum(1) / (uc ** 2).sum(1)
+delta = np.mean(u[:, 1:] ** 2 * u[:, :-1] ** 2) / np.mean(u ** 2) ** 2
+print(f"Var(sqrt(n) rho_1) = {u.shape[1] * rho1.var():.3f}; "
+      f"delta(1) estimado {delta:.3f}, teorico {delta_teo:.3f}")
+print("(com dados iid, seria 1)")
+```
+
+### A cota de Azuma
+
+Para o passeio simétrico, $c_k = 1$ e a cota é $\Prob(S_n \geq \lambda) \leq e^{-\lambda^2/(2n)}$ — a mesma forma da cauda normal, sem a constante.
+
+```{python}
+n = 400
+Sfim = S[:, n - 1]
+for lam in [20, 40, 60]:
+    print(f"lambda = {lam}: P(S_n >= l) = {np.mean(Sfim >= lam):.5f}; "
+          f"Azuma {np.exp(-lam ** 2 / (2 * n)):.5f}; "
+          f"normal {stats.norm.sf(lam / np.sqrt(n)):.5f}")
+```
+
+## Aplicação: o câmbio é um martingal? {#sec-est-d03-aplicacao}
+
+Se o mercado de câmbio incorpora toda a informação disponível, a variação do logaritmo da taxa de câmbio deveria ser (aproximadamente) imprevisível — uma diferença de martingal, a menos de um pequeno termo de deriva ligado ao diferencial de juros. Testamos duas implicações com a taxa PTAX diária do dólar (SGS 1) desde a adoção do câmbio flutuante, em 1999. Primeiro, as autocorrelações dos retornos diários $r_t = 100\,\Delta\log S_t$ devem ser nulas; a teoria deste capítulo diz que, sob a hipótese de martingal com heterocedasticidade condicional, $\sqrt n\hat\rho(j)$ é aproximadamente normal com variância $\delta(j) = \E[u_t^2u_{t-j}^2]/\sigma^4$, e não 1. Segundo, a **razão de variâncias** de @lo1988,
+$$
+\mathrm{RV}(q) = \frac{\Var(r_t + \dots + r_{t-q+1})}{q\Var(r_t)} \approx 1 + 2\sum_{j=1}^{q-1}\Big(1 - \frac jq\Big)\hat\rho(j),
+$$
+deve ser próxima de 1; sua estatística robusta é $z^*(q) = \sqrt n\,(\mathrm{RV}(q) - 1)/\sqrt{\hat\theta(q)}$, com $\hat\theta(q) = \sum_{j<q}[2(1 - j/q)]^2\hat\delta(j)$, aproximadamente normal padrão sob a hipótese nula. Por fim, se os retornos são diferenças de martingal mas não independentes, seus **quadrados** devem ser autocorrelacionados (aglomeração de volatilidade).
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+try:
+    cambio = dados.sgs("cambio", inicio="1999-07-01")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    r = 100 * np.log(cambio).diff().dropna().to_numpy()
+    n = len(r)
+    e = r - r.mean()
+    s2 = np.mean(e ** 2)
+    J = 20
+    rho = np.array([np.sum(e[j:] * e[:-j]) / np.sum(e ** 2)
+                    for j in range(1, J + 1)])
+    delta = np.array([np.mean(e[j:] ** 2 * e[:-j] ** 2) / s2 ** 2
+                      for j in range(1, J + 1)])
+    e2 = e ** 2 - s2
+    rho_q = np.array([np.sum(e2[j:] * e2[:-j]) / np.sum(e2 ** 2)
+                      for j in range(1, J + 1)])
+
+    def razao_var(q):
+        pesos = 2 * (1 - np.arange(1, q) / q)
+        rv = 1 + pesos @ rho[:q - 1]
+        theta = (pesos ** 2) @ delta[:q - 1]
+        return rv, np.sqrt(n) * (rv - 1) / np.sqrt(theta)
+
+    tab = {q: razao_var(q) for q in [2, 5, 10, 20]}
+    print(f"{n} retornos diarios, de {cambio.index[1]:%d/%m/%Y} a "
+          f"{cambio.index[-1]:%d/%m/%Y}")
+    for q, (rv, zq) in tab.items():
+        print(f"q = {q:>2}: RV = {rv:.3f}; z* = {zq:+.2f}")
+    print(f"delta(j) medio (j = 1..20): {delta.mean():.2f}")
+
+    fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.4), sharey=True)
+    jj = np.arange(1, J + 1)
+    ax[0].bar(jj, rho, color=graficos.PALETA["azul"])
+    ax[0].plot(jj, 1.96 / np.sqrt(n) * np.ones(J), ":", color="black",
+               label="±1,96/√n (iid)")
+    ax[0].plot(jj, -1.96 / np.sqrt(n) * np.ones(J), ":", color="black")
+    ax[0].plot(jj, 1.96 * np.sqrt(delta / n), "--",
+               color=graficos.PALETA["vinho"], label="robusta (MDS)")
+    ax[0].plot(jj, -1.96 * np.sqrt(delta / n), "--",
+               color=graficos.PALETA["vinho"])
+    ax[0].set_title("retornos", fontsize=10, fontweight="bold")
+    ax[0].set_xlabel("defasagem (dias)")
+    ax[0].legend(frameon=False, fontsize=8)
+    ax[1].bar(jj, rho_q, color=graficos.PALETA["ambar"])
+    ax[1].axhline(1.96 / np.sqrt(n), ls=":", color="black")
+    ax[1].set_title("quadrados dos retornos", fontsize=10,
+                    fontweight="bold")
+    ax[1].set_xlabel("defasagem (dias)")
+    ax[0].set_ylabel("autocorrelação")
+    graficos.fonte(ax[0], "BCB, taxa PTAX de venda, série 1 do SGS.")
+    plt.tight_layout()
+    plt.show()
+
+    br = lambda v, c=2: f"{v:.{c}f}".replace(".", ",")
+    fora_iid = int(np.sum(np.abs(rho) > 1.96 / np.sqrt(n)))
+    fora_rob = int(np.sum(np.abs(rho) > 1.96 * np.sqrt(delta / n)))
+    zs = [abs(zq) for _, zq in tab.values()]
+    conclusao = ("nenhuma rejeita a hipótese de martingal a 5%"
+                 if max(zs) < 1.96 else
+                 "ao menos uma rejeita a hipótese de martingal a 5%")
+
+    def quantas(k):
+        if k == 0:
+            return "nenhuma ultrapassa"
+        return "uma ultrapassa" if k == 1 else f"{k} ultrapassam"
+
+    k_pos = int(np.sum(rho_q > 1.96 / np.sqrt(n)))
+    fecho = ("; os retornos parecem imprevisíveis, mas não "
+             "independentes." if k_pos >= 5 else ".")
+    resumo = (f"Entre as 20 primeiras autocorrelações dos retornos "
+              f"diários, {quantas(fora_iid)} as bandas que supõem "
+              f"independência e {quantas(fora_rob)} as bandas "
+              f"robustas: a variância de $\\sqrt n\\hat\\rho(j)$ é, em "
+              f"média, {br(delta.mean())} vezes a do caso iid. As "
+              f"razões de variâncias para 2, 5, 10 e 20 dias são "
+              + ", ".join(br(rv, 3) for rv, _ in tab.values())
+              + f", com estatísticas robustas entre "
+              f"{br(min(z for _, z in tab.values()))} e "
+              f"{br(max(z for _, z in tab.values()))}: {conclusao}. Já "
+              f"a autocorrelação de primeira ordem dos quadrados é "
+              f"{br(rho_q[0])}, e {k_pos} das 20 primeiras são "
+              f"significativamente positivas{fecho}")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+A combinação de retornos não correlacionados com quadrados fortemente autocorrelacionados é exatamente o que distingue uma diferença de martingal de uma sequência iid, e o motivo pelo qual a econometria financeira precisa do TCL deste capítulo e de erros padrão robustos (@sec-ecm-d06). A hipótese de martingal para o câmbio tem uma longa história empírica: desde Meese e Rogoff (1983), sabe-se que é difícil prever taxas de câmbio, fora da amostra, melhor que o passeio aleatório em horizontes curtos. Isso não quer dizer que o câmbio não responda a fundamentos — apenas que a resposta às notícias é rápida, e o que ainda não aconteceu não está nos preços.
+
+## Exercícios resolvidos {#sec-est-d03-exercicios}
+
+::: {#exr-est-d03-ruina}
+No passeio com $\Prob(\xi = 1) = p \neq 1/2$, mostre que $M_n = r^{S_n}$, com $r = (1 - p)/p$, é um martingal, e use-o para calcular a probabilidade de atingir $b$ antes de $-a$ a partir de 0.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\E[r^{\xi}] = pr + (1 - p)/r = (1 - p) + p = 1$, logo $M_n$ é produto de independentes com média 1 (@exm-est-d03-exemplos (b)). Para $T$ a saída de $\{-a, b\}$, $M_{T \wedge n}$ é limitado (entre $r^{-a}$ e $r^b$, ou vice-versa) e $T < \infty$; pelo @thm-est-d03-parada (b), $1 = \E M_T = h\,r^b + (1 - h)r^{-a}$, em que $h = \Prob(S_T = b)$. Logo $h = (1 - r^{-a})/(r^b - r^{-a}) = (1 - r^a)/(1 - r^{a+b})$ (multiplicando por $r^a$), a fórmula do @exr-est-d01-ruina com $i = a$ e $N = a + b$.
+:::
+
+::: {#exr-est-d03-dobro}
+(A estratégia de dobrar.) Num jogo justo de cara ou coroa, um jogador aposta 1; se perde, aposta 2; se perde de novo, 4; e assim por diante, parando na primeira vitória. Mostre que ele termina com ganho 1 quase certamente, mas que, se o seu crédito é limitado a $2^K - 1$, o ganho esperado é zero.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Seja $T$ a rodada da primeira vitória, geométrica com $\Prob(T = k) = 2^{-k}$ e finita quase certamente. Na vitória, depois de perder $1 + 2 + \dots + 2^{k-2} = 2^{k-1} - 1$, ele ganha $2^{k-1}$: o saldo é 1. A estratégia é uma transformada de martingal com $H_k = 2^{k-1}\ind{T \geq k}$, previsível mas não limitada, e $\E T < \infty$ — porém os incrementos não são limitados, e o @thm-est-d03-parada não se aplica. Com crédito $2^K - 1$, ele só consegue apostar $K$ vezes; o tempo de parada $T \wedge K$ é limitado, e pelo @thm-est-d03-parada-limitada o ganho esperado é zero: ganha 1 com probabilidade $1 - 2^{-K}$ e perde $2^K - 1$ com probabilidade $2^{-K}$. A estratégia troca uma alta probabilidade de ganho pequeno por uma pequena probabilidade de perda catastrófica — a estrutura de muitas estratégias de investimento que "vendem volatilidade".
+:::
+
+::: {#exr-est-d03-polya}
+Na urna de Pólya com $r = g = 1$, mostre que o número de bolas vermelhas depois de $n$ sorteios é uniforme em $\{1, \dots, n + 1\}$ e conclua que a fração limite é uniforme em $[0, 1]$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+A probabilidade de uma sequência específica com $k$ vermelhas e $n - k$ verdes é o produto das probabilidades sucessivas. Os numeradores das vermelhas são $1, 2, \dots, k$ e os das verdes $1, 2, \dots, n - k$ (em qualquer ordem), e os denominadores são $2, 3, \dots, n + 1$; logo a probabilidade é $k!(n - k)!/(n + 1)!$, independente da ordem. Somando sobre as $\binom nk$ ordens, $\Prob(k \text{ vermelhas sorteadas}) = 1/(n + 1)$ para $k = 0, \dots, n$: o número de vermelhas na urna, $k + 1$, é uniforme em $\{1, \dots, n + 1\}$. A fração $(k + 1)/(n + 2)$ converge quase certamente (@thm-est-d03-convergencia) e, em distribuição, para a uniforme; logo o limite é uniforme em $[0, 1]$. Com $r$ e $g$ gerais, o mesmo cálculo dá a Beta$(r, g)$ do interativo.
+:::
+
+::: {#exr-est-d03-bayes}
+(Consistência de Doob.) Seja $\theta$ um parâmetro com distribuição a priori $\Pi$, $\E\abs\theta < \infty$, e $X_1, X_2, \dots$ iid dado $\theta$. Mostre que $\hat\theta_n = \E[\theta \mid X_1, \dots, X_n]$ é um martingal e que $\hat\theta_n \to \theta$ quase certamente se $\theta$ é função mensurável da sequência inteira $(X_1, X_2, \dots)$ — por exemplo, se $\theta = \E[X_1 \mid \theta]$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\hat\theta_n$ é o martingal de Doob de $\theta$ na filtração $\mathcal F_n = \sigma(X_1, \dots, X_n)$ (@exm-est-d03-exemplos (d)). Pelo @thm-est-d03-levy, $\hat\theta_n \to \E[\theta \mid \mathcal F_\infty]$ quase certamente, e se $\theta$ é $\mathcal F_\infty$-mensurável o limite é $\theta$. No exemplo, pela lei forte aplicada condicionalmente a $\theta$, $\bar X_n \to \E[X_1 \mid \theta] = \theta$ quase certamente, de modo que $\theta = \lim\bar X_n$ é $\mathcal F_\infty$-mensurável. A conclusão vale para quase todo $\theta$ segundo a priori: um resultado de consistência que não exige nenhuma condição de regularidade, ao preço de valer "quase certamente sob $\Pi$", e não para cada valor fixo do parâmetro (@sec-est-m06).
+:::
+
+::: {#exr-est-d03-series}
+Sejam $\xi_1, \xi_2, \dots$ independentes com média zero e $\sum_k\Var\xi_k < \infty$. Mostre que $\sum_k\xi_k$ converge quase certamente. Aplique à série harmônica com sinais aleatórios, $\sum_k\varepsilon_k/k$ com $\varepsilon_k = \pm 1$ equiprováveis.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$S_n = \sum_{k \leq n}\xi_k$ é um martingal com $\E S_n^2 = \sum_{k \leq n}\Var\xi_k \leq \sum_k\Var\xi_k < \infty$; logo $\E\abs{S_n} \leq (\E S_n^2)^{1/2}$ é limitado, e o @thm-est-d03-convergencia dá a convergência quase certa (e, pela desigualdade $L^2$ de Doob e convergência dominada, também em $L^2$). Para a série harmônica aleatória, $\sum_k\Var(\varepsilon_k/k) = \sum_k1/k^2 = \pi^2/6 < \infty$: ela converge quase certamente, embora $\sum_k1/k$ divirja — os cancelamentos aleatórios bastam. Pela lei 0–1 de Kolmogorov, já se sabia que a probabilidade de convergência era 0 ou 1.
+:::
+
+::: {#exr-est-d03-hall}
+Um consumidor maximiza $\E_0\sum_t\beta^tu(c_t)$ com utilidade quadrática $u(c) = -\frac12(\bar c - c)^2$, podendo poupar e tomar emprestado à taxa $r$ com $\beta(1 + r) = 1$. Mostre que o consumo é um martingal e derive uma implicação testável.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+A equação de Euler (@sec-mic-g04) é $u'(c_t) = \beta(1 + r)\E_t[u'(c_{t+1})]$; com $\beta(1 + r) = 1$ e $u'(c) = \bar c - c$ linear, $\bar c - c_t = \bar c - \E_t[c_{t+1}]$, isto é, $\E_t[c_{t+1}] = c_t$. Logo $\Delta c_{t+1} = c_{t+1} - c_t$ é uma diferença de martingal na informação do consumidor, e nenhuma variável conhecida em $t$ — renda passada, juros, riqueza — deveria prever $\Delta c_{t+1}$. O teste de @hall1978 regride $\Delta c_{t+1}$ em variáveis defasadas; pelo @cor-est-d03-billingsley, sob a hipótese nula os coeficientes são assintoticamente normais com média zero. A rejeição frequente da hipótese — o consumo responde a variações previsíveis da renda — é a "sensibilidade excessiva" que motivou modelos com restrições de liquidez (@sec-mac-m04).
+:::
+
+::: {#exr-est-d03-lundberg}
+Seja $S_n = \xi_1 + \dots + \xi_n$, com $\xi_k$ iid, $\E\xi_1 < 0$ e $\varphi(\theta) = \E e^{\theta\xi_1}$ finita, e suponha que existe $\theta^* > 0$ com $\varphi(\theta^*) = 1$. Mostre que $\Prob(\sup_nS_n \geq b) \leq e^{-\theta^*b}$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pelo @exm-est-d03-exemplos (c), $M_n = e^{\theta^*S_n}$ é um martingal não negativo, com $M_0 = 1$. Pela desigualdade maximal (@thm-est-d03-maximal), $\Prob(\max_{k \leq n}M_k \geq e^{\theta^*b}) \leq e^{-\theta^*b}\E M_n = e^{-\theta^*b}$, e $\{\max_{k \leq n}S_k \geq b\} = \{\max_{k \leq n}M_k \geq e^{\theta^*b}\}$. Fazendo $n \to \infty$ (continuidade da probabilidade), $\Prob(\sup_nS_n \geq b) \leq e^{-\theta^*b}$. É a **desigualdade de Lundberg** da teoria do risco: se $S_n$ é a perda acumulada de uma seguradora (sinistros menos prêmios, com média negativa), a probabilidade de a perda acumulada algum dia superar o capital $b$ cai exponencialmente com $b$, à taxa $\theta^*$ — o coeficiente de ajuste.
+:::
+
+## Flashcards {#sec-est-d03-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um tempo de parada?
+$T$ com $\{T \leq n\} \in \mathcal F_n$ para todo $n$: a decisão de parar só usa a informação disponível. $\mathcal F_T = \{A : A \cap \{T \leq n\} \in \mathcal F_n\ \forall n\}$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um martingal, e o que significam sub e supermartingal?
+$M$ adaptado, integrável, com $\E[M_{n+1} \mid \mathcal F_n] = M_n$ (jogo justo); sub: $\geq$ (favorável); super: $\leq$ (desfavorável). Funções convexas de martingais são submartingais.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a decomposição de Doob?
+Todo processo adaptado e integrável é $X_n = X_0 + M_n + A_n$, com $M$ martingal e $A$ previsível, $A_n = \sum_{k \leq n}\E[\Delta X_k \mid \mathcal F_{k-1}]$; única; $X$ sub $\iff A$ crescente.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que não se vence um jogo justo?
+Se $X$ é martingal e $H$ é previsível e limitado, o ganho $(H \cdot X)_n = \sum H_k\Delta X_k$ é martingal; em particular, o processo parado $X_{T \wedge n}$ é martingal.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando vale $\E X_T = \E X_0$ para um martingal?
+Se $T$ é limitado; ou se o processo parado é limitado; ou se $\E T < \infty$ e os incrementos são limitados. Contraexemplo: passeio simétrico até $+1$ ($\E T = \infty$).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que dizem as identidades de Wald?
+$\xi$ iid com média $\mu$ e $T$ tempo de parada com $\E T < \infty$: $\E S_T = \mu\E T$; com $\mu = 0$ e variância $\sigma^2$: $\E S_T^2 = \sigma^2\E T$. Ruína simétrica: $\Prob(b) = a/(a + b)$, $\E T = ab$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que dizem as desigualdades de Doob?
+Submartingal não negativo: $\lambda\Prob(\max_{k \leq n}X_k \geq \lambda) \leq \E X_n$; e $\norm{\max_{k \leq n}X_k}_p \leq \frac{p}{p-1}\norm{X_n}_p$. Para martingal: $\E\max M_k^2 \leq 4\E M_n^2$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a ideia da prova do teorema de convergência?
+Lema dos cruzamentos: $(b - a)\E U_n[a, b] \leq \E(X_n - a)^+$. Se $\sup\E X_n^+ < \infty$, há finitos cruzamentos de todo $[a, b]$ racional, logo não há oscilação: $X_n$ converge q.c.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Um martingal que converge quase certamente preserva a esperança no limite?
+Não necessariamente: a razão de verossimilhanças tem $\E L_n = 1$ e $L_n \to 0$ q.c. Precisa-se de integrabilidade uniforme, que equivale a convergência em $L^1$ e a $M_n = \E[M_\infty \mid \mathcal F_n]$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema do martingal de Lévy, e qual a consequência para eventos caudais?
+$\E[Y \mid \mathcal F_n] \to \E[Y \mid \mathcal F_\infty]$ q.c. e em $L^1$. Consequência: $\Prob(A \mid \mathcal F_n) \to \mathbf 1_A$ e a lei 0–1 de Kolmogorov (eventos caudais de independentes têm probabilidade 0 ou 1).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a desigualdade de Azuma–Hoeffding?
+Martingal com $\abs{\Delta M_k} \leq c_k$: $\Prob(M_n - M_0 \geq \lambda) \leq \exp(-\lambda^2/(2\sum c_k^2))$ — caudas gaussianas sem independência.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as hipóteses do TCL de McLeish para arranjos de diferenças de martingal?
+$\E\max_jX_{nj}^2$ limitado; $\max_j\abs{X_{nj}} \pto 0$; $\sum_jX_{nj}^2 \pto 1$ (variação quadrática realizada converge). Então $\sum_jX_{nj} \dto \Normal(0, 1)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o TCL de Billingsley–Ibragimov, e por que importa em econometria?
+Diferenças de martingal estacionárias e ergódicas com $\E X_t^2 = \sigma^2$: $n^{-1/2}\sum X_t \dto \Normal(0, \sigma^2)$. Justifica MQO, MV e GMM com dados dependentes e heterocedasticidade condicional, sem correção para autocorrelação.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que as bandas $\pm 1{,}96/\sqrt n$ para autocorrelações de retornos são estreitas demais?
+Sob a hipótese de martingal com volatilidade variável, $\sqrt n\hat\rho(j)$ tem variância $\E[u_t^2u_{t-j}^2]/\sigma^4 > 1$; as bandas robustas usam essa variância.
+:::
+
+## Ficha-resumo {#sec-est-d03-ficha}
+
+::: {.ficha-resumo}
+**Filtrações e parada.** $\mathcal F_n$ crescente; adaptado, previsível. $T$ tempo de parada: $\{T \leq n\} \in \mathcal F_n$; $\mathcal F_T$; $S \leq T \Rightarrow \mathcal F_S \subseteq \mathcal F_T$; $X_{T \wedge n}$ adaptado.
+
+**Martingais.** $\E[M_{n+1} \mid \mathcal F_n] = M_n$ (sub $\geq$, super $\leq$). Exemplos: somas, produtos de média 1, razão de verossimilhanças, exponencial $e^{\theta S_n}/\varphi^n$, Doob $\E[Y \mid \mathcal F_n]$, Pólya. Convexa de martingal é sub. Doob: $X = X_0 + M + A$, $A$ previsível; $\langle M\rangle_n = \sum\E[\Delta M_k^2 \mid \mathcal F_{k-1}]$.
+
+**Parada opcional.** $(H \cdot X)$ martingal para $H$ previsível limitado; $X^T$ martingal. $S \leq T \leq N$: $\E[X_T \mid \mathcal F_S] = X_S$. $T < \infty$: vale se $X^T$ limitado ou ($\E T < \infty$ e $\abs{\Delta X} \leq c$). Wald: $\E S_T = \mu\E T$, $\E S_T^2 = \sigma^2\E T$. Ruína: $a/(a + b)$, $\E T = ab$; $r^{S_n}$ no caso assimétrico.
+
+**Desigualdades.** Doob: $\lambda\Prob(X^*_n \geq \lambda) \leq \E[X_n; X_n^* \geq \lambda]$; $L^p$: $\norm{X^*_n}_p \leq \frac{p}{p-1}\norm{X_n}_p$. Kolmogorov. Azuma: $\exp(-\lambda^2/2\sum c_k^2)$ (Hoeffding: $\cosh y \leq e^{y^2/2}$).
+
+**Convergência.** Cruzamentos: $(b - a)\E U_n \leq \E(X_n - a)^+$. $\sup\E X_n^+ < \infty \Rightarrow$ converge q.c.; supermartingal $\geq 0$ converge. UI $\iff L^1 \iff M_n = \E[M_\infty \mid \mathcal F_n] \iff M_n = \E[Y \mid \mathcal F_n]$. Lévy: $\E[Y \mid \mathcal F_n] \to \E[Y \mid \mathcal F_\infty]$; leis 0–1. Contraexemplo: $L_n \to 0$, $\E L_n = 1$.
+
+**TCL.** Arranjo de diferenças de martingal com $\E\max X_{nj}^2$ limitado, $\max\abs{X_{nj}} \pto 0$, $\sum X_{nj}^2 \pto 1$ $\Rightarrow \Normal(0, 1)$ (McLeish: $e^{ix} = (1 + ix)e^{-x^2/2 + r(x)}$, $\abs r \leq \abs x^3/3$; truncar, $\E\prod(1 + itZ) = 1$). Estacionário ergódico: $n^{-1/2}\sum X_t \dto \Normal(0, \E X_t^2)$. MQO com $x_tu_t$ MDS: sanduíche de White. Gordin: aproximação por martingais, variância de longo prazo.
+:::
+
+## Notas bibliográficas {#sec-est-d03-notas}
+
+@williams1991 é a introdução mais elegante aos martingais em tempo discreto, com a interpretação de jogos, o lema dos cruzamentos e a parada opcional; a segunda metade do livro é inteiramente dedicada a eles. @durrett2019 traz o tratamento completo, incluindo martingais reversos, a parada opcional geral e o TCL para martingais. @shreve2004 (volume I) apresenta os martingais em tempo discreto como ferramenta de apreçamento no modelo binomial — a ponte natural para o @sec-est-d04 e para as finanças. @hall1980 é a referência para os teoremas-limite de martingais, inclusive as versões de McLeish, a aproximação de Gordin e as aplicações estatísticas; a prova do TCL seguida aqui é a de @mcleish1974. O conceito de martingal e as desigualdades e teoremas de convergência são de Doob (1953), sistematizando ideias de Lévy e de Ville; a aplicação ao consumo é de @hall1978, e o teste de razão de variâncias, de @lo1988.
