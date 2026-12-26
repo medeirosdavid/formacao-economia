@@ -903,7 +903,21 @@ if disponivel:
     y_est = y.loc[:"2019Q4"]
     mod = sm.tsa.MarkovRegression(y_est.to_numpy(), k_regimes=2,
                                   switching_variance=True)
-    res = mod.fit(search_reps=30, disp=False)
+
+    def ajusta(modelo):
+        # a busca de valores iniciais e aleatoria: fixamos a semente
+        # e, se o EM falhar numericamente, tentamos outra
+        for semente in range(10):
+            np.random.seed(semente)
+            try:
+                r = modelo.fit(search_reps=30, disp=False)
+            except (np.linalg.LinAlgError, ValueError):
+                continue
+            if np.all(np.isfinite(r.params)):
+                return r
+        return modelo.fit(disp=False)
+
+    res = ajusta(mod)
     par = dict(zip(mod.param_names, res.params))
     medias = np.array([par["const[0]"], par["const[1]"]])
     rec = int(np.argmin(medias))
