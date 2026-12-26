@@ -147,12 +147,14 @@ partes:
         titulo: "Conjuntos convexos e separação"
         nivel: M
         prereq: [MAT-M10]
+        status: rascunho
         leituras: [rockafellar1970, boyd2004, ok2007]
         topicos: ["Variedades afins e hiperplanos", "Conjuntos convexos e operações", "Envoltória convexa e o teorema de Carathéodory", "Cones", "Interior relativo", "Projeção sobre convexos fechados", "Teoremas de separação e hiperplanos suporte", "Teoremas de alternativa: Farkas e Gordan", "Aplicações: não-arbitragem e teoremas do bem-estar"]
       - id: MAT-M09
         titulo: "Funções convexas e subdiferencial"
         nivel: M
         prereq: [MAT-M08, MAT-G06]
+        status: rascunho
         leituras: [rockafellar1970, boyd2004, sundaram1996]
         topicos: ["Funções a valores estendidos e epígrafo", "Desigualdade de Jensen", "Operações que preservam convexidade", "Continuidade e Lipschitz local", "Critérios de primeira e segunda ordem", "Quase-concavidade e quase-convexidade", "Derivada direcional e subgradientes", "Regra da soma, cone normal e condições de otimalidade"]
       - id: MAT-M03

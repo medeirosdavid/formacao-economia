@@ -2,29 +2,722 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M09`
+[Mestrado]{.nivel .nivel-M} · [rascunho]{.status} · `MAT-M09`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mat-m08 (*Conjuntos convexos e separação*); @sec-mat-g06 (*Cálculo em várias variáveis*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Conjuntos convexos e separação* (MAT-M08); @sec-mat-g06 (*Cálculo em várias variáveis*)
-:::
 
 **Leituras principais:** @rockafellar1970, @boyd2004, @sundaram1996
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mat-m09-motivacao}
 
-1. Funções a valores estendidos e epígrafo
-2. Desigualdade de Jensen
-3. Operações que preservam convexidade
-4. Continuidade e Lipschitz local
-5. Critérios de primeira e segunda ordem
-6. Quase-concavidade e quase-convexidade
-7. Derivada direcional e subgradientes
-8. Regra da soma, cone normal e condições de otimalidade
+Funções convexas e côncavas são o ambiente natural da otimização: para elas, toda condição de primeira ordem é suficiente, todo mínimo local é global e o conjunto de minimizadores é convexo. Em economia, a concavidade de utilidades e funções de produção expressa rendimentos decrescentes e aversão ao risco; a convexidade de funções de custo, lucro e dispêndio é uma consequência da otimização, não uma hipótese; e a quase-concavidade das preferências é exatamente a convexidade dos conjuntos de cestas "pelo menos tão boas", de que os teoremas de separação do @sec-mat-m08 precisam.
+
+Muitas funções relevantes não são diferenciáveis: o valor absoluto e a perda de mínimos desvios absolutos (regressão quantílica), a penalidade do LASSO, o máximo de funções lineares (a função lucro de uma tecnologia linear, a função valor de um problema de programação linear), a função de custo com quebra num nível de capacidade. O **subdiferencial** substitui o gradiente: em cada ponto interior, uma função convexa tem um conjunto não vazio de "inclinações de apoio", e as condições de otimalidade se escrevem como inclusões, $\vb 0 \in \partial f(\vb x^*)$.
+
+O capítulo desenvolve:
+
+1. funções convexas a valores estendidos, epígrafo e a desigualdade de Jensen;
+2. operações que preservam a convexidade;
+3. continuidade e lipschitzianidade local;
+4. critérios de primeira e de segunda ordem e convexidade forte;
+5. quase-concavidade e quase-convexidade;
+6. derivadas direcionais, subgradientes e o subdiferencial;
+7. a regra da soma, o cone normal e as condições de otimalidade.
+
+## Funções convexas e epígrafo {#sec-mat-m09-convexas}
+
+É conveniente admitir o valor $+\infty$: uma restrição $\vb x \in C$ pode ser incorporada ao objetivo definindo $f = +\infty$ fora de $C$.
+
+::: {#def-mat-m09-convexa}
+## Função convexa a valores estendidos
+Seja $f: \R^n \to \R \cup \{+\infty\}$. O **domínio efetivo** é $\operatorname{dom}f = \{\vb x : f(\vb x) < \infty\}$, e o **epígrafo** é $\operatorname{epi}f = \{(\vb x, t) \in \R^n \times \R : f(\vb x) \leq t\}$. A função $f$ é **convexa** se
+$$
+f(\lambda\vb x + (1 - \lambda)\vb y) \leq \lambda f(\vb x) + (1 - \lambda)f(\vb y) \qquad\text{para todos } \vb x, \vb y \text{ e } \lambda \in [0, 1],
+$$
+com as convenções $\infty + a = \infty$ e $0 \cdot \infty = 0$; é **própria** se $\operatorname{dom}f \neq \varnothing$. É **estritamente convexa** se a desigualdade é estrita para $\vb x \neq \vb y$ em $\operatorname{dom}f$ e $\lambda \in (0, 1)$; e $f$ é (estritamente) **côncava** se $-f$ é (estritamente) convexa. A **função indicadora** de $C \subseteq \R^n$ é $\delta_C(\vb x) = 0$ se $\vb x \in C$ e $+\infty$ caso contrário.
 :::
+
+Uma função real definida num convexo $C$ é convexa no sentido da @def-mat-g07-concava (com $-f$) se, e somente se, sua extensão por $+\infty$ fora de $C$ é convexa; e $\delta_C$ é convexa se, e somente se, $C$ é convexo.
+
+::: {#prp-mat-m09-epigrafo}
+## Convexidade e epígrafo
+$f$ é convexa se, e somente se, $\operatorname{epi}f$ é um conjunto convexo. Se $f$ é convexa, seus **conjuntos de subnível** $\{\vb x : f(\vb x) \leq \alpha\}$ são convexos, e $\operatorname{dom}f$ é convexo.
+:::
+
+::: {.proof}
+Se $f$ é convexa e $(\vb x, s), (\vb y, t) \in \operatorname{epi}f$, então $f(\lambda\vb x + (1 - \lambda)\vb y) \leq \lambda f(\vb x) + (1 - \lambda)f(\vb y) \leq \lambda s + (1 - \lambda)t$, e o ponto $\lambda(\vb x, s) + (1 - \lambda)(\vb y, t)$ está no epígrafo. Reciprocamente, se o epígrafo é convexo e $\vb x, \vb y \in \operatorname{dom}f$ (fora do domínio a desigualdade é trivial), os pontos $(\vb x, f(\vb x))$ e $(\vb y, f(\vb y))$ estão no epígrafo, e a combinação convexa também, o que é a desigualdade de convexidade. Os conjuntos de subnível são as projeções em $\R^n$ das interseções de $\operatorname{epi}f$ com os semiespaços $\{t \leq \alpha\}$; o domínio é a projeção do epígrafo — projeções de convexos são convexas (@prp-mat-m08-operacoes).
+:::
+
+A recíproca da segunda afirmação é falsa: $f(x) = \sqrt{\abs x}$ tem subníveis convexos (intervalos) sem ser convexa. As funções com subníveis convexos são as **quase-convexas** (@sec-mat-m09-quase).
+
+::: {#thm-mat-m09-jensen}
+## Desigualdade de Jensen (forma finita)
+Se $f$ é convexa, $\vb x_1, \dots, \vb x_m \in \R^n$ e $\lambda_i \geq 0$ com $\sum_i\lambda_i = 1$, então $f(\sum_i\lambda_i\vb x_i) \leq \sum_i\lambda_if(\vb x_i)$.
+:::
+
+::: {.proof}
+Os pontos $(\vb x_i, f(\vb x_i))$ estão no epígrafo, que é convexo; pela @prp-mat-m08-combinacoes, a combinação convexa $(\sum_i\lambda_i\vb x_i, \sum_i\lambda_if(\vb x_i))$ também está, o que é a desigualdade. (Se algum $f(\vb x_i) = \infty$ com $\lambda_i > 0$, não há o que provar.)
+:::
+
+A versão probabilística, $f(\E\vb X) \leq \E f(\vb X)$, segue da existência de subgradientes (@cor-mat-m09-jensen) e generaliza o @thm-est-g03-jensen, que exigia diferenciabilidade.
+
+## Operações que preservam a convexidade {#sec-mat-m09-operacoes}
+
+Na prática, a convexidade raramente é verificada pela definição; ela se demonstra combinando funções convexas conhecidas por operações que a preservam.
+
+::: {#prp-mat-m09-operacoes}
+## Operações que preservam a convexidade
+(a) **Combinações não negativas:** se $f_1, \dots, f_m$ são convexas e $\alpha_i \geq 0$, $\sum_i\alpha_if_i$ é convexa.
+(b) **Supremo pontual:** se $f_\theta$ é convexa para cada $\theta$ num conjunto qualquer $\Theta$, então $f = \sup_\theta f_\theta$ é convexa.
+(c) **Composição com afim:** se $f$ é convexa, $\vb x \mapsto f(\vb A\vb x + \vb b)$ é convexa.
+(d) **Composição monótona:** se $g: \R^n \to \R$ é convexa e $h: \R \to \R$ é convexa e não decrescente, $h \circ g$ é convexa.
+(e) **Minimização parcial:** se $F(\vb x, \vb y)$ é conjuntamente convexa e $\phi(\vb x) = \inf_{\vb y}F(\vb x, \vb y) > -\infty$ para todo $\vb x$, então $\phi$ é convexa.
+:::
+
+::: {.proof}
+(a) é imediato. Para (b), $\operatorname{epi}f = \bigcap_\theta\operatorname{epi}f_\theta$, uma interseção de convexos. (c) segue de que $\vb x \mapsto \vb A\vb x + \vb b$ preserva combinações convexas. Para (d), $h(g(\lambda\vb x + (1 - \lambda)\vb y)) \leq h(\lambda g(\vb x) + (1 - \lambda)g(\vb y)) \leq \lambda h(g(\vb x)) + (1 - \lambda)h(g(\vb y))$, usando a monotonicidade de $h$ e depois sua convexidade. Para (e), dados $\vb x_1, \vb x_2$ e $\varepsilon > 0$, escolha $\vb y_i$ com $F(\vb x_i, \vb y_i) \leq \phi(\vb x_i) + \varepsilon$; então $\phi(\lambda\vb x_1 + (1 - \lambda)\vb x_2) \leq F(\lambda\vb x_1 + (1 - \lambda)\vb x_2, \lambda\vb y_1 + (1 - \lambda)\vb y_2) \leq \lambda\phi(\vb x_1) + (1 - \lambda)\phi(\vb x_2) + \varepsilon$.
+:::
+
+O item (b) é o mais fértil em economia. A **função lucro** $\pi(\vb p) = \sup_{\vb y \in Y}\vb p\T\vb y$ é convexa em $\vb p$ qualquer que seja o conjunto de produção $Y$ — é um supremo de funções lineares —, e a **função dispêndio** $e(\vb p, u) = \inf\{\vb p\T\vb x : u(\vb x) \geq u\}$ é côncava em $\vb p$ (um ínfimo de lineares). A norma $\norm{\vb x} = \sup_{\norm{\vb z}_* \leq 1}\vb z\T\vb x$, a função $\max_ix_i$, o maior autovalor $\lambda_{\max}(\vb A) = \sup_{\norm{\vb v} = 1}\vb v\T\vb A\vb v$ de uma matriz simétrica (@prp-mat-m02-rayleigh) e a distância a um convexo, $d_C(\vb x) = \inf_{\vb y \in C}\norm{\vb x - \vb y}$ (por (e)), são outros exemplos. Pelo item (d), $e^{g}$ é convexa se $g$ é convexa.
+
+## Continuidade e lipschitzianidade local {#sec-mat-m09-continuidade}
+
+Uma função convexa num intervalo aberto é contínua; o mesmo vale em $\R^n$, com uma conclusão mais forte.
+
+::: {#thm-mat-m09-lipschitz}
+## Funções convexas são localmente lipschitzianas
+Seja $f$ convexa e própria, e $U$ um aberto contido em $\operatorname{dom}f$. Então $f$ é lipschitziana em cada compacto $K \subseteq U$; em particular, é contínua em $U$.
+:::
+
+::: {.proof}
+*Passo 1: $f$ é limitada superiormente perto de cada $\vb x_0 \in U$.* Tome $\delta > 0$ com o cubo $Q = \vb x_0 + [-\delta, \delta]^n$ contido em $U$. Todo ponto de $Q$ é combinação convexa dos $2^n$ vértices $\vb v_k$ de $Q$, e, pela desigualdade de Jensen, $f \leq M \defeq \max_kf(\vb v_k)$ em $Q$, que contém a bola $B(\vb x_0, \delta)$.
+
+*Passo 2: $f$ é limitada inferiormente nessa bola.* Para $\vb x \in B(\vb x_0, \delta)$, o ponto $2\vb x_0 - \vb x$ também está na bola, e $\vb x_0$ é o ponto médio; logo $f(\vb x_0) \leq \frac12f(\vb x) + \frac12f(2\vb x_0 - \vb x)$, e $f(\vb x) \geq 2f(\vb x_0) - M$. Assim, $\abs f \leq M' \defeq \max\{M, \abs{2f(\vb x_0) - M}\}$ em $B(\vb x_0, \delta)$.
+
+*Passo 3: $f$ é lipschitziana em $B(\vb x_0, \delta/2)$.* Sejam $\vb x \neq \vb y$ nessa bola e $\vb z = \vb y + \frac\delta2\frac{\vb y - \vb x}{\norm{\vb y - \vb x}}$, que está em $B(\vb x_0, \delta)$. Então $\vb y$ está no segmento entre $\vb x$ e $\vb z$: $\vb y = (1 - \lambda)\vb x + \lambda\vb z$, com $\lambda = \frac{\norm{\vb y - \vb x}}{\norm{\vb y - \vb x} + \delta/2}$. Pela convexidade,
+$$
+f(\vb y) - f(\vb x) \leq \lambda(f(\vb z) - f(\vb x)) \leq \lambda\cdot2M' \leq \frac{4M'}{\delta}\norm{\vb y - \vb x} .
+$$
+Trocando os papéis de $\vb x$ e $\vb y$, $\abs{f(\vb y) - f(\vb x)} \leq (4M'/\delta)\norm{\vb y - \vb x}$.
+
+*Passo 4: compactos.* As bolas $B(\vb x_0, \delta(\vb x_0)/2)$ cobrem $K$; extraia uma subcobertura finita, com constantes $L_1, \dots, L_m$, e seja $\eta > 0$ um número de Lebesgue da cobertura — toda bola de raio $\eta$ centrada em $K$ está contida numa das bolas da cobertura; sua existência é mostrada na prova do @thm-mat-m01-compacidade. Para $\vb x, \vb y \in K$ com $\norm{\vb x - \vb y} < \eta$, ambos estão numa mesma bola, e $\abs{f(\vb x) - f(\vb y)} \leq (\max_iL_i)\norm{\vb x - \vb y}$. Para $\norm{\vb x - \vb y} \geq \eta$, $\abs{f(\vb x) - f(\vb y)} \leq 2\max_K\abs f \leq (2\max_K\abs f/\eta)\norm{\vb x - \vb y}$, e $f$ é limitada em $K$ pelos passos 1 e 2 e pela compacidade.
+:::
+
+Na fronteira do domínio, a continuidade pode falhar: a função que vale 0 em $(0, 1)$ e 1 em $\{0, 1\}$ é convexa em $[0, 1]$ e descontínua nos extremos (@exr-mat-m09-fronteira). Por isso, em otimização convexa, costuma-se exigir que $f$ seja **fechada** (semicontínua inferiormente, isto é, com epígrafo fechado), o que é automático para funções convexas finitas em todo $\R^n$. O @thm-mat-m09-lipschitz é o que garante, no @sec-mat-m07, a equicontinuidade de famílias de funções côncavas uniformemente limitadas.
+
+## Critérios de primeira e de segunda ordem {#sec-mat-m09-criterios}
+
+Para funções diferenciáveis, o @thm-mat-g07-concavidade (aplicado a $-f$) dá as caracterizações: num aberto convexo $U$, $f$ é convexa se, e somente se, seu gráfico fica acima de cada hiperplano tangente,
+$$
+f(\vb y) \geq f(\vb x) + \nabla f(\vb x)\T(\vb y - \vb x) \qquad\text{para todos } \vb x, \vb y \in U,
+$$ {#eq-mat-m09-tangente}
+e, se $f$ é de classe $C^2$, se e somente se a hessiana é positiva semidefinida em todo ponto. A @eq-mat-m09-tangente é a propriedade fundamental: um ponto crítico de uma função convexa é um mínimo **global**, porque $\nabla f(\vb x^*) = \vb 0$ dá $f(\vb y) \geq f(\vb x^*)$ para todo $\vb y$. Duas caracterizações adicionais são úteis.
+
+::: {#thm-mat-m09-monotonia}
+## Monotonia do gradiente e convexidade forte
+Seja $f$ diferenciável num aberto convexo $U$.
+
+(a) $f$ é convexa se, e somente se, o gradiente é **monótono**: $(\nabla f(\vb x) - \nabla f(\vb y))\T(\vb x - \vb y) \geq 0$ para todos $\vb x, \vb y \in U$.
+(b) Para $m > 0$, são equivalentes: (i) $f - \frac m2\norm\cdot^2$ é convexa (dizemos que $f$ é **fortemente convexa** com módulo $m$); (ii) $f(\vb y) \geq f(\vb x) + \nabla f(\vb x)\T(\vb y - \vb x) + \frac m2\norm{\vb y - \vb x}^2$ para todos $\vb x, \vb y$; (iii) $(\nabla f(\vb x) - \nabla f(\vb y))\T(\vb x - \vb y) \geq m\norm{\vb x - \vb y}^2$. Se $f$ é $C^2$, equivalem também a (iv) $\vb Hf(\vb x) - m\Id$ positiva semidefinida para todo $\vb x$.
+:::
+
+::: {.proof}
+Para (a), se $f$ é convexa, some a @eq-mat-m09-tangente nos pontos $\vb x, \vb y$ com a mesma desigualdade nos pontos trocados: $0 \geq \nabla f(\vb x)\T(\vb y - \vb x) + \nabla f(\vb y)\T(\vb x - \vb y)$, que é a monotonia. Reciprocamente, seja $\varphi(t) = f(\vb x + t(\vb y - \vb x))$. Então $\varphi'(t) - \varphi'(s) = (\nabla f(\vb x_t) - \nabla f(\vb x_s))\T(\vb y - \vb x)$, e, como $\vb x_t - \vb x_s = (t - s)(\vb y - \vb x)$, a monotonia dá $(\varphi'(t) - \varphi'(s))(t - s) \geq 0$: $\varphi'$ é não decrescente e $\varphi$ é convexa (@thm-mat-g03-concavidade, com $-\varphi$). Como isso vale em todo segmento, $f$ é convexa.
+
+Para (b), seja $g = f - \frac m2\norm\cdot^2$, com $\nabla g(\vb x) = \nabla f(\vb x) - m\vb x$. A @eq-mat-m09-tangente para $g$ é
+$$
+f(\vb y) - \tfrac m2\norm{\vb y}^2 \geq f(\vb x) - \tfrac m2\norm{\vb x}^2 + (\nabla f(\vb x) - m\vb x)\T(\vb y - \vb x),
+$$
+e, como $\norm{\vb y}^2 - \norm{\vb x}^2 - 2\vb x\T(\vb y - \vb x) = \norm{\vb y - \vb x}^2$, isso é (ii); logo (i) e (ii) são equivalentes. A monotonia de $\nabla g$ é $(\nabla f(\vb x) - \nabla f(\vb y))\T(\vb x - \vb y) - m\norm{\vb x - \vb y}^2 \geq 0$, que é (iii); por (a), (i) e (iii) são equivalentes. Por fim, $\vb Hg = \vb Hf - m\Id$, e o critério de segunda ordem para $g$ dá (iv).
+:::
+
+Uma função fortemente convexa tem no máximo um minimizador $\vb x^*$, e, por (ii) com $\vb x = \vb x^*$ (onde o gradiente se anula), $f(\vb y) - f(\vb x^*) \geq \frac m2\norm{\vb y - \vb x^*}^2$: a função cresce pelo menos quadraticamente longe do mínimo (@exr-mat-m09-forte). É essa propriedade que garante a convergência geométrica do método do gradiente (@sec-cmp-m03). A convexidade estrita é mais fraca: $x^4$ é estritamente convexa, mas não fortemente, pois $f''(0) = 0$.
+
+## Quase-concavidade e quase-convexidade {#sec-mat-m09-quase}
+
+::: {#def-mat-m09-quase}
+## Quase-convexidade e quase-concavidade
+$f: C \to \R$, com $C$ convexo, é **quase-convexa** se os conjuntos de subnível $\{\vb x \in C : f(\vb x) \leq \alpha\}$ são convexos para todo $\alpha$, e **quase-côncava** se os conjuntos de nível superior $\{\vb x \in C : f(\vb x) \geq \alpha\}$ são convexos. É **estritamente** quase-côncava se $f(\lambda\vb x + (1 - \lambda)\vb y) > \min\{f(\vb x), f(\vb y)\}$ para $\vb x \neq \vb y$ e $\lambda \in (0, 1)$.
+:::
+
+Uma função de utilidade é quase-côncava se, e somente se, as preferências que ela representa são convexas: os conjuntos de cestas "pelo menos tão boas" são convexos. Como a quase-concavidade é uma propriedade dos conjuntos de nível, ela é **ordinal**: preservada por transformações crescentes, ao contrário da concavidade.
+
+::: {#prp-mat-m09-quase}
+## Caracterizações da quase-concavidade
+Seja $f: C \to \R$, com $C$ convexo.
+
+(a) $f$ é quase-côncava se, e somente se, $f(\lambda\vb x + (1 - \lambda)\vb y) \geq \min\{f(\vb x), f(\vb y)\}$ para todos $\vb x, \vb y \in C$ e $\lambda \in [0, 1]$.
+(b) Toda função côncava é quase-côncava; se $f$ é quase-côncava e $h: \R \to \R$ é não decrescente, $h \circ f$ é quase-côncava.
+(c) Se $f$ é diferenciável num aberto convexo, $f$ é quase-côncava se, e somente se, $f(\vb y) \geq f(\vb x)$ implica $\nabla f(\vb x)\T(\vb y - \vb x) \geq 0$.
+:::
+
+::: {.proof}
+Para (a), se $f$ é quase-côncava, tome $\alpha = \min\{f(\vb x), f(\vb y)\}$: os dois pontos estão no conjunto convexo $\{f \geq \alpha\}$, e o segmento também. Reciprocamente, se vale a desigualdade e $f(\vb x), f(\vb y) \geq \alpha$, então $f(\lambda\vb x + (1 - \lambda)\vb y) \geq \alpha$. Para (b), $\lambda f(\vb x) + (1 - \lambda)f(\vb y) \geq \min\{f(\vb x), f(\vb y)\}$; e $\{h \circ f \geq \alpha\}$ é um conjunto de nível superior de $f$ (da forma $\{f \geq \beta\}$ ou $\{f > \beta\}$, ambos convexos — o segundo é uma união crescente de conjuntos $\{f \geq \beta + 1/k\}$).
+
+Para (c), se $f$ é quase-côncava e $f(\vb y) \geq f(\vb x)$, por (a) $f(\vb x + t(\vb y - \vb x)) \geq f(\vb x)$ para $t \in [0, 1]$, e a derivada em $t = 0^+$ é $\nabla f(\vb x)\T(\vb y - \vb x) \geq 0$. Reciprocamente, suponha a condição e que (a) falhe: existem $\vb x, \vb y$ com $f(\vb y) \geq f(\vb x)$ e $t_0 \in (0, 1)$ com $\varphi(t_0) < f(\vb x) = \varphi(0) \leq \varphi(1)$, onde $\varphi(t) = f(\vb x + t(\vb y - \vb x))$. Seja $[a, b] \ni t_0$ o maior intervalo em torno de $t_0$ em que $\varphi < \varphi(0)$; então $\varphi(a) = \varphi(0)$ e $0 \leq a < t_0$. Em cada $t \in (a, t_0]$, o ponto $\vb z_t = \vb x + t(\vb y - \vb x)$ satisfaz $f(\vb z_t) < f(\vb x) \leq f(\vb y)$ e $f(\vb x) > f(\vb z_t)$; aplicando a condição aos pares $(\vb z_t, \vb y)$ e $(\vb z_t, \vb x)$, obtemos $\varphi'(t)(1 - t) \geq 0$ e $\varphi'(t)(-t) \geq 0$, isto é, $\varphi'(t) = 0$ em $(a, t_0]$. Logo $\varphi$ é constante nesse intervalo, e $\varphi(t_0) = \varphi(a) = \varphi(0)$ por continuidade — contradição.
+:::
+
+A soma de funções quase-côncavas não precisa ser quase-côncava — $f(x) = x^3$ e $g(x) = -x$ são monótonas (logo quase-côncavas), mas $x^3 - x$ não é —, e um ponto crítico de uma função quase-côncava não precisa ser um máximo ($x^3$ em $x = 0$). Por isso, em otimização, a quase-concavidade garante a convexidade do conjunto de maximizadores e, com quase-concavidade estrita, sua unicidade, mas não a suficiência das condições de primeira ordem sem hipóteses adicionais (@sec-mat-m03). A função Cobb–Douglas $x_1^ax_2^b$ é quase-côncava em $\R^2_{++}$ para quaisquer $a, b > 0$ — é uma transformação crescente de $a\log x_1 + b\log x_2$, côncava —, mas é côncava apenas se $a + b \leq 1$ (@exr-mat-m09-cobb-douglas).
+
+## Derivadas direcionais e subgradientes {#sec-mat-m09-subgradientes}
+
+::: {#prp-mat-m09-direcional}
+## Derivada direcional de uma função convexa
+Seja $f$ convexa e $\vb x \in \interior\operatorname{dom}f$. Para cada $\vb d$, o quociente $t \mapsto [f(\vb x + t\vb d) - f(\vb x)]/t$ é não decrescente em $t > 0$, e o limite
+$$
+f'(\vb x; \vb d) = \lim_{t \downarrow 0}\frac{f(\vb x + t\vb d) - f(\vb x)}{t}
+$$
+existe e é finito. A função $\vb d \mapsto f'(\vb x; \vb d)$ é **sublinear** — positivamente homogênea ($f'(\vb x; \alpha\vb d) = \alpha f'(\vb x; \vb d)$ para $\alpha \geq 0$) e convexa —, e $-f'(\vb x; -\vb d) \leq f'(\vb x; \vb d)$.
+:::
+
+::: {.proof}
+Para $0 < s < t$, $\vb x + s\vb d = (1 - \frac st)\vb x + \frac st(\vb x + t\vb d)$, e a convexidade dá $f(\vb x + s\vb d) - f(\vb x) \leq \frac st[f(\vb x + t\vb d) - f(\vb x)]$, que é a monotonia do quociente. Como $\vb x$ é interior, $\vb x - \tau\vb d \in \operatorname{dom}f$ para $\tau > 0$ pequeno, e $\vb x$ é combinação convexa de $\vb x - \tau\vb d$ e $\vb x + t\vb d$: $f(\vb x) \leq \frac{t}{t + \tau}f(\vb x - \tau\vb d) + \frac{\tau}{t + \tau}f(\vb x + t\vb d)$, o que se reescreve como $\frac{f(\vb x + t\vb d) - f(\vb x)}{t} \geq \frac{f(\vb x) - f(\vb x - \tau\vb d)}{\tau}$. O quociente é, então, não decrescente e limitado inferiormente, e o limite existe e é finito, com $f'(\vb x; \vb d) \geq -f'(\vb x; -\vb d)$. A homogeneidade positiva é imediata pela mudança de variável $t \mapsto \alpha t$. Para a convexidade, $f(\vb x + t(\lambda\vb d_1 + (1 - \lambda)\vb d_2)) \leq \lambda f(\vb x + t\vb d_1) + (1 - \lambda)f(\vb x + t\vb d_2)$; subtraia $f(\vb x)$, divida por $t$ e faça $t \downarrow 0$.
+:::
+
+::: {#def-mat-m09-subgradiente}
+## Subgradiente e subdiferencial
+Seja $f$ convexa e $\vb x \in \operatorname{dom}f$. Um vetor $\vb g$ é um **subgradiente** de $f$ em $\vb x$ se
+$$
+f(\vb y) \geq f(\vb x) + \vb g\T(\vb y - \vb x) \qquad\text{para todo } \vb y .
+$$ {#eq-mat-m09-subgradiente}
+O **subdiferencial** $\partial f(\vb x)$ é o conjunto dos subgradientes em $\vb x$.
+:::
+
+Geometricamente, $\vb g$ é um subgradiente se o hiperplano $\{(\vb y, t) : t = f(\vb x) + \vb g\T(\vb y - \vb x)\}$ suporta o epígrafo em $(\vb x, f(\vb x))$. Para $f(x) = \abs x$, $\partial f(0) = [-1, 1]$ e $\partial f(x) = \{\operatorname{sinal}(x)\}$ para $x \neq 0$. Para a indicadora de um convexo $C$, $\vb g \in \partial\delta_C(\vb x)$ se, e somente se, $0 \geq \vb g\T(\vb y - \vb x)$ para todo $\vb y \in C$: é o **cone normal** $N_C(\vb x)$ (@def-mat-m09-normal).
+
+::: {#thm-mat-m09-subdiferencial}
+## O subdiferencial em pontos interiores
+Seja $f$ convexa e própria, e $\vb x \in \interior\operatorname{dom}f$. Então:
+
+(a) $\partial f(\vb x)$ é não vazio, convexo e compacto;
+(b) **fórmula do máximo:** $f'(\vb x; \vb d) = \max_{\vb g \in \partial f(\vb x)}\vb g\T\vb d$ para todo $\vb d$;
+(c) se $f$ é diferenciável em $\vb x$, então $\partial f(\vb x) = \{\nabla f(\vb x)\}$. Reciprocamente, se $\partial f(\vb x)$ tem um único elemento, $f$ é diferenciável em $\vb x$.
+:::
+
+::: {.proof}
+*Convexidade e fecho.* $\partial f(\vb x)$ é a interseção, sobre $\vb y$, dos conjuntos $\{\vb g : \vb g\T(\vb y - \vb x) \leq f(\vb y) - f(\vb x)\}$, semiespaços fechados (ou todo $\R^n$, se $f(\vb y) = \infty$).
+
+*Limitação.* Pelo @thm-mat-m09-lipschitz, $f$ é $L$-lipschitziana numa bola $B(\vb x, r)$. Se $\vb g \in \partial f(\vb x)$, $\vb g \neq \vb 0$, tome $\vb y = \vb x + \frac r2\vb g/\norm{\vb g}$: $\frac r2\norm{\vb g} = \vb g\T(\vb y - \vb x) \leq f(\vb y) - f(\vb x) \leq L\frac r2$. Logo $\norm{\vb g} \leq L$, e $\partial f(\vb x)$ é compacto.
+
+*Não vacuidade.* O ponto $(\vb x, f(\vb x))$ não está no interior de $\operatorname{epi}f$ (pontos $(\vb x, f(\vb x) - \varepsilon)$ estão fora). Pelo @thm-mat-m08-suporte, existe $(\vb a, \beta) \neq (\vb 0, 0)$ com $\vb a\T\vb y + \beta t \leq \vb a\T\vb x + \beta f(\vb x)$ para todo $(\vb y, t) \in \operatorname{epi}f$. Fazendo $t \to \infty$, $\beta \leq 0$. Se $\beta = 0$, então $\vb a\T(\vb y - \vb x) \leq 0$ para todo $\vb y \in \operatorname{dom}f$, que contém uma bola em torno de $\vb x$ — o que força $\vb a = \vb 0$, contradição. Logo $\beta < 0$; dividindo por $-\beta$ e tomando $t = f(\vb y)$, $f(\vb y) \geq f(\vb x) + \vb g\T(\vb y - \vb x)$ com $\vb g = \vb a/(-\beta)$.
+
+*Fórmula do máximo.* Se $\vb g \in \partial f(\vb x)$, a @eq-mat-m09-subgradiente com $\vb y = \vb x + t\vb d$ dá $[f(\vb x + t\vb d) - f(\vb x)]/t \geq \vb g\T\vb d$, e, no limite, $f'(\vb x; \vb d) \geq \vb g\T\vb d$. Para a igualdade, fixe $\vb d_0$ e seja $\phi(\vb d) = f'(\vb x; \vb d)$, convexa e finita em todo $\R^n$ (@prp-mat-m09-direcional). Pela parte já provada, $\phi$ tem um subgradiente $\vb g$ em $\vb d_0$: $\phi(\vb d) \geq \phi(\vb d_0) + \vb g\T(\vb d - \vb d_0)$ para todo $\vb d$. Com $\vb d = \tau\vb d_0$ e a homogeneidade, $(\tau - 1)(\phi(\vb d_0) - \vb g\T\vb d_0) \geq 0$ para todo $\tau \geq 0$; tomando $\tau = 0$ e $\tau = 2$, $\phi(\vb d_0) = \vb g\T\vb d_0$. Então $\phi(\vb d) \geq \vb g\T\vb d$ para todo $\vb d$. Como o quociente da @prp-mat-m09-direcional é não decrescente, $f(\vb x + \vb d) - f(\vb x) \geq \phi(\vb d) \geq \vb g\T\vb d$ (quando $\vb x + \vb d \notin \operatorname{dom}f$, trivialmente): $\vb g \in \partial f(\vb x)$ e atinge o máximo em $\vb d_0$.
+
+*Diferenciabilidade.* Se $f$ é diferenciável em $\vb x$, $f'(\vb x; \vb d) = \nabla f(\vb x)\T\vb d$ é linear; pela fórmula do máximo, todo $\vb g \in \partial f(\vb x)$ satisfaz $\vb g\T\vb d \leq \nabla f(\vb x)\T\vb d$ para todo $\vb d$, e, trocando $\vb d$ por $-\vb d$, $\vb g = \nabla f(\vb x)$. A recíproca — se $\partial f(\vb x) = \{\vb g\}$, então $f'(\vb x; \cdot)$ é linear e $f$ é diferenciável, não apenas com derivadas direcionais — admitimos (@rockafellar1970, teorema 25.1).
+:::
+
+::: {#cor-mat-m09-jensen}
+## Desigualdade de Jensen (forma probabilística)
+Seja $f: \R^n \to \R$ convexa e $\vb X$ um vetor aleatório com $\vb X$ e $f(\vb X)$ integráveis. Então $f(\E\vb X) \leq \E f(\vb X)$.
+:::
+
+::: {.proof}
+Seja $\vb\mu = \E\vb X$ e $\vb g \in \partial f(\vb\mu)$, que existe pelo @thm-mat-m09-subdiferencial. Então $f(\vb X) \geq f(\vb\mu) + \vb g\T(\vb X - \vb\mu)$; tomando esperanças, $\E f(\vb X) \geq f(\vb\mu)$.
+:::
+
+No caso escalar, $\partial f(x) = [f'_-(x), f'_+(x)]$, o intervalo entre as derivadas laterais (@exr-mat-m09-reta). Uma função convexa num intervalo é, portanto, derivável exceto num conjunto onde as derivadas laterais diferem; como $f'_+$ é não decrescente, esse conjunto é enumerável. Em $\R^n$, o teorema de Rademacher garante que funções localmente lipschitzianas — em particular, as convexas — são diferenciáveis em quase todo ponto.
+
+**Interpretação econômica.** Se $\pi(\vb p) = \sup_{\vb y \in Y}\vb p\T\vb y$ é a função lucro e $\vb y^*$ é ótimo aos preços $\vb p$, então, para todo $\vb p'$, $\pi(\vb p') \geq (\vb p')\T\vb y^* = \pi(\vb p) + \vb y^{*\top}(\vb p' - \vb p)$: **todo plano de produção ótimo é um subgradiente da função lucro**. Se o ótimo é único, $\pi$ é diferenciável e $\nabla\pi(\vb p) = \vb y^*(\vb p)$ — o lema de Hotelling —, e, se há vários ótimos (como numa tecnologia linear), $\partial\pi(\vb p)$ é sua envoltória convexa. O teorema do envelope do @sec-mat-m04 generaliza esse argumento.
+
+## Regra da soma, cone normal e condições de otimalidade {#sec-mat-m09-otimalidade}
+
+::: {#thm-mat-m09-soma}
+## Regra da soma
+Sejam $f_1, f_2$ convexas e $\vb x \in \interior\operatorname{dom}f_1 \cap \interior\operatorname{dom}f_2$. Então $\partial(f_1 + f_2)(\vb x) = \partial f_1(\vb x) + \partial f_2(\vb x)$. Também $\partial(\alpha f)(\vb x) = \alpha\,\partial f(\vb x)$ para $\alpha > 0$.
+:::
+
+::: {.proof}
+Somar as desigualdades @eq-mat-m09-subgradiente de $f_1$ e $f_2$ mostra que $\partial f_1(\vb x) + \partial f_2(\vb x) \subseteq \partial(f_1 + f_2)(\vb x)$. O conjunto $S = \partial f_1(\vb x) + \partial f_2(\vb x)$ é convexo e compacto (soma de compactos convexos). Suponha que $\vb g \in \partial(f_1 + f_2)(\vb x)$ não esteja em $S$. Pelo @thm-mat-m08-ponto, existe $\vb d$ com $\vb g\T\vb d > \max_{\vb s \in S}\vb s\T\vb d = \max_{\partial f_1(\vb x)}\vb g_1\T\vb d + \max_{\partial f_2(\vb x)}\vb g_2\T\vb d = f_1'(\vb x; \vb d) + f_2'(\vb x; \vb d) = (f_1 + f_2)'(\vb x; \vb d)$, pela fórmula do máximo e pela linearidade do limite. Mas, de novo pela fórmula do máximo, $\vb g\T\vb d \leq (f_1 + f_2)'(\vb x; \vb d)$ — contradição. A segunda afirmação é imediata pela definição.
+:::
+
+A hipótese de interioridade não pode ser simplesmente omitida: com $f_1 = \delta_C$, $\vb x$ nunca é interior ao domínio quando está na fronteira de $C$, e a regra pode falhar sem uma **qualificação de restrições** — a condição de Slater, no @sec-mat-m03, faz esse papel.
+
+::: {#def-mat-m09-normal}
+## Cone normal
+Para $C$ convexo e $\vb x \in C$, o **cone normal** a $C$ em $\vb x$ é $N_C(\vb x) = \{\vb g : \vb g\T(\vb y - \vb x) \leq 0 \text{ para todo } \vb y \in C\} = \partial\delta_C(\vb x)$.
+:::
+
+Se $\vb x \in \interior C$, $N_C(\vb x) = \{\vb 0\}$; num vértice de um polígono, $N_C(\vb x)$ é o cone gerado pelas normais externas aos dois lados; num ponto da fronteira de uma bola, é a semirreta gerada por $\vb x$. A desigualdade variacional da projeção (@eq-mat-m08-variacional) diz que $\vb x - P_C(\vb x) \in N_C(P_C(\vb x))$.
+
+::: {#thm-mat-m09-otimalidade}
+## Condições de otimalidade convexas
+Seja $f$ convexa e própria.
+
+(a) $\vb x^*$ minimiza $f$ em $\R^n$ se, e somente se, $\vb 0 \in \partial f(\vb x^*)$.
+(b) Seja $C \subseteq \R^n$ convexo, não vazio, e $f$ finita em todo $\R^n$. Então $\vb x^* \in C$ minimiza $f$ em $C$ se, e somente se, existe $\vb g \in \partial f(\vb x^*)$ com $\vb g\T(\vb y - \vb x^*) \geq 0$ para todo $\vb y \in C$; isto é, $\vb 0 \in \partial f(\vb x^*) + N_C(\vb x^*)$.
+:::
+
+::: {.proof}
+(a) é a definição: $\vb 0 \in \partial f(\vb x^*)$ significa $f(\vb y) \geq f(\vb x^*)$ para todo $\vb y$. Para (b), se tal $\vb g$ existe, $f(\vb y) \geq f(\vb x^*) + \vb g\T(\vb y - \vb x^*) \geq f(\vb x^*)$ para $\vb y \in C$. Reciprocamente, seja $\vb x^*$ um minimizador e $K = \{\alpha(\vb y - \vb x^*) : \alpha \geq 0, \vb y \in C\}$, o cone convexo das direções viáveis. Para $\vb d = \vb y - \vb x^*$ e $t \in (0, 1]$, $\vb x^* + t\vb d \in C$, logo $f(\vb x^* + t\vb d) \geq f(\vb x^*)$ e $f'(\vb x^*; \vb d) \geq 0$; por homogeneidade, $f'(\vb x^*; \vb d) \geq 0$ em $K$ e, por continuidade de $f'(\vb x^*; \cdot)$ (convexa e finita, @thm-mat-m09-lipschitz), em $\overline K$. Queremos $\vb g \in \partial f(\vb x^*) \cap K^*$, em que $K^* = \{\vb h : \vb h\T\vb d \geq 0 \text{ para todo } \vb d \in K\}$ é o cone dual, convexo e fechado. Se a interseção fosse vazia, o @thm-mat-m08-separacao — $\partial f(\vb x^*)$ compacto, $K^*$ fechado — daria $\vb d$ e $\alpha$ com $\vb g\T\vb d < \alpha < \vb h\T\vb d$ para todos $\vb g \in \partial f(\vb x^*)$ e $\vb h \in K^*$. Como $K^*$ é um cone que contém $\vb 0$, temos $\alpha < 0$ e $\vb h\T\vb d \geq 0$ para todo $\vb h \in K^*$, de modo que $\vb d \in (K^*)^* = \overline K$ (pelo @exr-mat-m08-polar, aplicado ao cone polar $-K^*$). Mas então $f'(\vb x^*; \vb d) = \max_{\partial f(\vb x^*)}\vb g\T\vb d < \alpha < 0$, contradição.
+:::
+
+O teorema contém, como casos particulares, a condição de primeira ordem $\nabla f(\vb x^*) = \vb 0$, a desigualdade variacional $\nabla f(\vb x^*)\T(\vb y - \vb x^*) \geq 0$ para minimização diferenciável sobre um convexo, e — com $C$ descrito por desigualdades e o cone normal calculado pelo lema de Farkas — as condições de Karush–Kuhn–Tucker do @sec-mat-m03. Exemplo: em $\min_x\frac12(x - a)^2 + \lambda\abs x$ (o LASSO em uma dimensão), a condição $0 \in x - a + \lambda\,\partial\abs x$ dá o **limiar suave** $x^* = \operatorname{sinal}(a)\max\{\abs a - \lambda, 0\}$ (@exr-mat-m09-lasso): coeficientes pequenos são zerados exatamente, a propriedade que faz do LASSO um método de seleção de variáveis (@sec-ecm-d08).
+
+## Pontes {#sec-mat-m09-pontes}
+
+- **Otimização (@sec-mat-m03).** Karush–Kuhn–Tucker como $\vb 0 \in \partial f + N_C$; suficiência das condições de primeira ordem sob convexidade; dualidade lagrangiana e a função conjugada.
+- **Estática comparativa (@sec-mat-m04).** Teorema do envelope, lema de Hotelling e lema de Shephard pela convexidade das funções lucro e dispêndio.
+- **Microeconomia (@sec-mic-m01, @sec-mic-m02).** Preferências convexas e utilidades quase-côncavas; aversão ao risco como concavidade e o equivalente certo pela desigualdade de Jensen.
+- **Macroeconomia (@sec-mat-d02, @sec-mac-m01).** Concavidade da função valor; o custo de bem-estar das flutuações (@sec-mat-m09-aplicacao).
+- **Econometria (@sec-ecm-d08, @sec-ecm-m06).** LASSO e limiar suave; regressão quantílica e a perda absoluta; convexidade de log-verossimilhanças.
+- **Computação (@sec-cmp-m03).** Métodos de gradiente, de subgradiente e proximais; taxas de convergência sob convexidade forte.
+
+## Interativo {#sec-mat-m09-interativo}
+
+::: {.content-visible when-format="html"}
+**Subgradientes.** Escolha uma função convexa, um ponto $x_0$ e uma inclinação $g$. A reta vermelha passa por $(x_0, f(x_0))$ com inclinação $g$; ela é uma reta de apoio — e $g$ é um subgradiente — se, e somente se, fica inteira abaixo do gráfico. O texto mostra o subdiferencial $\partial f(x_0) = [f'_-(x_0), f'_+(x_0)]$; nos pontos de quebra, ele é um intervalo não degenerado.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof funM09 = seletor("função", ["|x|", "max(1 − x, 0, 2x − 2)", "x² + |x − 1|", "eˣ (diferenciável)"])
+viewof x0M09 = controle("ponto x₀", [-2, 2.5], {valor: 1, passo: 0.05, casas: 2})
+viewof gM09 = controle("inclinação g", [-3, 3], {valor: 0.5, passo: 0.05, casas: 2})
+```
+
+```{ojs}
+//| echo: false
+md`∂f(x₀) = ${subM09.esq === subM09.dir ? `{${fmtM09(subM09.esq)}}` : `[${fmtM09(subM09.esq)}; ${fmtM09(subM09.dir)}]`}. ${subM09.ok ? "**g é um subgradiente**: a reta fica abaixo do gráfico." : "**g não é um subgradiente**: a reta cruza o gráfico (trecho destacado)."}`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 340, grid: true,
+  x: {label: "x", domain: [-2.5, 3]}, y: {label: null, domain: [-1.5, 6]},
+  marks: [
+    Plot.line(subM09.curva, {x: "x", y: "f", stroke: "#2F5D8A", strokeWidth: 2.5, clip: true}),
+    Plot.line(subM09.curva, {x: "x", y: "reta", stroke: "#8C2F39", strokeWidth: 1.8, clip: true}),
+    Plot.dot(subM09.curva.filter(d => d.reta > d.f + 1e-6), {x: "x", y: "reta", r: 1.5, fill: "#C98B2B", clip: true}),
+    Plot.dot([{x: x0M09, y: fM09(x0M09)}], {x: "x", y: "y", r: 5, fill: "#8C2F39", clip: true})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+fmtM09 = v => v.toFixed(2).replace(".", ",")
+fM09 = ({
+  "|x|": x => Math.abs(x),
+  "max(1 − x, 0, 2x − 2)": x => Math.max(1 - x, 0, 2 * x - 2),
+  "x² + |x − 1|": x => x * x + Math.abs(x - 1),
+  "eˣ (diferenciável)": x => Math.exp(x)
+})[funM09]
+subM09 = {
+  const h = 1e-6
+  const esq = Math.round((fM09(x0M09) - fM09(x0M09 - h)) / h * 1e4) / 1e4
+  const dir = Math.round((fM09(x0M09 + h) - fM09(x0M09)) / h * 1e4) / 1e4
+  const curva = d3.range(0, 551).map(i => {
+    const x = -2.5 + 5.5 * i / 550
+    return {x, f: fM09(x), reta: fM09(x0M09) + gM09 * (x - x0M09)}
+  })
+  return {esq, dir, curva, ok: gM09 >= esq - 1e-3 && gM09 <= dir + 1e-3}
+}
+```
+:::
+
+**Jensen e o custo das flutuações.** Um consumidor com utilidade $u(c) = (c^{1-\gamma} - 1)/(1 - \gamma)$ (logarítmica se $\gamma = 1$) consome $\bar c(1 + \sigma)$ ou $\bar c(1 - \sigma)$ com probabilidades iguais. Pela desigualdade de Jensen, a utilidade esperada (ponto médio da corda, vermelho) é menor que a utilidade do consumo médio (azul). O **equivalente certo** $c^{EC}$ é o consumo certo com a mesma utilidade esperada, e o **custo de bem-estar** $\lambda = \bar c/c^{EC} - 1$ é o aumento proporcional do consumo médio que compensaria o risco. O texto compara $\lambda$ com a aproximação $\gamma\sigma^2/2$.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof gamaM09 = controle("aversão ao risco γ", [0.2, 10], {valor: 2, passo: 0.1, casas: 1})
+viewof sigM09 = controle("amplitude σ", [0.01, 0.6], {valor: 0.2, passo: 0.01, casas: 2})
+```
+
+```{ojs}
+//| echo: false
+md`E[u(c)] = ${fmtM09b(jenM09.eu)} < u(E c) = ${fmtM09b(jenM09.um)}. Equivalente certo: c^EC = ${fmtM09b(jenM09.ec)}; custo de bem-estar λ = **${(100 * jenM09.lam).toFixed(2).replace(".", ",")}%** do consumo (aproximação γσ²/2 = ${(100 * gamaM09 * sigM09 ** 2 / 2).toFixed(2).replace(".", ",")}%).`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 320, grid: true,
+  x: {label: "consumo c", domain: [0.3, 1.7]}, y: {label: "u(c)"},
+  marks: [
+    Plot.line(jenM09.curva, {x: "c", y: "u", stroke: "#2F5D8A", strokeWidth: 2}),
+    Plot.line(jenM09.corda, {x: "c", y: "u", stroke: "#8C2F39", strokeDasharray: "5,3"}),
+    Plot.dot([{c: 1, u: jenM09.um}], {x: "c", y: "u", r: 6, fill: "#2F5D8A"}),
+    Plot.dot([{c: 1, u: jenM09.eu}], {x: "c", y: "u", r: 6, fill: "#8C2F39"}),
+    Plot.ruleX([jenM09.ec], {stroke: "#3A7D44", strokeDasharray: "3,3"}),
+    Plot.text([{c: jenM09.ec, u: jenM09.ymin}], {x: "c", y: "u", text: d => "c^EC", dy: -8, fill: "#3A7D44"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+fmtM09b = v => v.toFixed(4).replace(".", ",")
+jenM09 = {
+  const g = gamaM09, s = sigM09
+  const u = c => Math.abs(g - 1) < 1e-9 ? Math.log(c) : (Math.pow(c, 1 - g) - 1) / (1 - g)
+  const uinv = v => Math.abs(g - 1) < 1e-9 ? Math.exp(v) : Math.pow(1 + (1 - g) * v, 1 / (1 - g))
+  const lo = 1 - s, hi = 1 + s
+  const eu = 0.5 * u(lo) + 0.5 * u(hi), um = u(1), ec = uinv(eu)
+  const curva = d3.range(0, 201).map(i => { const c = 0.3 + 1.4 * i / 200; return {c, u: u(c)} })
+  return {eu, um, ec, lam: 1 / ec - 1, curva, corda: [{c: lo, u: u(lo)}, {c: hi, u: u(hi)}], ymin: d3.min(curva, d => d.u)}
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — retas de apoio e subdiferenciais de funções convexas não diferenciáveis, e a desigualdade de Jensen aplicada ao custo de bem-estar do risco de consumo — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-mat-m09-laboratorio}
+
+### Verificando convexidade
+
+A função log-soma-exponencial $f(\vb x) = \log\sum_ie^{x_i}$ é convexa (@exr-mat-m09-exemplos). Verificamos numericamente que sua hessiana é positiva semidefinida em pontos aleatórios e que a desigualdade de Jensen vale em combinações aleatórias.
+
+```{python}
+import numpy as np
+from scipy import optimize
+
+rng = np.random.default_rng(9)
+
+
+def lse(x):
+    m = x.max()
+    return m + np.log(np.exp(x - m).sum())
+
+
+def hess_lse(x):
+    p = np.exp(x - lse(x))
+    return np.diag(p) - np.outer(p, p)
+
+
+menor = min(np.linalg.eigvalsh(hess_lse(rng.normal(size=5) * 3))[0]
+            for _ in range(2000))
+print(f"menor autovalor da hessiana em 2000 pontos: {menor:.2e}")
+viol = 0
+for _ in range(20_000):
+    X = rng.normal(size=(4, 5)) * 2
+    w = rng.dirichlet(np.ones(4))
+    viol += lse(w @ X) > w @ np.array([lse(x) for x in X]) + 1e-12
+print(f"violacoes de Jensen em 20 mil combinacoes: {viol}")
+```
+
+### Lipschitz local e a fronteira do domínio
+
+A constante de Lipschitz local de $f(x) = -\log x$ em $[a, 1]$ é $1/a$: a função é lipschitziana em cada compacto do domínio aberto $(0, \infty)$, mas não uniformemente perto da fronteira.
+
+```{python}
+for a in [0.5, 0.1, 0.01, 0.001]:
+    x = np.linspace(a, 1, 100_001)
+    L = np.max(np.abs(np.diff(-np.log(x)) / np.diff(x)))
+    print(f"[{a}, 1]: constante de Lipschitz estimada {L:10.2f} "
+          f"(1/a = {1 / a:.0f})")
+```
+
+### O método do subgradiente
+
+Minimizamos $f(\vb x) = \norm{\vb A\vb x - \vb b}_1$, convexa e não diferenciável, pelo método do subgradiente com passos decrescentes $\alpha_k = c/\sqrt{k}$, e comparamos com a solução exata por programação linear. O valor da melhor iterada converge, mas devagar, à taxa $O(1/\sqrt k)$ — o preço de não ter gradiente.
+
+```{python}
+A = rng.normal(size=(60, 5))
+b = A @ rng.normal(size=5) + rng.standard_t(2, size=60)
+m, n = A.shape
+c = np.concatenate([np.zeros(n), np.ones(m)])
+A_ub = np.block([[A, -np.eye(m)], [-A, -np.eye(m)]])
+lp = optimize.linprog(c, A_ub=A_ub, b_ub=np.concatenate([b, -b]),
+                      bounds=[(None, None)] * n + [(0, None)] * m,
+                      method="highs")
+f_otimo = lp.fun
+x = np.zeros(n)
+melhor = np.inf
+for k in range(1, 20_001):
+    g = A.T @ np.sign(A @ x - b)          # um subgradiente
+    x = x - 0.05 / np.sqrt(k) * g
+    melhor = min(melhor, np.abs(A @ x - b).sum())
+    if k in (10, 100, 1000, 20_000):
+        print(f"k = {k:>6}: melhor f - f* = {melhor - f_otimo:.4f}")
+```
+
+### LASSO, limiar suave e a condição $\vb 0 \in \partial f$
+
+Resolvemos $\min_{\vb\beta}\frac{1}{2T}\norm{\vb y - \vb X\vb\beta}^2 + \lambda\norm{\vb\beta}_1$ pelo método do gradiente proximal (ISTA), cujo passo é um gradiente seguido do limiar suave, e verificamos a condição de otimalidade: para cada coordenada, $\frac1T\vb x_j\T(\vb y - \vb X\vb\beta) = \lambda\operatorname{sinal}(\beta_j)$ se $\beta_j \neq 0$, e pertence a $[-\lambda, \lambda]$ se $\beta_j = 0$.
+
+```{python}
+T, p = 200, 10
+X = rng.normal(size=(T, p))
+beta_v = np.array([2.0, -1.5, 1.0] + [0.0] * (p - 3))
+y = X @ beta_v + rng.normal(size=T)
+lam = 0.15
+passo = T / np.linalg.norm(X, 2) ** 2
+
+
+def limiar(z, t):
+    return np.sign(z) * np.maximum(np.abs(z) - t, 0)
+
+
+beta = np.zeros(p)
+for _ in range(5000):
+    beta = limiar(beta + passo * X.T @ (y - X @ beta) / T, passo * lam)
+grad = X.T @ (y - X @ beta) / T
+ativo = beta != 0
+print("beta LASSO:")
+print("  ", np.round(beta, 3) + 0.0)
+print(f"coordenadas ativas: max |grad - lam*sinal| = "
+      f"{np.max(np.abs(grad[ativo] - lam * np.sign(beta[ativo]))):.1e}")
+g_nulas = np.max(np.abs(grad[~ativo]))
+print(f"coordenadas nulas: max |grad| = {g_nulas:.3f}; "
+      f"lambda = {lam}")
+```
+
+## Aplicação: o custo de bem-estar das flutuações no Brasil {#sec-mat-m09-aplicacao}
+
+Lucas perguntou quanto um consumidor representativo pagaria para eliminar as flutuações do consumo em torno da tendência. Se $c_t = \bar c_te^{\varepsilon_t}$, com $\varepsilon_t$ normal de média $-\sigma^2/2$ (de modo que $\E c_t = \bar c_t$) e utilidade CRRA com aversão relativa ao risco $\gamma$, o custo $\lambda$ resolve $\E u((1 + \lambda)c_t) = u(\bar c_t)$ e é dado exatamente por $1 + \lambda = e^{\gamma\sigma^2/2}$ — uma consequência quantitativa da desigualdade de Jensen para a função côncava $u$. Calculamos $\sigma$ pelo desvio-padrão do componente cíclico do logaritmo do PIB trimestral dessazonalizado (SGS 22109), obtido pelo filtro de Hodrick–Prescott, e comparamos a fórmula lognormal com o custo calculado diretamente com a distribuição empírica dos desvios, sem a hipótese de normalidade. O PIB flutua mais que o consumo das famílias em muitos países, mas, em economias emergentes como a brasileira, o consumo costuma ser tão ou mais volátil que o produto; o PIB é, aqui, uma aproximação.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from statsmodels.tsa.filters.hp_filter import hpfilter
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+try:
+    pib = dados.sgs("pib_dessaz", inicio="1996-01-01")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    lpib = np.log(pib.dropna())
+    ciclo, tendencia = hpfilter(lpib, lamb=1600)
+    pandemia = ciclo.loc["2020-01-01":"2021-06-30"].index
+    sem_pandemia = ciclo.drop(pandemia)
+    gamas = [1, 2, 5, 10]
+
+    def custo_empirico(eps, g):
+        eps = eps - np.log(np.mean(np.exp(eps)))   # E[e^eps] = 1
+        if g == 1:
+            return np.exp(-np.mean(eps)) - 1
+        eu = np.mean(np.exp((1 - g) * eps))
+        return eu ** (1 / (g - 1)) - 1
+
+    linhas = []
+    for nome, c in [("amostra completa", ciclo),
+                    ("sem 2020-21", sem_pandemia)]:
+        s = c.std()
+        for g in gamas:
+            linhas.append({"amostra": nome, "gama": g, "sigma": s,
+                           "lognormal": np.exp(g * s ** 2 / 2) - 1,
+                           "empirico": custo_empirico(c.to_numpy(), g)})
+    tab = pd.DataFrame(linhas)
+    print(f"periodo: {lpib.index[0]:%Y-%m} a {lpib.index[-1]:%Y-%m} "
+          f"({len(lpib)} trimestres)")
+    for nome, grupo in tab.groupby("amostra", sort=False):
+        print(f"{nome}: sigma = {100 * grupo.sigma.iloc[0]:.2f}%")
+        for _, r in grupo.iterrows():
+            print(f"   gama = {r.gama:>2}: custo lognormal "
+                  f"{100 * r.lognormal:6.3f}%; empirico "
+                  f"{100 * r.empirico:6.3f}%")
+```
+
+```{python}
+if disponivel:
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+    axs[0].plot(100 * ciclo, color=graficos.PALETA["azul"])
+    axs[0].axhline(0, color=graficos.PALETA["cinza"], lw=0.8)
+    axs[0].set_ylabel("desvio da tendência HP (%)")
+    completa = tab[tab.amostra == "amostra completa"]
+    axs[1].plot(completa.gama, 100 * completa.lognormal, "o-",
+                color=graficos.PALETA["azul"], label="lognormal")
+    axs[1].plot(completa.gama, 100 * completa.empirico, "s--",
+                color=graficos.PALETA["vinho"],
+                label="distribuição empírica")
+    axs[1].set_xlabel("aversão relativa ao risco γ")
+    axs[1].set_ylabel("custo de bem-estar (% do consumo)")
+    axs[1].legend(frameon=False)
+    graficos.fonte(axs[0], "IBGE, via BCB-SGS (série 22109). "
+                   "Filtro HP com λ = 1600.")
+    fig.tight_layout()
+    plt.show()
+
+    def br(v, c=2):
+        return f"{v:.{c}f}".replace(".", ",")
+
+    s_c = 100 * tab.sigma.iloc[0]
+    s_s = 100 * tab[tab.amostra == "sem 2020-21"].sigma.iloc[0]
+    l2 = completa[completa.gama == 2].iloc[0]
+    l10 = completa[completa.gama == 10].iloc[0]
+    resumo = (f"O desvio-padrão do componente cíclico do PIB é "
+              f"{br(s_c)}% na amostra completa e {br(s_s)}% excluindo "
+              f"2020 e 2021. Com $\\gamma = 2$, o custo de bem-estar "
+              f"das flutuações é de {br(100 * l2.lognormal, 3)}% do "
+              f"consumo pela fórmula lognormal e de "
+              f"{br(100 * l2.empirico, 3)}% com a distribuição "
+              f"empírica; com $\\gamma = 10$, de "
+              f"{br(100 * l10.lognormal, 3)}% e "
+              f"{br(100 * l10.empirico, 3)}%.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+O resultado reproduz, com dados brasileiros, a conclusão provocativa de Lucas: com aversão ao risco moderada, eliminar as flutuações cíclicas valeria uma fração pequena do consumo — embora maior que nos Estados Unidos, porque a volatilidade cíclica brasileira é maior. As críticas a essa conta são instrutivas, e cada uma corresponde a uma hipótese do cálculo: os choques podem ser persistentes, e não flutuações estacionárias em torno de uma tendência fixa (o custo cresce muito quando os choques afetam a tendência); o risco não é igualmente distribuído entre as famílias (o desemprego concentra as perdas); e o filtro HP define o que é "ciclo" de modo arbitrário. A desigualdade de Jensen garante que o custo é positivo; seu tamanho depende de quanta curvatura e quanta variância há.
+
+## Exercícios resolvidos {#sec-mat-m09-exercicios}
+
+::: {#exr-mat-m09-exemplos}
+Mostre que são convexas: (a) $f(\vb x) = \log\sum_{i=1}^ne^{x_i}$; (b) $f(\vb x) = \norm{\vb x}$, para qualquer norma; (c) $f(x, y) = x^2/y$ em $\R \times (0, \infty)$; (d) $f(\vb x) = \max_i(\vb a_i\T\vb x + b_i)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), com $p_i = e^{x_i}/\sum_je^{x_j}$, a hessiana é $\diag(\vb p) - \vb p\vb p\T$; para todo $\vb v$, $\vb v\T(\diag(\vb p) - \vb p\vb p\T)\vb v = \sum_ip_iv_i^2 - (\sum_ip_iv_i)^2 \geq 0$, pois é a variância de $v_I$ com $I$ distribuído segundo $\vb p$. Para (b), $\norm{\lambda\vb x + (1 - \lambda)\vb y} \leq \lambda\norm{\vb x} + (1 - \lambda)\norm{\vb y}$ pela desigualdade triangular e pela homogeneidade. Para (c), a hessiana é $\frac{2}{y^3}\begin{pmatrix}y^2 & -xy \\ -xy & x^2\end{pmatrix} = \frac{2}{y^3}\begin{pmatrix}y \\ -x\end{pmatrix}\begin{pmatrix}y & -x\end{pmatrix}$, positiva semidefinida para $y > 0$. Para (d), é um supremo de funções afins (@prp-mat-m09-operacoes (b)).
+:::
+
+::: {#exr-mat-m09-am-gm}
+Use a desigualdade de Jensen para provar a desigualdade entre as médias aritmética e geométrica ponderadas: para $x_i > 0$ e $\lambda_i \geq 0$ com $\sum\lambda_i = 1$, $\prod_ix_i^{\lambda_i} \leq \sum_i\lambda_ix_i$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+O logaritmo é côncavo, logo, pelo @thm-mat-m09-jensen aplicado a $-\log$, $\log(\sum_i\lambda_ix_i) \geq \sum_i\lambda_i\log x_i = \log\prod_ix_i^{\lambda_i}$. Exponenciando, segue a desigualdade. A igualdade vale se, e somente se, todos os $x_i$ com $\lambda_i > 0$ são iguais, pela concavidade estrita do logaritmo. Com $\lambda_i = 1/n$: $(x_1\cdots x_n)^{1/n} \leq (x_1 + \cdots + x_n)/n$. A desigualdade de Young, $ab \leq a^p/p + b^q/q$ com $1/p + 1/q = 1$, é o caso $n = 2$, $x_1 = a^p$, $x_2 = b^q$, $\lambda_1 = 1/p$.
+:::
+
+::: {#exr-mat-m09-reta}
+Seja $f: (a, b) \to \R$ convexa. Mostre que as derivadas laterais $f'_-(x)$ e $f'_+(x)$ existem, que $f'_-(x) \leq f'_+(x) \leq f'_-(y)$ para $x < y$, e que $\partial f(x) = [f'_-(x), f'_+(x)]$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pela @prp-mat-m09-direcional com $d = \pm1$, $f'_+(x) = f'(x; 1)$ e $f'_-(x) = -f'(x; -1)$ existem e satisfazem $f'_-(x) \leq f'_+(x)$. Para $x < y$, a monotonia dos quocientes (três inclinações) dá $f'_+(x) \leq \frac{f(y) - f(x)}{y - x} \leq f'_-(y)$. Pela fórmula do máximo, $f'(x; 1) = \max_{g \in \partial f(x)}g$ e $f'(x; -1) = \max_{g \in \partial f(x)}(-g) = -\min\partial f(x)$; como $\partial f(x)$ é um intervalo compacto (convexo e compacto em $\R$), $\partial f(x) = [f'_-(x), f'_+(x)]$. Em particular, $f$ é derivável em $x$ se, e somente se, as derivadas laterais coincidem.
+:::
+
+::: {#exr-mat-m09-lasso}
+Resolva $\min_{x \in \R}\frac12(x - a)^2 + \lambda\abs x$, com $\lambda > 0$, pela condição $0 \in \partial f(x^*)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pela regra da soma, $\partial f(x) = x - a + \lambda\,\partial\abs x$. Se $x^* > 0$, a condição é $x^* - a + \lambda = 0$, isto é, $x^* = a - \lambda$, consistente se $a > \lambda$. Se $x^* < 0$, $x^* = a + \lambda$, consistente se $a < -\lambda$. Se $x^* = 0$, a condição é $0 \in -a + \lambda[-1, 1]$, isto é, $\abs a \leq \lambda$. Logo $x^* = \operatorname{sinal}(a)\max\{\abs a - \lambda, 0\}$, o limiar suave. Como $f$ é fortemente convexa, o minimizador é único. Com regressores ortonormais, o LASSO aplica esse limiar a cada coeficiente de mínimos quadrados.
+:::
+
+::: {#exr-mat-m09-cobb-douglas}
+Seja $f(x_1, x_2) = x_1^ax_2^b$ em $\R^2_{++}$, com $a, b > 0$. Mostre que $f$ é quase-côncava, e que é côncava se, e somente se, $a + b \leq 1$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$f = \exp(g)$ com $g = a\log x_1 + b\log x_2$, côncava (soma de côncavas); pela @prp-mat-m09-quase (b), $f$ é quase-côncava. A hessiana de $f$ é $f\cdot\begin{pmatrix}a(a - 1)/x_1^2 & ab/(x_1x_2) \\ ab/(x_1x_2) & b(b - 1)/x_2^2\end{pmatrix}$. Pela @prp-mat-g07-definida-2x2, ela é negativa semidefinida se, e somente se, os elementos diagonais são $\leq 0$ ($a, b \leq 1$) e o determinante, $\frac{f^2ab}{x_1^2x_2^2}[(a - 1)(b - 1) - ab] = \frac{f^2ab}{x_1^2x_2^2}(1 - a - b)$, é $\geq 0$ — isto é, $a + b \leq 1$ (o que já implica $a, b \leq 1$). Com $a + b > 1$ (retornos crescentes de escala), $f$ não é côncava, mas suas curvas de nível são as mesmas de uma função côncava: as preferências são convexas.
+:::
+
+::: {#exr-mat-m09-fronteira}
+(a) Mostre que a função $f$ que vale 0 em $(0, 1)$ e 1 em $\{0, 1\}$ é convexa em $[0, 1]$ e descontínua. (b) Mostre que $f(x) = -\sqrt x$ em $[0, \infty)$ é convexa, contínua, e tem $\partial f(0) = \varnothing$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), se $x, y \in [0, 1]$ e $\lambda \in (0, 1)$, o ponto $\lambda x + (1 - \lambda)y$ está em $(0, 1)$, a menos que $x = y \in \{0, 1\}$; no primeiro caso, o lado esquerdo da desigualdade de convexidade é $0 \leq$ lado direito; no segundo, os dois lados são iguais. A descontinuidade está nos extremos, fora do interior do domínio — de acordo com o @thm-mat-m09-lipschitz. Para (b), $f'' = \frac14x^{-3/2} > 0$ em $(0, \infty)$, e a convexidade se estende a $0$ por continuidade. Um subgradiente $g$ em 0 exigiria $-\sqrt y \geq gy$ para todo $y > 0$, isto é, $g \leq -1/\sqrt y$ para todo $y > 0$, impossível quando $y \to 0$: a "reta de apoio" seria vertical. O subdiferencial pode ser vazio na fronteira do domínio.
+:::
+
+::: {#exr-mat-m09-forte}
+Seja $f$ diferenciável e fortemente convexa com módulo $m$ em $\R^n$. Mostre que $f$ tem um único minimizador $\vb x^*$ e que $\frac m2\norm{\vb x - \vb x^*}^2 \leq f(\vb x) - f(\vb x^*) \leq \frac{1}{2m}\norm{\nabla f(\vb x)}^2$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Pelo @thm-mat-m09-monotonia (b)(ii) com $\vb x = \vb 0$, $f(\vb y) \geq f(\vb 0) + \nabla f(\vb 0)\T\vb y + \frac m2\norm{\vb y}^2 \to \infty$ quando $\norm{\vb y} \to \infty$: $f$ é coerciva e, sendo contínua, atinge o mínimo (@sec-mat-m01). Se houvesse dois minimizadores, o ponto médio teria valor estritamente menor pela convexidade estrita (consequência de (ii)). Com $\nabla f(\vb x^*) = \vb 0$, (ii) dá a primeira desigualdade. Para a segunda, minimize em $\vb y$ o lado direito de (ii): $f(\vb y) \geq f(\vb x) + \nabla f(\vb x)\T(\vb y - \vb x) + \frac m2\norm{\vb y - \vb x}^2 \geq f(\vb x) - \frac{1}{2m}\norm{\nabla f(\vb x)}^2$ (o mínimo da quadrática é atingido em $\vb y - \vb x = -\nabla f(\vb x)/m$); com $\vb y = \vb x^*$, segue a desigualdade. Ela diz que um gradiente pequeno garante um valor próximo do ótimo — o critério de parada natural dos métodos de gradiente.
+:::
+
+::: {#exr-mat-m09-lucro}
+Seja $Y \subseteq \R^n$ um conjunto de produção qualquer e $\pi(\vb p) = \sup_{\vb y \in Y}\vb p\T\vb y$, suposta finita num aberto de preços. (a) Mostre que $\pi$ é convexa e positivamente homogênea de grau 1. (b) Mostre que, se $\vb y^*(\vb p)$ é ótimo, $\vb y^*(\vb p) \in \partial\pi(\vb p)$, e deduza a **lei da oferta**: $(\vb p' - \vb p)\T(\vb y^*(\vb p') - \vb y^*(\vb p)) \geq 0$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), $\pi$ é o supremo das funções lineares $\vb p \mapsto \vb p\T\vb y$, $\vb y \in Y$, e $\pi(\alpha\vb p) = \alpha\pi(\vb p)$ para $\alpha > 0$. Para (b), para todo $\vb p'$, $\pi(\vb p') \geq (\vb p')\T\vb y^*(\vb p) = \pi(\vb p) + (\vb p' - \vb p)\T\vb y^*(\vb p)$, que é a @eq-mat-m09-subgradiente. Escrevendo a mesma desigualdade com os papéis trocados e somando, $0 \geq (\vb p' - \vb p)\T\vb y^*(\vb p) + (\vb p - \vb p')\T\vb y^*(\vb p')$, que é a lei da oferta: o subdiferencial de uma função convexa é um operador monótono (compare com o @thm-mat-m09-monotonia (a)). Em particular, a oferta de cada bem é não decrescente no próprio preço — sem nenhuma hipótese sobre $Y$.
+:::
+
+## Flashcards {#sec-mat-m09-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se relacionam convexidade de funções e de conjuntos?
+$f$ é convexa se, e somente se, o epígrafo é convexo. Subníveis de convexas são convexos (a recíproca define quase-convexidade). $\delta_C$ é convexa se, e somente se, $C$ é convexo.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Que operações preservam a convexidade de funções?
+Combinações não negativas; supremo pontual de qualquer família; composição com afim; $h \circ g$ com $h$ convexa não decrescente e $g$ convexa; minimização parcial de função conjuntamente convexa.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que a função lucro é convexa e a dispêndio, côncava?
+Lucro: supremo de funções lineares nos preços. Dispêndio: ínfimo de funções lineares nos preços. Nenhuma hipótese sobre tecnologia ou preferências é necessária.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Uma função convexa é contínua?
+No interior do domínio, sim — e localmente lipschitziana (limitada acima pelos vértices de um cubo, depois abaixo, depois Lipschitz). Na fronteira, pode ser descontínua.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são os critérios de convexidade para funções diferenciáveis?
+Gráfico acima das tangentes: $f(\vb y) \geq f(\vb x) + \nabla f(\vb x)\T(\vb y - \vb x)$; gradiente monótono; hessiana positiva semidefinida ($C^2$).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é convexidade forte e o que ela garante?
+$f - \frac m2\norm\cdot^2$ convexa ($\vb Hf \succeq m\Id$). Minimizador único e crescimento quadrático: $f(\vb x) - f^* \geq \frac m2\norm{\vb x - \vb x^*}^2$; também $f(\vb x) - f^* \leq \norm{\nabla f}^2/(2m)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é quase-concavidade e por que é ordinal?
+Conjuntos de nível superior convexos; equivale a $f(\lambda\vb x + (1 - \lambda)\vb y) \geq \min\{f(\vb x), f(\vb y)\}$. Depende só dos conjuntos de nível, preservados por transformações crescentes. Utilidade quase-côncava $\iff$ preferências convexas.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um subgradiente?
+$\vb g$ com $f(\vb y) \geq f(\vb x) + \vb g\T(\vb y - \vb x)$ para todo $\vb y$: inclinação de um hiperplano que suporta o epígrafo em $(\vb x, f(\vb x))$. Ex.: $\partial\abs\cdot(0) = [-1, 1]$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as propriedades do subdiferencial num ponto interior?
+Não vazio, convexo, compacto; $f'(\vb x; \vb d) = \max_{\vb g \in \partial f(\vb x)}\vb g\T\vb d$; $\partial f(\vb x) = \{\nabla f(\vb x)\}$ se, e somente se, $f$ é diferenciável em $\vb x$. Em $\R$: $[f'_-, f'_+]$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a regra da soma e quando vale?
+$\partial(f_1 + f_2)(\vb x) = \partial f_1(\vb x) + \partial f_2(\vb x)$ em pontos interiores aos dois domínios (prova pela fórmula do máximo e separação). Na fronteira, exige qualificação de restrições.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as condições de otimalidade convexas?
+Sem restrições: $\vb 0 \in \partial f(\vb x^*)$. Sobre $C$ convexo: $\vb 0 \in \partial f(\vb x^*) + N_C(\vb x^*)$, com $N_C(\vb x) = \{\vb g : \vb g\T(\vb y - \vb x) \leq 0\ \forall\vb y \in C\}$. Necessárias e suficientes.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual a solução de $\min\frac12(x - a)^2 + \lambda\abs x$?
+Limiar suave: $x^* = \operatorname{sinal}(a)\max\{\abs a - \lambda, 0\}$, de $0 \in x - a + \lambda\partial\abs x$. Base do LASSO.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual o custo de bem-estar das flutuações à la Lucas?
+Com CRRA $\gamma$ e consumo lognormal com variância $\sigma^2$ do log: $1 + \lambda = e^{\gamma\sigma^2/2}$, isto é, $\lambda \approx \gamma\sigma^2/2$. Positivo pela desigualdade de Jensen.
+:::
+
+## Ficha-resumo {#sec-mat-m09-ficha}
+
+::: {.ficha-resumo}
+**Definições.** $f: \R^n \to \R \cup \{\infty\}$ convexa $\iff \operatorname{epi}f$ convexo; $\operatorname{dom}f$ e subníveis convexos; $\delta_C$. Jensen: $f(\sum\lambda_i\vb x_i) \leq \sum\lambda_if(\vb x_i)$; $f(\E\vb X) \leq \E f(\vb X)$.
+
+**Operações.** $\sum\alpha_if_i$ ($\alpha_i \geq 0$); $\sup_\theta f_\theta$; $f(\vb A\vb x + \vb b)$; $h \circ g$ ($h$ convexa não decrescente); $\inf_{\vb y}F(\vb x, \vb y)$. Lucro convexo; dispêndio côncavo; $\lambda_{\max}$, normas, log-soma-exp convexas.
+
+**Regularidade.** Localmente lipschitziana no interior do domínio; pode ser descontínua na fronteira.
+
+**Diferenciáveis.** $f(\vb y) \geq f(\vb x) + \nabla f(\vb x)\T(\vb y - \vb x)$ $\iff$ $\nabla f$ monótono $\iff$ $\vb Hf \succeq 0$. Forte: $\vb Hf \succeq m\Id$; $\frac m2\norm{\vb x - \vb x^*}^2 \leq f - f^* \leq \norm{\nabla f}^2/2m$.
+
+**Quase-concavidade.** $\{f \geq \alpha\}$ convexos $\iff f(\lambda\vb x + (1 - \lambda)\vb y) \geq \min$; ordinal; côncava $\Rightarrow$ quase-côncava; Cobb–Douglas sempre quase-côncava, côncava sse $a + b \leq 1$; soma de quase-côncavas pode falhar.
+
+**Subdiferencial.** $\partial f(\vb x) = \{\vb g : f(\vb y) \geq f(\vb x) + \vb g\T(\vb y - \vb x)\}$. Interior: não vazio, convexo, compacto; $f'(\vb x; \vb d) = \max_{\partial f}\vb g\T\vb d$; singleton $\iff$ diferenciável. Em $\R$: $[f'_-, f'_+]$. Lucro: $\vb y^*(\vb p) \in \partial\pi(\vb p)$.
+
+**Otimalidade.** Soma: $\partial(f_1 + f_2) = \partial f_1 + \partial f_2$ (interior). $N_C(\vb x) = \partial\delta_C(\vb x)$. $\min f$: $\vb 0 \in \partial f$; $\min_Cf$: $\vb 0 \in \partial f + N_C$. LASSO: limiar suave.
+:::
+
+## Notas bibliográficas {#sec-mat-m09-notas}
+
+@rockafellar1970 é a referência definitiva para funções convexas em dimensão finita: funções fechadas e próprias, derivadas direcionais, subdiferenciais, regras de cálculo e dualidade conjugada. @boyd2004 (capítulo 3) apresenta funções convexas com ênfase em reconhecê-las e construí-las, com muitos exemplos (log-soma-exp, perspectiva, funções de matrizes). @sundaram1996 trata convexidade e quase-concavidade do ponto de vista da otimização em economia, com os teoremas de suficiência para funções quase-côncavas. A demonstração da fórmula do máximo e da regra da soma via separação segue a tradição de Hiriart-Urruty e Lemaréchal. O custo de bem-estar das flutuações é de Lucas (1987), e a extensa literatura posterior discute os efeitos de choques persistentes e de mercados incompletos.

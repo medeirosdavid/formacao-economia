@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M08`
+[Mestrado]{.nivel .nivel-M} · [rascunho]{.status} · `MAT-M08`
 
 **Pré-requisitos:** @sec-mat-m10 (*Espaços normados e com produto interno*)
 
@@ -10,16 +10,814 @@
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mat-m08-motivacao}
 
-1. Variedades afins e hiperplanos
-2. Conjuntos convexos e operações
-3. Envoltória convexa e o teorema de Carathéodory
-4. Cones
-5. Interior relativo
-6. Projeção sobre convexos fechados
-7. Teoremas de separação e hiperplanos suporte
-8. Teoremas de alternativa: Farkas e Gordan
-9. Aplicações: não-arbitragem e teoremas do bem-estar
+A convexidade é a propriedade geométrica que torna a economia matematicamente tratável. Conjuntos orçamentários, conjuntos de produção com retornos não crescentes, conjuntos de alocações factíveis e conjuntos de carteiras são convexos; e, quando os conjuntos relevantes são convexos, problemas difíceis de equilíbrio e de otimização se reduzem a uma ideia simples: **dois conjuntos convexos disjuntos podem ser separados por um hiperplano**.
+
+O hiperplano separador é, quase sempre, um **sistema de preços**. No segundo teorema do bem-estar, o hiperplano que separa o conjunto das cestas que melhoram todos os agentes da dotação agregada dá os preços que sustentam uma alocação eficiente como equilíbrio. No teorema fundamental da precificação de ativos, o hiperplano que separa o subespaço das carteiras do ortante dos ganhos sem risco dá os preços de estado. Nas condições de Karush–Kuhn–Tucker (@sec-mat-m03), o hiperplano que separa as direções viáveis das direções de melhora dá os multiplicadores de Lagrange — preços-sombra.
+
+O capítulo desenvolve:
+
+1. variedades afins, hiperplanos e conjuntos convexos;
+2. envoltórias convexas e o teorema de Carathéodory;
+3. cones e interior relativo;
+4. a projeção sobre convexos fechados;
+5. os teoremas de separação e de hiperplano suporte;
+6. os teoremas de alternativa de Farkas, Gordan e Stiemke;
+7. as aplicações à não arbitragem e ao segundo teorema do bem-estar.
+
+## Variedades afins e conjuntos convexos {#sec-mat-m08-convexos}
+
+Trabalhamos em $\R^n$ com o produto interno usual $\vb a\T\vb x$.
+
+::: {#def-mat-m08-afim}
+## Variedades afins, hiperplanos e semiespaços
+Um conjunto $A \subseteq \R^n$ é uma **variedade afim** se contém a reta por quaisquer dois de seus pontos: $\vb x, \vb y \in A$ e $\lambda \in \R$ implicam $\lambda\vb x + (1 - \lambda)\vb y \in A$. Para $\vb a \neq \vb 0$ e $b \in \R$, o conjunto $H = \{\vb x : \vb a\T\vb x = b\}$ é um **hiperplano**, com **vetor normal** $\vb a$, e $\{\vb x : \vb a\T\vb x \leq b\}$ é um **semiespaço fechado** (aberto, com desigualdade estrita). A **envoltória afim** $\operatorname{aff}S$ de um conjunto $S$ é a menor variedade afim que o contém.
 :::
+
+::: {#prp-mat-m08-afim}
+## Estrutura das variedades afins
+Um conjunto não vazio $A$ é uma variedade afim se, e somente se, $A = \vb x_0 + L$ para um subespaço $L$ (único, chamado **direção** de $A$) e qualquer $\vb x_0 \in A$; a **dimensão** de $A$ é a de $L$. Toda variedade afim é o conjunto das soluções de um sistema linear $\vb B\vb x = \vb c$; os hiperplanos são as variedades afins de dimensão $n - 1$.
+:::
+
+::: {.proof}
+Se $A$ é afim e $\vb x_0 \in A$, seja $L = A - \vb x_0$. Para $\vb u = \vb x - \vb x_0 \in L$ e $\lambda \in \R$, $\lambda\vb u = [\lambda\vb x + (1 - \lambda)\vb x_0] - \vb x_0 \in L$; para $\vb u, \vb v \in L$, $\vb u + \vb v = 2[\frac12(\vb u + \vb x_0) + \frac12(\vb v + \vb x_0)] - 2\vb x_0 \in L$, porque o ponto médio está em $A$ e $L$ é fechado por múltiplos. Logo $L$ é subespaço. Se $A = \vb x_0 + L = \vb x_1 + L'$, então $\vb x_1 - \vb x_0 \in L$ e $L' = L + (\vb x_0 - \vb x_1) = L$. A recíproca é imediata. Se $L$ tem dimensão $k$, tome uma base $\vb b_1, \dots, \vb b_{n-k}$ do complemento ortogonal de $L$ e $\vb B$ a matriz de linhas $\vb b_i\T$; então $L$ é o núcleo de $\vb B$ (@cor-mat-m10-complemento) e $A = \{\vb x : \vb B\vb x = \vb B\vb x_0\}$. Com $k = n - 1$, $\vb B$ tem uma única linha.
+:::
+
+::: {#def-mat-m08-convexo}
+## Conjunto convexo
+Um conjunto $C \subseteq \R^n$ é **convexo** se, para quaisquer $\vb x, \vb y \in C$ e $\lambda \in [0, 1]$, $\lambda\vb x + (1 - \lambda)\vb y \in C$.
+:::
+
+Exemplos: subespaços, variedades afins, semiespaços, bolas de qualquer norma (pela desigualdade triangular), o ortante $\R^n_+$, o simplex $\Delta = \{\vb p \geq \vb 0 : \sum_ip_i = 1\}$, o conjunto orçamentário $\{\vb x \geq \vb 0 : \vb p\T\vb x \leq w\}$ e o conjunto das matrizes simétricas positivas semidefinidas (@exr-mat-m08-operacoes).
+
+::: {#prp-mat-m08-operacoes}
+## Operações que preservam a convexidade
+Sejam $C, D \subseteq \R^n$ convexos. São convexos:
+
+(a) a interseção de qualquer família de convexos;
+(b) a **soma de Minkowski** $C + D = \{\vb x + \vb y : \vb x \in C, \vb y \in D\}$ e os múltiplos $\alpha C$;
+(c) a imagem $\vb TC$ e a pré-imagem $\vb T\inv(E)$ de convexos por uma aplicação afim $\vb x \mapsto \vb A\vb x + \vb b$;
+(d) o produto cartesiano $C \times D$;
+(e) o fecho $\overline C$ e o interior $\interior C$.
+:::
+
+::: {.proof}
+Para (a), se $\vb x, \vb y$ estão em todos os conjuntos, o segmento também está. Para (b), $\lambda(\vb x + \vb y) + (1 - \lambda)(\vb x' + \vb y') = [\lambda\vb x + (1 - \lambda)\vb x'] + [\lambda\vb y + (1 - \lambda)\vb y']$. Para (c), aplicações afins preservam combinações convexas: $T(\lambda\vb x + (1 - \lambda)\vb y) = \lambda T\vb x + (1 - \lambda)T\vb y$. (d) é imediato. Para (e), se $\vb x_k \to \vb x$ e $\vb y_k \to \vb y$ com $\vb x_k, \vb y_k \in C$, então $\lambda\vb x_k + (1 - \lambda)\vb y_k \in C$ converge para $\lambda\vb x + (1 - \lambda)\vb y$. Se $\vb x, \vb y \in \interior C$, com $B(\vb x, r), B(\vb y, r) \subseteq C$, então $B(\lambda\vb x + (1 - \lambda)\vb y, r) = \lambda B(\vb x, r) + (1 - \lambda)B(\vb y, r) \subseteq C$, por (b) e pela convexidade de $C$.
+:::
+
+A união de convexos, em geral, não é convexa — e é por isso que preferências não convexas ou tecnologias com custos fixos quebram os teoremas de separação.
+
+## Envoltória convexa e o teorema de Carathéodory {#sec-mat-m08-envoltoria}
+
+::: {#def-mat-m08-envoltoria}
+## Combinações convexas e envoltória convexa
+Uma **combinação convexa** de $\vb x_1, \dots, \vb x_m$ é um ponto $\sum_i\lambda_i\vb x_i$ com $\lambda_i \geq 0$ e $\sum_i\lambda_i = 1$. A **envoltória convexa** $\operatorname{conv}S$ de um conjunto $S$ é a interseção de todos os convexos que contêm $S$ — o menor convexo que o contém.
+:::
+
+::: {#prp-mat-m08-combinacoes}
+## A envoltória como conjunto de combinações
+$\operatorname{conv}S$ é o conjunto de todas as combinações convexas (finitas) de pontos de $S$.
+:::
+
+::: {.proof}
+Seja $K$ o conjunto das combinações convexas de pontos de $S$. $K$ contém $S$ e é convexo: uma combinação convexa de duas combinações convexas é uma combinação convexa. Logo $\operatorname{conv}S \subseteq K$. Reciprocamente, todo convexo $C \supseteq S$ contém as combinações convexas de pontos de $S$, por indução no número de pontos: para $\lambda_m < 1$,
+$$
+\sum_{i=1}^m\lambda_i\vb x_i = (1 - \lambda_m)\sum_{i<m}\frac{\lambda_i}{1 - \lambda_m}\vb x_i + \lambda_m\vb x_m,
+$$
+uma combinação de dois pontos de $C$ (o primeiro, pela hipótese de indução). Logo $K \subseteq \operatorname{conv}S$.
+:::
+
+::: {#thm-mat-m08-caratheodory}
+## Teorema de Carathéodory
+Se $S \subseteq \R^n$, todo ponto de $\operatorname{conv}S$ é combinação convexa de no máximo $n + 1$ pontos de $S$.
+:::
+
+::: {.proof}
+Seja $\vb x = \sum_{i=1}^m\lambda_i\vb x_i$, com $\lambda_i > 0$, $\sum\lambda_i = 1$ e $m$ mínimo. Suponha $m > n + 1$. Os $m - 1 > n$ vetores $\vb x_i - \vb x_m$, $i < m$, são linearmente dependentes em $\R^n$: existem $\mu_1, \dots, \mu_{m-1}$, não todos nulos, com $\sum_{i<m}\mu_i(\vb x_i - \vb x_m) = \vb 0$. Com $\mu_m = -\sum_{i<m}\mu_i$, temos $\sum_i\mu_i\vb x_i = \vb 0$ e $\sum_i\mu_i = 0$, e algum $\mu_i > 0$. Seja $t = \min\{\lambda_i/\mu_i : \mu_i > 0\}$. Então $\lambda_i' = \lambda_i - t\mu_i \geq 0$, $\sum_i\lambda_i' = 1$, $\sum_i\lambda_i'\vb x_i = \vb x$, e $\lambda_i' = 0$ para o índice que atinge o mínimo — uma representação com menos pontos, contradizendo a minimalidade.
+:::
+
+::: {#cor-mat-m08-compacto}
+## A envoltória convexa de um compacto é compacta
+Se $K \subseteq \R^n$ é compacto, $\operatorname{conv}K$ é compacto.
+:::
+
+::: {.proof}
+Pelo teorema de Carathéodory, $\operatorname{conv}K$ é a imagem do conjunto compacto $\Delta_{n+1} \times K^{n+1}$ (o simplex de $\R^{n+1}$ vezes $n + 1$ cópias de $K$) pela função contínua $(\vb\lambda, \vb x_1, \dots, \vb x_{n+1}) \mapsto \sum_i\lambda_i\vb x_i$; a imagem contínua de um compacto é compacta (@thm-mat-m01-continuidade).
+:::
+
+A envoltória convexa de um fechado não precisa ser fechada: a de $\{(0, 0)\} \cup \{(x, 1) : x \in \R\}$ é $\{(x, y) : 0 < y \leq 1\} \cup \{(0, 0)\}$. Em economia, o teorema de Carathéodory reaparece no lema de Shapley–Folkman, que diz que a soma de muitos conjuntos não convexos é "quase convexa" — a justificativa para tratar como convexas as economias com muitos agentes (@sec-mic-m03).
+
+## Cones e interior relativo {#sec-mat-m08-cones}
+
+::: {#def-mat-m08-cone}
+## Cones
+Um conjunto $K$ é um **cone** se $\vb x \in K$ e $\alpha \geq 0$ implicam $\alpha\vb x \in K$. Um cone é **convexo** se é também convexo, o que equivale a ser fechado por somas. O **cone gerado** por $\vb a_1, \dots, \vb a_m$ é $\operatorname{cone}(\vb a_1, \dots, \vb a_m) = \{\sum_i\lambda_i\vb a_i : \lambda_i \geq 0\} = \{\vb A\vb\lambda : \vb\lambda \geq \vb 0\}$, em que $\vb A$ tem colunas $\vb a_i$. O **cone polar** de um conjunto $S$ é $S^\circ = \{\vb y : \vb y\T\vb x \leq 0 \text{ para todo } \vb x \in S\}$.
+:::
+
+Cones finitamente gerados descrevem, por exemplo, os ganhos alcançáveis com carteiras sem venda a descoberto, ou as combinações de atividades de uma tecnologia linear. Que eles sejam **fechados** é a peça técnica de que o lema de Farkas precisa — e não é óbvio, porque a imagem de um fechado por uma aplicação linear não precisa ser fechada.
+
+::: {#prp-mat-m08-cone-finito}
+## Cones finitamente gerados são fechados
+Todo ponto de $\operatorname{cone}(\vb a_1, \dots, \vb a_m)$ é combinação não negativa de um subconjunto linearmente independente dos $\vb a_i$ (Carathéodory para cones). Em consequência, todo cone finitamente gerado é um convexo fechado.
+:::
+
+::: {.proof}
+Seja $\vb x = \sum_{i \in I}\lambda_i\vb a_i$, com $\lambda_i > 0$ e $I$ de cardinalidade mínima. Se os $\vb a_i$, $i \in I$, fossem dependentes, haveria $\mu_i$ não todos nulos com $\sum_{i \in I}\mu_i\vb a_i = \vb 0$, e podemos supor algum $\mu_i > 0$ (troque o sinal, se preciso). Com $t = \min\{\lambda_i/\mu_i : \mu_i > 0\}$, os coeficientes $\lambda_i - t\mu_i$ são não negativos, representam $\vb x$ e um deles se anula — contradição. Assim, o cone é a união dos cones $\operatorname{cone}(\vb a_i : i \in J)$ com $J$ percorrendo os subconjuntos linearmente independentes, que são finitos em número. Cada um desses é fechado: se $\vb A_J$ tem colunas independentes e $\vb A_J\vb\lambda_k \to \vb y$ com $\vb\lambda_k \geq \vb 0$, então $\vb\lambda_k = (\vb A_J\T\vb A_J)\inv\vb A_J\T(\vb A_J\vb\lambda_k) \to (\vb A_J\T\vb A_J)\inv\vb A_J\T\vb y \defeq \vb\lambda \geq \vb 0$, e $\vb y = \lim\vb A_J\vb\lambda_k = \vb A_J\vb\lambda$. Uma união finita de fechados é fechada.
+:::
+
+O interior de um convexo pode ser vazio sem que o conjunto seja "degenerado" num sentido relevante: um disco no plano $x_3 = 0$ de $\R^3$ não tem interior, mas tem um interior natural dentro do plano que o contém.
+
+::: {#def-mat-m08-interior-relativo}
+## Interior relativo
+O **interior relativo** de um convexo $C$ é $\operatorname{ri}C = \{\vb x \in C : B(\vb x, r) \cap \operatorname{aff}C \subseteq C \text{ para algum } r > 0\}$, o interior de $C$ como subconjunto do espaço métrico $\operatorname{aff}C$.
+:::
+
+::: {#lem-mat-m08-segmento}
+## Princípio do segmento e consequências
+Seja $C \subseteq \R^n$ convexo.
+
+(a) Se $\vb x \in \interior C$ e $\vb y \in \overline C$, então $(1 - t)\vb x + t\vb y \in \interior C$ para todo $t \in [0, 1)$.
+(b) Se $C \neq \varnothing$, então $\interior C \neq \varnothing$ se, e somente se, $\operatorname{aff}C = \R^n$; e $\operatorname{ri}C \neq \varnothing$.
+(c) $\interior\overline C = \interior C$.
+
+As afirmações (a) e (c) valem também com $\operatorname{ri}$ no lugar de $\interior$.
+:::
+
+::: {.proof}
+Para (a), seja $B(\vb x, r) \subseteq C$, $\vb w = (1 - t)\vb x + t\vb y$ e $\vb y' \in C$ com $t\norm{\vb y - \vb y'} < (1 - t)r/2$. Para $\vb u$ com $\norm{\vb u - \vb w} < (1 - t)r/2$, escreva $\vb u = (1 - t)\vb x' + t\vb y'$, com $\vb x' = (\vb u - t\vb y')/(1 - t)$. Então
+$$
+\norm{\vb x' - \vb x} = \frac{\norm{\vb u - \vb w + t(\vb y - \vb y')}}{1 - t} < \frac{(1 - t)r/2 + (1 - t)r/2}{1 - t} = r,
+$$
+de modo que $\vb x' \in C$ e, por convexidade, $\vb u \in C$: a bola de raio $(1 - t)r/2$ em torno de $\vb w$ está em $C$.
+
+Para (b), seja $k$ a dimensão de $\operatorname{aff}C$. Então $C$ contém $k + 1$ pontos **afimmente independentes** $\vb x_0, \dots, \vb x_k$ (isto é, com $\vb x_i - \vb x_0$ linearmente independentes); senão, todos os pontos de $C$ estariam numa variedade afim de dimensão menor. O simplex $\operatorname{conv}\{\vb x_0, \dots, \vb x_k\} \subseteq C$ é a imagem de $\{\vb\lambda \geq \vb 0 : \sum\lambda_i = 1\}$ pela bijeção afim $\vb\lambda \mapsto \sum_i\lambda_i\vb x_i$ sobre $\operatorname{aff}C$, cuja inversa é contínua; a imagem do conjunto relativamente aberto $\{\lambda_i > 0\}$ é relativamente aberta em $\operatorname{aff}C$ e contém o baricentro, que está, portanto, em $\operatorname{ri}C$. Se $k = n$, isso dá $\interior C \neq \varnothing$; se $k < n$, $C$ está num hiperplano, que tem interior vazio.
+
+Para (c), $\interior C \subseteq \interior\overline C$ trivialmente. Seja $\vb x \in \interior\overline C$. Então $\interior\overline C \neq \varnothing$, logo $\operatorname{aff}\overline C = \R^n$; como $\operatorname{aff}C$ é fechado (é a solução de um sistema linear) e contém $C$, contém $\overline C$, e $\operatorname{aff}C = \R^n$. Por (b), existe $\vb z \in \interior C$. Para $\varepsilon > 0$ pequeno, $\vb y = \vb x + \varepsilon(\vb x - \vb z) \in \overline C$, e $\vb x = \frac{1}{1 + \varepsilon}\vb y + \frac{\varepsilon}{1 + \varepsilon}\vb z$; por (a), $\vb x \in \interior C$. As versões relativas seguem trabalhando dentro de $\operatorname{aff}C$, identificado com $\R^k$.
+:::
+
+## Projeção sobre convexos fechados {#sec-mat-m08-projecao}
+
+O teorema da projeção do @sec-mat-m10 (@thm-mat-m10-projecao), aplicado a $\R^n$, diz que para cada convexo fechado não vazio $C$ e cada $\vb x$ existe um único ponto $P_C(\vb x) \in C$ mais próximo de $\vb x$, caracterizado pela **desigualdade variacional**
+$$
+(\vb x - P_C(\vb x))\T(\vb c - P_C(\vb x)) \leq 0 \qquad\text{para todo } \vb c \in C .
+$$ {#eq-mat-m08-variacional}
+Geometricamente: o vetor que vai da projeção a $\vb x$ faz ângulo obtuso com todas as direções que apontam para dentro de $C$.
+
+::: {#thm-mat-m08-projecao}
+## A projeção é não expansiva
+Para $C$ convexo, fechado e não vazio, e quaisquer $\vb x, \vb y$,
+$$
+\norm{P_C(\vb x) - P_C(\vb y)}^2 \leq (\vb x - \vb y)\T(P_C(\vb x) - P_C(\vb y)) \leq \norm{\vb x - \vb y}^2 .
+$$
+Em particular, $P_C$ é lipschitziana com constante 1.
+:::
+
+::: {.proof}
+Sejam $\vb p = P_C(\vb x)$ e $\vb q = P_C(\vb y)$. Pela @eq-mat-m08-variacional, com $\vb c = \vb q$ e com $\vb c = \vb p$, respectivamente, $(\vb x - \vb p)\T(\vb q - \vb p) \leq 0$ e $(\vb y - \vb q)\T(\vb p - \vb q) \leq 0$. Somando, $[(\vb x - \vb y) - (\vb p - \vb q)]\T(\vb q - \vb p) \leq 0$, isto é, $\norm{\vb p - \vb q}^2 \leq (\vb x - \vb y)\T(\vb p - \vb q)$; a segunda desigualdade é Cauchy–Schwarz seguida de divisão por $\norm{\vb p - \vb q}$ (se não nulo).
+:::
+
+Projeções sobre conjuntos simples têm fórmulas explícitas — numa caixa, truncar cada coordenada; numa bola, reescalar; num subespaço, a matriz de projeção do @sec-mat-m02 (@exr-mat-m08-projecoes) —, e são o passo básico dos métodos de gradiente projetado para otimização com restrições (@sec-cmp-m03).
+
+## Separação e hiperplanos suporte {#sec-mat-m08-separacao}
+
+Um hiperplano $\{\vb x : \vb a\T\vb x = b\}$ **separa** $C$ e $D$ se $\vb a\T\vb x \leq b \leq \vb a\T\vb y$ para todos $\vb x \in C$, $\vb y \in D$, e os **separa estritamente** se $\sup_C\vb a\T\vb x < \inf_D\vb a\T\vb y$.
+
+::: {#thm-mat-m08-ponto}
+## Separação estrita de um ponto e um convexo fechado
+Sejam $C \subseteq \R^n$ convexo, fechado e não vazio, e $\vb x_0 \notin C$. Então existe $\vb a \neq \vb 0$ com
+$$
+\vb a\T\vb c \leq \vb a\T\vb x_0 - \norm{\vb a}^2 < \vb a\T\vb x_0 \qquad\text{para todo } \vb c \in C .
+$$
+:::
+
+::: {.proof}
+Seja $\vb p = P_C(\vb x_0)$ e $\vb a = \vb x_0 - \vb p \neq \vb 0$. Pela @eq-mat-m08-variacional, $\vb a\T(\vb c - \vb p) \leq 0$, isto é, $\vb a\T\vb c \leq \vb a\T\vb p = \vb a\T\vb x_0 - \vb a\T\vb a$.
+:::
+
+::: {#thm-mat-m08-suporte}
+## Hiperplano suporte
+Sejam $C \subseteq \R^n$ convexo e $\vb x_0 \notin \interior C$ (por exemplo, um ponto da fronteira de $C$). Então existe $\vb a \neq \vb 0$ com $\vb a\T\vb c \leq \vb a\T\vb x_0$ para todo $\vb c \in C$.
+:::
+
+::: {.proof}
+Pelo @lem-mat-m08-segmento (c), $\vb x_0 \notin \interior\overline C$, de modo que existem pontos $\vb x_k \notin \overline C$ com $\vb x_k \to \vb x_0$. Pelo @thm-mat-m08-ponto aplicado ao convexo fechado $\overline C$, existem $\vb a_k$, que podemos normalizar para $\norm{\vb a_k} = 1$, com $\vb a_k\T\vb c < \vb a_k\T\vb x_k$ para todo $\vb c \in C$. Pela compacidade da esfera, uma subsequência $\vb a_{k_j} \to \vb a$, com $\norm{\vb a} = 1$. Passando ao limite, $\vb a\T\vb c \leq \vb a\T\vb x_0$ para todo $\vb c \in C$.
+:::
+
+Se $\vb x_0$ está na fronteira de $C$, o hiperplano $\{\vb x : \vb a\T\vb x = \vb a\T\vb x_0\}$ passa por $\vb x_0$ e deixa $C$ inteiro de um lado: é um **hiperplano suporte**. Para uma função côncava diferenciável, o hiperplano tangente ao gráfico (@eq-mat-g07-tangente) é um hiperplano suporte do seu hipógrafo; no @sec-mat-m09, o teorema acima produz "tangentes" (subgradientes) mesmo sem diferenciabilidade.
+
+::: {#thm-mat-m08-separacao}
+## Teorema da separação
+Sejam $C, D \subseteq \R^n$ convexos, não vazios e disjuntos. Então existe $\vb a \neq \vb 0$ com $\vb a\T\vb x \leq \vb a\T\vb y$ para todos $\vb x \in C$ e $\vb y \in D$; isto é, um hiperplano separa $C$ e $D$. Se, além disso, $C$ é fechado e $D$ é compacto, a separação é estrita.
+:::
+
+::: {.proof}
+O conjunto $E = C - D = \{\vb x - \vb y : \vb x \in C, \vb y \in D\}$ é convexo (@prp-mat-m08-operacoes) e não contém $\vb 0$, porque $C \cap D = \varnothing$; em particular, $\vb 0 \notin \interior E$. Pelo @thm-mat-m08-suporte, existe $\vb a \neq \vb 0$ com $\vb a\T(\vb x - \vb y) \leq 0$ para todos $\vb x \in C$, $\vb y \in D$ — trocando o sinal de $\vb a$, obtemos o enunciado com $\vb a\T\vb x \leq \vb a\T\vb y$. Se $C$ é fechado e $D$ compacto, $E$ é fechado: se $\vb x_k - \vb y_k \to \vb z$, uma subsequência $\vb y_{k_j} \to \vb y \in D$, e então $\vb x_{k_j} \to \vb z + \vb y$, que está em $C$ por ser fechado. Pelo @thm-mat-m08-ponto, existe $\vb a$ com $\vb a\T(\vb x - \vb y) \leq -\norm{\vb a}^2 < 0$ para todos $\vb x \in C$, $\vb y \in D$, de onde $\sup_C\vb a\T\vb x \leq \inf_D\vb a\T\vb y - \norm{\vb a}^2$.
+:::
+
+Sem compacidade, a separação estrita pode falhar mesmo para fechados: $\{(x, y) : y \leq 0\}$ e $\{(x, y) : x > 0,\ y \geq 1/x\}$ são convexos fechados disjuntos cuja distância é zero. A versão mais fina do teorema, que admitimos (@rockafellar1970, teorema 11.3), garante uma separação **própria** — com $C \cup D$ não contido no hiperplano — se, e somente se, $\operatorname{ri}C \cap \operatorname{ri}D = \varnothing$. Em dimensão infinita, a separação é o teorema de Hahn–Banach, que exige uma hipótese de interior não vazio (@sec-mat-d04).
+
+## Teoremas de alternativa {#sec-mat-m08-alternativa}
+
+Um **teorema de alternativa** afirma que, de dois sistemas lineares, exatamente um tem solução. A solução do segundo sistema é um **certificado** de que o primeiro é impossível — e, nas aplicações, esse certificado é um vetor de preços.
+
+::: {#thm-mat-m08-farkas}
+## Lema de Farkas
+Sejam $\vb A$ uma matriz $m \times n$ e $\vb b \in \R^m$. Exatamente uma das afirmações vale:
+
+(a) existe $\vb x \in \R^n$ com $\vb A\vb x = \vb b$ e $\vb x \geq \vb 0$;
+(b) existe $\vb y \in \R^m$ com $\vb A\T\vb y \geq \vb 0$ e $\vb b\T\vb y < 0$.
+:::
+
+::: {.proof}
+As duas não valem simultaneamente: se $\vb A\vb x = \vb b$ com $\vb x \geq \vb 0$ e $\vb A\T\vb y \geq \vb 0$, então $\vb b\T\vb y = \vb x\T\vb A\T\vb y \geq 0$. Suponha que (a) falhe, isto é, $\vb b \notin K = \{\vb A\vb x : \vb x \geq \vb 0\}$, o cone gerado pelas colunas de $\vb A$, que é convexo e fechado pela @prp-mat-m08-cone-finito. Pelo @thm-mat-m08-ponto, existe $\vb a$ com $\vb a\T\vb z < \vb a\T\vb b$ para todo $\vb z \in K$. Como $\vb 0 \in K$, $\vb a\T\vb b > 0$; como $K$ é um cone, $\vb a\T\vb z \leq 0$ para todo $\vb z \in K$ — senão, $\vb a\T(\alpha\vb z) \to \infty$ com $\alpha \to \infty$ violaria a desigualdade. Com $\vb y = -\vb a$: $\vb y\T\vb A\vb x \geq 0$ para todo $\vb x \geq \vb 0$, isto é, $\vb A\T\vb y \geq \vb 0$, e $\vb b\T\vb y < 0$.
+:::
+
+Geometricamente: ou $\vb b$ está no cone gerado pelas colunas de $\vb A$, ou existe um hiperplano pela origem que deixa o cone de um lado e $\vb b$ estritamente do outro. Em programação linear, o lema de Farkas é o núcleo do teorema da dualidade (@sec-mat-m03); em linguagem de preços, diz que uma cesta $\vb b$ não pode ser produzida por atividades não negativas se, e somente se, existe um sistema de preços sob o qual todas as atividades têm valor não negativo e $\vb b$ tem valor negativo.
+
+::: {#thm-mat-m08-gordan}
+## Teorema de Gordan
+Seja $\vb A$ uma matriz $m \times n$. Exatamente uma das afirmações vale:
+
+(a) existe $\vb x$ com $\vb A\vb x > \vb 0$ (todas as coordenadas positivas);
+(b) existe $\vb y \geq \vb 0$, $\vb y \neq \vb 0$, com $\vb A\T\vb y = \vb 0$.
+:::
+
+::: {.proof}
+Não valem juntas: se $\vb A\vb x > \vb 0$ e $\vb y \geq \vb 0$ é não nulo, então $\vb y\T\vb A\vb x > 0$, mas $\vb y\T\vb A\vb x = (\vb A\T\vb y)\T\vb x = 0$. Se (a) falha, o subespaço $L = \{\vb A\vb x\}$ e o ortante aberto $P = \{\vb z : \vb z > \vb 0\}$ são convexos disjuntos. Pelo @thm-mat-m08-separacao, existe $\vb y \neq \vb 0$ com $\vb y\T\vb\ell \leq \vb y\T\vb z$ para todos $\vb\ell \in L$, $\vb z \in P$. Como $L$ é um subespaço, $\vb y\T\vb\ell$ é limitado superiormente em $L$ só se $\vb y\T\vb\ell = 0$ para todo $\vb\ell \in L$, isto é, $\vb A\T\vb y = \vb 0$. Então $\vb y\T\vb z \geq 0$ para todo $\vb z > \vb 0$, e, fazendo $\vb z \to \vb e_i$, $y_i \geq 0$.
+:::
+
+::: {#thm-mat-m08-stiemke}
+## Lema de Stiemke
+Seja $\vb A$ uma matriz $m \times n$. Exatamente uma das afirmações vale:
+
+(a) existe $\vb x$ com $\vb A\vb x \geq \vb 0$ e $\vb A\vb x \neq \vb 0$;
+(b) existe $\vb y > \vb 0$ (todas as coordenadas positivas) com $\vb A\T\vb y = \vb 0$.
+:::
+
+::: {.proof}
+Não valem juntas: se $\vb y > \vb 0$ e $\vb A\vb x \geq \vb 0$ é não nulo, $0 < \vb y\T\vb A\vb x = (\vb A\T\vb y)\T\vb x = 0$. Se (a) falha, o subespaço $L = \{\vb A\vb x\}$ é disjunto do simplex $\Delta = \{\vb z \geq \vb 0 : \sum_iz_i = 1\}$: um elemento comum seria não negativo e não nulo. $L$ é fechado e $\Delta$ é compacto; pelo @thm-mat-m08-separacao, existe $\vb a$ com $\sup_{\vb\ell \in L}\vb a\T\vb\ell < \inf_{\vb z \in \Delta}\vb a\T\vb z$. Como antes, o supremo finito sobre o subespaço força $\vb a\T\vb\ell = 0$ para todo $\vb\ell \in L$, isto é, $\vb A\T\vb a = \vb 0$; e então $\vb a\T\vb z > 0$ para todo $\vb z \in \Delta$, em particular $a_i = \vb a\T\vb e_i > 0$. Tome $\vb y = \vb a$.
+:::
+
+## Aplicações: não arbitragem e o segundo teorema do bem-estar {#sec-mat-m08-aplicacoes-teoricas}
+
+**Não arbitragem.** Considere um mercado com $N$ ativos e $S$ estados da natureza no período seguinte. O ativo $j$ custa $q_j$ hoje e paga $d_{sj}$ no estado $s$; $\vb D$ é a matriz $S \times N$ de pagamentos. Uma carteira $\vb\theta \in \R^N$ (com vendas a descoberto permitidas) custa $\vb q\T\vb\theta$ e paga $\vb D\vb\theta$. Uma **arbitragem** é uma carteira que não custa nada (ou rende algo hoje), nunca dá prejuízo e, em algum estado ou hoje, dá ganho estrito: $\vb q\T\vb\theta \leq 0$, $\vb D\vb\theta \geq \vb 0$, e $(-\vb q\T\vb\theta, \vb D\vb\theta) \neq \vb 0$.
+
+::: {#thm-mat-m08-ftap}
+## Teorema fundamental da precificação de ativos (estados finitos)
+Não há arbitragem se, e somente se, existe um vetor de **preços de estado** $\vb\psi > \vb 0$ (todas as coordenadas positivas) com $\vb q = \vb D\T\vb\psi$, isto é, $q_j = \sum_s\psi_sd_{sj}$ para todo ativo $j$. Se há um ativo sem risco com pagamento $1 + r$ em todos os estados, então $\vb\pi = (1 + r)\vb\psi$ é uma probabilidade com todas as coordenadas positivas — a **medida neutra ao risco** — e $q_j = \E^{\vb\pi}[d_j]/(1 + r)$.
+:::
+
+::: {.proof}
+Seja $\vb M$ a matriz $(S + 1) \times N$ obtida empilhando a linha $-\vb q\T$ sobre $\vb D$. Uma arbitragem é exatamente um $\vb\theta$ com $\vb M\vb\theta \geq \vb 0$ e $\vb M\vb\theta \neq \vb 0$. Pelo @thm-mat-m08-stiemke, não há arbitragem se, e somente se, existe $\vb y = (y_0, \vb y_1) > \vb 0$ em $\R^{S+1}$ com $\vb M\T\vb y = -y_0\vb q + \vb D\T\vb y_1 = \vb 0$, isto é, $\vb q = \vb D\T\vb\psi$ com $\vb\psi = \vb y_1/y_0 > \vb 0$. Se o ativo $j_0$ paga $1 + r$ em todos os estados, $q_{j_0} = (1 + r)\sum_s\psi_s$; normalizando o preço do ativo sem risco para 1, $\sum_s\pi_s = 1$, e $q_j = \sum_s\psi_sd_{sj} = \sum_s\pi_sd_{sj}/(1 + r)$.
+:::
+
+Os preços de estado são únicos se, e somente se, $\vb D$ tem posto $S$ — o mercado é **completo** —, porque então $\vb D\T$ é injetiva. Em mercados incompletos, há um conjunto de preços de estado compatíveis com os preços observados, e um ativo novo tem um **intervalo** de preços sem arbitragem (@sec-mat-m08-aplicacao). A versão em tempo contínuo, com martingais, é o teorema de Harrison–Kreps–Pliska (@sec-fin-m03).
+
+**O segundo teorema do bem-estar.** Considere uma economia de trocas com $I$ consumidores, $n$ bens, dotação agregada $\vb\omega \in \R^n_{++}$ e relações de preferência $\succsim_i$ sobre $\R^n_+$. Uma alocação $(\vb x_1^*, \dots, \vb x_I^*)$, com $\sum_i\vb x_i^* = \vb\omega$, é **Pareto-ótima** se não existe alocação factível que todos considerem pelo menos tão boa e algum considere estritamente melhor.
+
+::: {#thm-mat-m08-bem-estar}
+## Segundo teorema do bem-estar
+Suponha que cada $\succsim_i$ seja contínua, convexa (os conjuntos $\{\vb x : \vb x \succ_i \vb z\}$ são convexos) e estritamente monótona, e que $(\vb x_i^*)$ seja Pareto-ótima com $\vb x_i^* \in \R^n_{++}$ para todo $i$. Então existe um vetor de preços $\vb p \geq \vb 0$, $\vb p \neq \vb 0$, tal que, para cada $i$, $\vb x_i^*$ é uma cesta preferida no conjunto orçamentário $\{\vb x \geq \vb 0 : \vb p\T\vb x \leq \vb p\T\vb x_i^*\}$. Isto é, com transferências de renda que deem a cada consumidor a riqueza $\vb p\T\vb x_i^*$, a alocação é um equilíbrio competitivo.
+:::
+
+::: {.proof}
+Sejam $V_i = \{\vb x \in \R^n_+ : \vb x \succ_i \vb x_i^*\}$, convexos por hipótese, e $V = V_1 + \cdots + V_I$, convexo pela @prp-mat-m08-operacoes. Pela otimalidade de Pareto, $\vb\omega \notin V$: se $\vb\omega = \sum_i\vb x_i$ com $\vb x_i \succ_i \vb x_i^*$ para todo $i$, a alocação $(\vb x_i)$ seria uma melhora de Pareto. Pelo @thm-mat-m08-separacao, aplicado a $V$ e $\{\vb\omega\}$, existe $\vb p \neq \vb 0$ com $\vb p\T\vb z \geq \vb p\T\vb\omega$ para todo $\vb z \in V$.
+
+Primeiro, $\vb p\T\vb x \geq \vb p\T\vb x_i^*$ para todo $\vb x \in V_i$. De fato, pela monotonicidade estrita, $\vb x_j^* + \varepsilon\mathbf 1 \in V_j$ para $j \neq i$ e todo $\varepsilon > 0$; então $\vb p\T\vb x + \sum_{j \neq i}\vb p\T(\vb x_j^* + \varepsilon\mathbf 1) \geq \vb p\T\vb\omega = \sum_j\vb p\T\vb x_j^*$, e, com $\varepsilon \to 0$, $\vb p\T\vb x \geq \vb p\T\vb x_i^*$. Segundo, $\vb p \geq \vb 0$: aplicando o mesmo argumento a $\vb x = \vb x_i^* + \vb e_k + \varepsilon\mathbf 1 \in V_i$, obtemos $p_k + \varepsilon\,\vb p\T\mathbf 1 \geq 0$ para todo $\varepsilon$, logo $p_k \geq 0$. Como $\vb p \geq \vb 0$ é não nulo e $\vb x_i^* > \vb 0$, a riqueza $w_i = \vb p\T\vb x_i^*$ é positiva.
+
+Por fim, suponha que alguma cesta $\vb x \geq \vb 0$ com $\vb p\T\vb x \leq w_i$ fosse estritamente preferida a $\vb x_i^*$. Pela continuidade, $t\vb x \succ_i \vb x_i^*$ para $t < 1$ suficientemente próximo de 1, e $\vb p\T(t\vb x) = t\,\vb p\T\vb x < w_i$ (se $\vb p\T\vb x > 0$; se $\vb p\T\vb x = 0$, a desigualdade estrita vale porque $w_i > 0$). Isso contradiz a primeira parte, aplicada a $t\vb x \in V_i$.
+:::
+
+A convexidade das preferências é essencial: sem ela, $V$ pode conter pontos de todos os lados de $\vb\omega$, e nenhum hiperplano separa. O primeiro teorema do bem-estar, ao contrário, não usa convexidade nem separação. A versão com produção, e o tratamento das hipóteses de interioridade, estão no @sec-mic-m03.
+
+## Pontes {#sec-mat-m08-pontes}
+
+- **Funções convexas (@sec-mat-m09).** Epígrafos convexos; subgradientes como hiperplanos suporte; cone normal e condições de otimalidade.
+- **Otimização com desigualdades (@sec-mat-m03).** As condições de Karush–Kuhn–Tucker saem do lema de Farkas; a dualidade lagrangiana, da separação no espaço dos valores das restrições.
+- **Equilíbrio geral (@sec-mic-m03, @sec-mic-m04).** Segundo teorema do bem-estar; mercados completos e incompletos; lema de Shapley–Folkman.
+- **Finanças (@sec-fin-m03, @sec-fin-g05).** Preços de estado, medida neutra ao risco e o fator estocástico de desconto como a forma "contínua" do @thm-mat-m08-ftap.
+- **Pontos fixos (@sec-mat-m05).** Envoltórias convexas e simplex no lema de Sperner e no teorema de Brouwer; correspondências de valores convexos no teorema de Kakutani.
+- **Análise funcional (@sec-mat-d04).** Hahn–Banach como separação em dimensão infinita.
+
+## Interativo {#sec-mat-m08-interativo}
+
+::: {.content-visible when-format="html"}
+**Separando um disco de um polígono.** Mova o disco (centro e raio). Quando os dois convexos são disjuntos, o interativo calcula os pontos mais próximos — a projeção do centro sobre o polígono e o ponto do disco na direção dela — e desenha o hiperplano separador (vermelho), perpendicular ao segmento que os une e passando pelo seu ponto médio, como na prova do @thm-mat-m08-separacao. Quando se intersectam, não há separação estrita.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof cxM08 = controle("centro do disco: x", [-4, 4], {valor: -2.2, passo: 0.05, casas: 2})
+viewof cyM08 = controle("centro do disco: y", [-3, 3], {valor: 1.2, passo: 0.05, casas: 2})
+viewof rM08 = controle("raio", [0.2, 2.5], {valor: 1, passo: 0.05, casas: 2})
+```
+
+```{ojs}
+//| echo: false
+md`${sepM08.dist > 0 ? `Distância entre os conjuntos: **${fmtM08(sepM08.dist)}**. Hiperplano separador: ${fmtM08(sepM08.a[0])}·x + ${fmtM08(sepM08.a[1])}·y = ${fmtM08(sepM08.b)} (normal unitária apontando do polígono para o disco).` : "Os conjuntos se intersectam: não existe hiperplano que os separe estritamente."}`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 480, grid: true,
+  x: {label: null, domain: [-5, 5]}, y: {label: null, domain: [-3.75, 3.75]},
+  marks: [
+    Plot.line(poligM08.concat([poligM08[0]]), {x: "x", y: "y", fill: "#2F5D8A", fillOpacity: 0.25, stroke: "#2F5D8A"}),
+    Plot.line(discoM08, {x: "x", y: "y", fill: "#C98B2B", fillOpacity: 0.3, stroke: "#C98B2B", clip: true}),
+    Plot.line(sepM08.reta, {x: "x", y: "y", stroke: "#8C2F39", strokeWidth: 2, clip: true}),
+    Plot.line(sepM08.seg, {x: "x", y: "y", stroke: "#3A7D44", strokeWidth: 2, strokeDasharray: "4,3"}),
+    Plot.dot(sepM08.seg, {x: "x", y: "y", fill: "#3A7D44", r: 4})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+fmtM08 = v => v.toFixed(2).replace(".", ",")
+poligM08 = [{x: 0.5, y: -2.5}, {x: 3.5, y: -1.5}, {x: 4, y: 1.5}, {x: 2, y: 2.5}, {x: 0.2, y: 0.5}]
+discoM08 = d3.range(0, 121).map(i => ({x: cxM08 + rM08 * Math.cos(2 * Math.PI * i / 120), y: cyM08 + rM08 * Math.sin(2 * Math.PI * i / 120)}))
+sepM08 = {
+  const c = [cxM08, cyM08], P = poligM08
+  let dentro = true
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length]
+    if ((b.x - a.x) * (c[1] - a.y) - (b.y - a.y) * (c[0] - a.x) < 0) dentro = false
+  }
+  let melhor = {d: Infinity, q: null}
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length]
+    const vx = b.x - a.x, vy = b.y - a.y
+    let t = ((c[0] - a.x) * vx + (c[1] - a.y) * vy) / (vx * vx + vy * vy)
+    t = Math.max(0, Math.min(1, t))
+    const q = [a.x + t * vx, a.y + t * vy], d = Math.hypot(c[0] - q[0], c[1] - q[1])
+    if (d < melhor.d) melhor = {d, q}
+  }
+  const dist = dentro ? 0 : Math.max(melhor.d - rM08, 0)
+  if (dist <= 0) return {dist: 0, reta: [], seg: [], a: [0, 0], b: 0}
+  const q = melhor.q, u = [(c[0] - q[0]) / melhor.d, (c[1] - q[1]) / melhor.d]
+  const pd = [c[0] - rM08 * u[0], c[1] - rM08 * u[1]]
+  const m = [(q[0] + pd[0]) / 2, (q[1] + pd[1]) / 2]
+  const t = [-u[1], u[0]]
+  return {dist, a: u, b: u[0] * m[0] + u[1] * m[1],
+    reta: [{x: m[0] - 12 * t[0], y: m[1] - 12 * t[1]}, {x: m[0] + 12 * t[0], y: m[1] + 12 * t[1]}],
+    seg: [{x: q[0], y: q[1]}, {x: pd[0], y: pd[1]}]}
+}
+```
+:::
+
+**Preços de estado e arbitragem.** Um mercado com dois estados tem três ativos: um título sem risco que paga 1 nos dois estados, uma ação que paga 2 no estado bom e 0,5 no ruim, e uma opção de compra sobre a ação com preço de exercício $K$. Escolha os preços. Cada ativo define uma reta $d_{1j}\psi_1 + d_{2j}\psi_2 = q_j$ no plano dos preços de estado $(\psi_1, \psi_2)$. Pelo @thm-mat-m08-ftap, não há arbitragem se, e somente se, as três retas passam por um ponto comum do quadrante positivo (sombreado). O texto descreve a arbitragem quando ela existe.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof qbM08 = controle("preço do título", [0.7, 1.1], {valor: 0.95, passo: 0.005, casas: 3})
+viewof qaM08 = controle("preço da ação", [0.3, 2.2], {valor: 1.1, passo: 0.01, casas: 2})
+viewof kM08 = controle("preço de exercício K", [0.5, 2], {valor: 1, passo: 0.05, casas: 2})
+viewof qoM08 = controle("preço da opção", [0, 1], {valor: 0.35, passo: 0.005, casas: 3})
+```
+
+```{ojs}
+//| echo: false
+md`${arbM08.texto}`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 400, grid: true,
+  x: {label: "ψ₁ (estado bom)", domain: [-0.6, 1.4]}, y: {label: "ψ₂ (estado ruim)", domain: [-0.6, 1.4]},
+  color: {legend: true, domain: ["título", "ação", "opção"], range: ["#2F5D8A", "#C98B2B", "#3A7D44"]},
+  marks: [
+    Plot.rect([{x1: 0, x2: 1.4, y1: 0, y2: 1.4}], {x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "#9AA5B1", fillOpacity: 0.2}),
+    Plot.ruleX([0]), Plot.ruleY([0]),
+    Plot.line(arbM08.retas, {x: "x", y: "y", stroke: "ativo", z: "ativo", strokeWidth: 2, clip: true}),
+    Plot.dot(arbM08.psi ? [{x: arbM08.psi[0], y: arbM08.psi[1]}] : [], {x: "x", y: "y", r: 6, fill: "#8C2F39"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+arbM08 = {
+  const D = {título: [1, 1], ação: [2, 0.5], opção: [Math.max(2 - kM08, 0), Math.max(0.5 - kM08, 0)]}
+  const q = {título: qbM08, ação: qaM08, opção: qoM08}
+  const retas = []
+  for (const [nome, d] of Object.entries(D)) {
+    if (Math.abs(d[1]) > 1e-9) {
+      for (const x of [-1, 2]) retas.push({ativo: nome, x, y: (q[nome] - d[0] * x) / d[1]})
+    } else if (Math.abs(d[0]) > 1e-9) {
+      for (const y of [-1, 2]) retas.push({ativo: nome, x: q[nome] / d[0], y})
+    }
+  }
+  const det = 1 * 0.5 - 1 * 2
+  const psi = [(0.5 * qbM08 - 1 * qaM08) / det, (-2 * qbM08 + 1 * qaM08) / det]
+  const fmt = (v, c = 3) => v.toFixed(c).replace(".", ",")
+  const preco = D.opção[0] * psi[0] + D.opção[1] * psi[1]
+  let texto
+  if (psi[0] <= 0 || psi[1] <= 0) {
+    const s = psi[0] <= 0 ? 1 : 2
+    texto = `Título e ação implicam ψ = (${fmt(psi[0])}; ${fmt(psi[1])}), com ψ${s === 1 ? "₁" : "₂"} ≤ 0: **há arbitragem**. A carteira de título e ação que paga 1 no estado ${s === 1 ? "bom" : "ruim"} e 0 no outro custa ${fmt(psi[s - 1])} ≤ 0 — compre-a.`
+  } else if (Math.abs(preco - qoM08) > 5e-4) {
+    texto = `Título e ação implicam ψ = (${fmt(psi[0])}; ${fmt(psi[1])}) > 0 e um preço de não arbitragem de **${fmt(preco)}** para a opção. Ao preço de ${fmt(qoM08)}, **há arbitragem**: ${qoM08 > preco ? "venda a opção e compre a carteira de título e ação que a replica" : "compre a opção e venda a carteira que a replica"}, embolsando ${fmt(Math.abs(qoM08 - preco))} hoje sem risco.`
+  } else {
+    texto = `As três retas se encontram em ψ = (${fmt(psi[0])}; ${fmt(psi[1])}) > 0: **não há arbitragem**. Probabilidades neutras ao risco: (${fmt(psi[0] / (psi[0] + psi[1]))}; ${fmt(psi[1] / (psi[0] + psi[1]))}).`
+  }
+  return {retas, psi: (psi[0] > -0.6 && psi[1] > -0.6) ? psi : null, texto}
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — a separação de um disco e um polígono pelo hiperplano perpendicular ao segmento entre os pontos mais próximos, e a determinação de preços de estado e arbitragens num mercado com dois estados e três ativos — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-mat-m08-laboratorio}
+
+### Carathéodory em ação
+
+Escrevemos um ponto do interior de uma nuvem de 40 pontos no plano como combinação convexa de todos eles e reduzimos a representação pelo algoritmo da prova, até no máximo $n + 1 = 3$ pontos.
+
+```{python}
+import numpy as np
+from scipy import optimize
+
+rng = np.random.default_rng(8)
+pts = rng.normal(size=(40, 2))
+lam = rng.dirichlet(np.ones(40))
+x = lam @ pts
+
+
+def caratheodory(pts, lam, tol=1e-12):
+    lam = lam.copy()
+    while True:
+        ativos = np.flatnonzero(lam > tol)
+        if len(ativos) <= pts.shape[1] + 1:
+            return ativos, lam
+        V = (pts[ativos[:-1]] - pts[ativos[-1]]).T
+        mu = np.linalg.svd(V)[2][-1]          # vetor do nucleo de V
+        mu = np.append(mu, -mu.sum())
+        if mu.max() <= 0:
+            mu = -mu
+        pos = mu > tol
+        t = np.min(lam[ativos][pos] / mu[pos])
+        lam[ativos] -= t * mu
+        lam[lam < tol] = 0
+
+
+ativos, lam2 = caratheodory(pts, lam)
+pesos = np.round(lam2[ativos], 4)
+print(f"pontos usados: {len(ativos)}; pesos {pesos}")
+print(f"soma dos pesos {lam2.sum():.6f}; "
+      f"erro de representacao {np.linalg.norm(lam2 @ pts - x):.1e}")
+```
+
+### Projeções e o método das projeções alternadas
+
+Projetamos sobre uma caixa, uma bola e o simplex, verificamos a desigualdade variacional e a não expansividade, e encontramos um ponto da interseção de dois convexos projetando alternadamente sobre cada um — o método de von Neumann, que converge para convexos fechados com interseção não vazia.
+
+```{python}
+def proj_caixa(x, lo, hi):
+    return np.clip(x, lo, hi)
+
+
+def proj_bola(x, r=1.0):
+    n = np.linalg.norm(x)
+    return x if n <= r else r * x / n
+
+
+def proj_simplex(v):
+    u = np.sort(v)[::-1]
+    css = np.cumsum(u) - 1
+    k = np.flatnonzero(u - css / np.arange(1, len(v) + 1) > 0)[-1]
+    return np.maximum(v - css[k] / (k + 1), 0)
+
+
+v = rng.normal(size=6) * 2
+p = proj_simplex(v)
+amostras = rng.dirichlet(np.ones(6), size=5000)
+pior = np.max((amostras - p) @ (v - p))
+print(f"projecao no simplex: {np.round(p, 3)}; soma {p.sum():.3f}")
+print(f"max (v - p)'(c - p) sobre 5000 pontos do simplex: {pior:.2e}")
+X, Y = rng.normal(size=(2, 2000, 6)) * 3
+razao = (np.linalg.norm([proj_simplex(a) - proj_simplex(b)
+                         for a, b in zip(X, Y)], axis=1)
+         / np.linalg.norm(X - Y, axis=1))
+print(f"maior razao ||P(x) - P(y)|| / ||x - y||: {razao.max():.3f}")
+
+z = np.array([3.0, 2.5])
+for k in range(200):
+    z = proj_caixa(proj_bola(z, 1.0), [0.6, -1], [2, 0.5])
+print(f"projecoes alternadas (bola e caixa): z = {np.round(z, 4)}; "
+      f"norma {np.linalg.norm(z):.4f}")
+```
+
+### Farkas e certificados por programação linear
+
+Para decidir qual alternativa do lema de Farkas vale, resolvemos um problema de programação linear: procurar $\vb x \geq \vb 0$ com $\vb A\vb x = \vb b$ e, se não houver, um certificado $\vb y$ com $\vb A\T\vb y \geq \vb 0$, $\vb b\T\vb y < 0$ (normalizado por $\vb b\T\vb y \geq -1$).
+
+```{python}
+def farkas(A, b):
+    m, n = A.shape
+    r = optimize.linprog(np.zeros(n), A_eq=A, b_eq=b,
+                         bounds=[(0, None)] * n, method="highs")
+    if r.status == 0:
+        return "x", r.x
+    r = optimize.linprog(b, A_ub=-A.T, b_ub=np.zeros(n),
+                         bounds=[(-1, 1)] * m, method="highs")
+    return "y", r.x
+
+
+A = np.array([[1.0, 2.0, 0.0], [0.0, 1.0, 1.0]])
+for b in [np.array([3.0, 2.0]), np.array([-1.0, 1.0])]:
+    tipo, sol = farkas(A, b)
+    if tipo == "x":
+        print(f"b = {b}: x >= 0 com Ax = b: {np.round(sol, 3)}")
+    else:
+        print(f"b = {b}: certificado y = {np.round(sol, 3)}; "
+              f"A'y = {np.round(A.T @ sol, 3)}, b'y = {b @ sol:.3f}")
+```
+
+### Não arbitragem num mercado com três estados
+
+Um mercado com três estados tem um título, uma ação e uma opção de compra sobre a ação. Verificamos, para dois preços da opção, se existem preços de estado positivos: maximizamos o menor $\psi_s$ sujeito a $\vb D\T\vb\psi = \vb q$. Se o máximo é positivo, não há arbitragem; se não, o problema dual dá uma carteira de arbitragem.
+
+```{python}
+D = np.array([[1.0, 1.3, 0.3],
+              [1.0, 1.0, 0.0],
+              [1.0, 0.8, 0.0]])
+limites = [(None, None)] * 3 + [(None, 1)]
+for q_opc in [0.08, 0.15]:
+    q = np.array([0.97, 1.0, q_opc])
+    # variaveis (psi_1, psi_2, psi_3, s): max s, s <= psi_k
+    c = np.array([0, 0, 0, -1.0])
+    A_ub = np.hstack([-np.eye(3), np.ones((3, 1))])
+    A_eq = np.hstack([D.T, np.zeros((3, 1))])
+    res = optimize.linprog(c, A_ub=A_ub, b_ub=np.zeros(3), A_eq=A_eq,
+                           b_eq=q, bounds=limites, method="highs")
+    psi = res.x[:3]
+    if res.x[3] > 1e-9:
+        print(f"opcao a {q_opc}: psi = {np.round(psi, 4)} > 0; "
+              "sem arbitragem")
+    else:
+        theta = np.linalg.solve(D, (psi < 0).astype(float))
+        print(f"opcao a {q_opc}: psi = {np.round(psi, 4)}; "
+              "ha arbitragem")
+        print(f"   carteira {np.round(theta, 3)} custa "
+              f"{q @ theta:.4f} e paga {np.round(D @ theta, 3)}")
+```
+
+## Aplicação: preços sem arbitragem de uma opção de dólar {#sec-mat-m08-aplicacao}
+
+Usamos a taxa de câmbio (PTAX de venda, SGS 1) e a meta da Selic (SGS 432) para montar um mercado de um período, de um mês, com dois ativos: um título em reais que rende a Selic e uma posição em dólares aplicada a uma taxa externa $r^*$ (fixada, de forma ilustrativa, em 4% ao ano). A volatilidade mensal $\sigma$ do câmbio é estimada pelos retornos logarítmicos mensais desde 2015. Num **modelo binomial**, o dólar sobe para $S_0e^{\sigma}$ ou cai para $S_0e^{-\sigma}$; o mercado é completo, os preços de estado são únicos e uma opção de compra no dinheiro (preço de exercício $K = S_0$) tem um único preço sem arbitragem. Num **modelo trinomial**, acrescentamos um estado intermediário em que o câmbio não muda: com dois ativos e três estados, o mercado é incompleto, os preços de estado formam um segmento e a opção tem um **intervalo** de preços sem arbitragem, cujos extremos calculamos por programação linear — minimizando e maximizando $\vb d_{\text{opção}}\T\vb\psi$ sobre os $\vb\psi \geq \vb 0$ com $\vb D\T\vb\psi = \vb q$, que é a dualidade de Farkas (@sec-mat-m03).
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+try:
+    cambio = dados.sgs("cambio", inicio="2015-01-01")
+    selic = dados.sgs("selic_meta", inicio="2015-01-01")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    S = cambio.resample("ME").last().dropna()
+    ret = np.log(S).diff().dropna()
+    sigma = ret.std()
+    S0 = float(S.iloc[-1])
+    r = (1 + float(selic.iloc[-1]) / 100) ** (1 / 12) - 1
+    r_ext = 1.04 ** (1 / 12) - 1
+    K = S0
+
+    def mercado(estados):
+        S1 = S0 * estados
+        Dm = np.column_stack([np.full(len(S1), 1 + r),
+                              S1 * (1 + r_ext)])
+        return S1, Dm
+
+    q = np.array([1.0, S0])
+    S1b, Db = mercado(np.exp([sigma, -sigma]))
+    psi_b = np.linalg.solve(Db.T, q)
+    opc_b = np.maximum(S1b - K, 0)
+    preco_b = psi_b @ opc_b
+    S1t, Dt = mercado(np.exp([sigma, 0.0, -sigma]))
+    opc_t = np.maximum(S1t - K, 0)
+    lim = []
+    for sinal in (1, -1):
+        rr = optimize.linprog(sinal * opc_t, A_eq=Dt.T, b_eq=q,
+                              bounds=[(0, None)] * 3, method="highs")
+        lim.append(sinal * rr.fun)
+    print(f"cambio em {S.index[-1]:%m/%Y}: {S0:.4f} R$/US$; "
+          f"sigma mensal {100 * sigma:.2f}%")
+    print(f"Selic mensal {100 * r:.3f}%; taxa externa mensal "
+          f"{100 * r_ext:.3f}%")
+    print(f"binomial: psi = {np.round(psi_b, 4)}; "
+          f"preco da opcao {preco_b:.4f}")
+    print(f"trinomial: precos sem arbitragem em "
+          f"({lim[0]:.4f}; {lim[1]:.4f})")
+```
+
+```{python}
+if disponivel:
+    t = np.linspace(0, 1, 201)
+    rr0 = optimize.linprog(opc_t, A_eq=Dt.T, b_eq=q,
+                           bounds=[(0, None)] * 3, method="highs").x
+    rr1 = optimize.linprog(-opc_t, A_eq=Dt.T, b_eq=q,
+                           bounds=[(0, None)] * 3, method="highs").x
+    seg = np.outer(1 - t, rr0) + np.outer(t, rr1)
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+    axs[0].hist(100 * ret, bins=30, color=graficos.PALETA["azul"],
+                alpha=0.8)
+    for v in (sigma, -sigma):
+        axs[0].axvline(100 * v, color=graficos.PALETA["vinho"], ls="--")
+    axs[0].set_xlabel("retorno logarítmico mensal do dólar (%)")
+    axs[0].set_ylabel("meses")
+    pi_t = seg * (1 + r)
+    axs[1].plot(pi_t[:, 1], seg @ opc_t, color=graficos.PALETA["azul"],
+                label="trinomial (intervalo)")
+    axs[1].axhline(preco_b, color=graficos.PALETA["vinho"], ls="--",
+                   label="binomial")
+    axs[1].set_xlabel("probabilidade neutra ao risco do estado central")
+    axs[1].set_ylabel("preço da opção (R$)")
+    axs[1].legend(frameon=False)
+    graficos.fonte(axs[0], "BCB (PTAX venda, série 1; meta Selic, "
+                   "série 432), via SGS.")
+    fig.tight_layout()
+    plt.show()
+
+    br = lambda v, c=4: f"{v:.{c}f}".replace(".", ",")
+    pi_b = psi_b * (1 + r)
+    resumo = (f"Com câmbio de R\\$ {br(S0)} por dólar e volatilidade "
+              f"mensal de {br(100 * sigma, 2)}%, o modelo binomial dá "
+              f"probabilidades neutras ao risco de {br(pi_b[0], 3)} "
+              f"(alta) e {br(pi_b[1], 3)} (queda) e um preço único de "
+              f"R\\$ {br(preco_b)} para a opção de compra no dinheiro "
+              f"de um dólar. No modelo trinomial, qualquer preço no "
+              f"intervalo de R\\$ {br(lim[0])} a R\\$ {br(lim[1])} é "
+              f"compatível com a ausência de arbitragem (os extremos "
+              f"correspondem a preços de estado com uma coordenada "
+              f"nula, excluídos pelo teorema)."
+              + (" O extremo superior coincide com o preço binomial: "
+                 "é o caso em que o estado central tem preço nulo."
+                 if abs(lim[1] - preco_b) < 1e-6 else ""))
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+O exercício mostra a lógica do @thm-mat-m08-ftap, não um método de precificação: o modelo de um período com dois ou três estados é uma caricatura da distribuição do câmbio, a taxa externa foi fixada arbitrariamente e o mercado de opções de dólar na B3 negocia com volatilidades implícitas que embutem prêmios de risco. A lição robusta é a do mercado incompleto: quando há mais estados que ativos linearmente independentes, a ausência de arbitragem restringe os preços de um ativo novo a um intervalo, e escolher um ponto dentro dele exige informação adicional — preferências, um modelo de equilíbrio ou os preços observados de outras opções. Os modelos de tempo contínuo do @sec-est-d04 tornam o mercado completo outra vez, com negociação contínua.
+
+## Exercícios resolvidos {#sec-mat-m08-exercicios}
+
+::: {#exr-mat-m08-operacoes}
+Mostre que são convexos: (a) o conjunto das matrizes simétricas $n \times n$ positivas semidefinidas (visto em $\R^{n \times n}$), e que ele é um cone; (b) o conjunto $\{\vb x : \norm{\vb x - \vb a} \leq \norm{\vb x - \vb b}\}$; (c) o conjunto das distribuições de probabilidade sobre $n$ estados com média $\mu$ dada. Dê um exemplo de dois convexos cuja união não é convexa.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), o conjunto é a interseção, sobre todos os $\vb v \in \R^n$, dos semiespaços $\{\vb A : \vb v\T\vb A\vb v \geq 0\}$ (lineares em $\vb A$), intersectada com o subespaço das matrizes simétricas; é convexo pela @prp-mat-m08-operacoes (a), e $\alpha\vb A$ é semidefinida para $\alpha \geq 0$. Para (b), $\norm{\vb x - \vb a}^2 \leq \norm{\vb x - \vb b}^2$ equivale a $2(\vb b - \vb a)\T\vb x \leq \norm{\vb b}^2 - \norm{\vb a}^2$, um semiespaço. Para (c), é a interseção do simplex com o hiperplano $\sum_ip_ix_i = \mu$. A união das retas $\{y = 0\}$ e $\{x = 0\}$ não contém o ponto médio de $(1, 0)$ e $(0, 1)$.
+:::
+
+::: {#exr-mat-m08-caratheodory}
+(a) Mostre que a cota $n + 1$ do teorema de Carathéodory não pode ser melhorada. (b) Mostre que a soma de Minkowski de dois convexos compactos é compacta e convexa, e que a de dois convexos fechados pode não ser fechada.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), o baricentro dos vértices $\vb 0, \vb e_1, \dots, \vb e_n$ de um simplex em $\R^n$ não está na envoltória de $n$ deles: cada face omite um vértice, e o baricentro tem todas as coordenadas baricêntricas iguais a $1/(n + 1) > 0$, que são únicas para pontos afimmente independentes. Para (b), $C + D$ é a imagem de $C \times D$, compacto, pela soma, contínua; a convexidade vem da @prp-mat-m08-operacoes. Contraexemplo: $C = \{(x, y) : x > 0, y \geq 1/x\}$ e $D = \{(x, 0) : x \leq 0\}$ — ambos convexos e fechados —, mas $C + D = \{(x, y) : y > 0\}$, que não é fechado.
+:::
+
+::: {#exr-mat-m08-projecoes}
+Encontre a projeção sobre (a) a caixa $\{\vb x : \vb l \leq \vb x \leq \vb u\}$; (b) a bola fechada de raio $r$ centrada na origem; (c) o hiperplano $\{\vb x : \vb a\T\vb x = b\}$. Verifique a desigualdade variacional em cada caso.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), o problema se separa em coordenadas: $p_i = \min\{\max\{x_i, l_i\}, u_i\}$. Para cada $i$, $(x_i - p_i)(c_i - p_i) \leq 0$ para $c_i \in [l_i, u_i]$ (se $x_i > u_i$, então $p_i = u_i$ e $c_i - u_i \leq 0$; analogamente abaixo; dentro, $x_i - p_i = 0$), e a soma dá a @eq-mat-m08-variacional. Para (b), $\vb p = \vb x$ se $\norm{\vb x} \leq r$, e $\vb p = r\vb x/\norm{\vb x}$ caso contrário; então $(\vb x - \vb p)\T(\vb c - \vb p) = (\norm{\vb x}/r - 1)\vb p\T(\vb c - \vb p) \leq 0$, porque $\vb p\T\vb c \leq r\norm{\vb c} \leq r^2 = \vb p\T\vb p$. Para (c), $\vb p = \vb x - \frac{\vb a\T\vb x - b}{\norm{\vb a}^2}\vb a$ (@exr-mat-g07-projecao), e $\vb x - \vb p$ é múltiplo de $\vb a$, ortogonal a $\vb c - \vb p$ para $\vb c$ no hiperplano: a desigualdade vale com igualdade, como para subespaços.
+:::
+
+::: {#exr-mat-m08-polar}
+Seja $K$ um cone convexo fechado não vazio. Mostre que $K^{\circ\circ} = K$. Conclua que, para $K = \operatorname{cone}(\vb a_1, \dots, \vb a_m)$, $K^\circ = \{\vb y : \vb A\T\vb y \leq \vb 0\}$ e reinterprete o lema de Farkas.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Se $\vb x \in K$ e $\vb y \in K^\circ$, então $\vb y\T\vb x \leq 0$, logo $K \subseteq K^{\circ\circ}$. Se $\vb x_0 \notin K$, o @thm-mat-m08-ponto dá $\vb a$ com $\vb a\T\vb z < \vb a\T\vb x_0$ para todo $\vb z \in K$; como no lema de Farkas, ser $K$ um cone força $\vb a\T\vb z \leq 0$ em $K$ — isto é, $\vb a \in K^\circ$ — e $\vb a\T\vb x_0 > 0$, logo $\vb x_0 \notin K^{\circ\circ}$. Para o cone gerado, $\vb y\T\vb A\vb\lambda \leq 0$ para todo $\vb\lambda \geq \vb 0$ se, e somente se, $\vb A\T\vb y \leq \vb 0$. O lema de Farkas diz: $\vb b \in K$ se, e somente se, $\vb b\T\vb y \leq 0$ para todo $\vb y$ com $\vb A\T\vb y \leq \vb 0$ — isto é, $K = K^{\circ\circ}$ para cones finitamente gerados (com $\vb y$ no lugar de $-\vb y$ do enunciado).
+:::
+
+::: {#exr-mat-m08-gale}
+Use o lema de Farkas para provar: exatamente uma das afirmações vale — (a) existe $\vb x$ com $\vb A\vb x \leq \vb b$; (b) existe $\vb y \geq \vb 0$ com $\vb A\T\vb y = \vb 0$ e $\vb b\T\vb y < 0$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\vb A\vb x \leq \vb b$ tem solução se, e somente se, existem $\vb u, \vb v, \vb s \geq \vb 0$ com $\vb A\vb u - \vb A\vb v + \vb s = \vb b$ (escreva $\vb x = \vb u - \vb v$ e $\vb s = \vb b - \vb A\vb x$), isto é, se o sistema $[\vb A\ \ {-\vb A}\ \ \Id]\vb z = \vb b$, $\vb z \geq \vb 0$, tem solução. Pelo lema de Farkas, isso falha se, e somente se, existe $\vb y$ com $\vb A\T\vb y \geq \vb 0$, $-\vb A\T\vb y \geq \vb 0$, $\vb y \geq \vb 0$ e $\vb b\T\vb y < 0$ — isto é, $\vb A\T\vb y = \vb 0$, $\vb y \geq \vb 0$, $\vb b\T\vb y < 0$. Interpretação: um sistema de desigualdades é impossível se, e somente se, alguma combinação não negativa delas produz a contradição $0 \leq \vb b\T\vb y < 0$.
+:::
+
+::: {#exr-mat-m08-arbitragem}
+Num mercado com dois estados, um título paga $(1, 1)$ e custa $0{,}9$, e uma ação paga $(3, 1)$ e custa $2{,}5$. (a) Há arbitragem? (b) E se a ação custar $1{,}5$? (c) No caso sem arbitragem, qual o preço de uma opção de compra sobre a ação com preço de exercício 2?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Os preços de estado resolvem $\psi_1 + \psi_2 = 0{,}9$ e $3\psi_1 + \psi_2 = q_a$, isto é, $\psi_1 = (q_a - 0{,}9)/2$ e $\psi_2 = 0{,}9 - \psi_1$. Para (a), com $q_a = 2{,}5$: $\psi_1 = 0{,}8$ e $\psi_2 = 0{,}1 > 0$ — sem arbitragem. Para (b), com $q_a = 1{,}5$: $\psi_1 = 0{,}3$, $\psi_2 = 0{,}6$ — também sem arbitragem. (Haveria arbitragem se $q_a \leq 0{,}9$ ou $q_a \geq 2{,}7$: abaixo, a ação domina o título e custa menos; acima, três títulos custam 2,7, pagam $(3, 3) \geq (3, 1)$ e são mais baratos que a ação.) Para (c), a opção paga $(1, 0)$, o ativo de Arrow do estado 1: custa $\psi_1$, isto é, $0{,}8$ no caso (a) e $0{,}3$ no caso (b). A carteira replicante tem $1/2$ ação e $-1/2$ título.
+:::
+
+::: {#exr-mat-m08-pareto-gordan}
+Sejam $f_1, \dots, f_m: \R^n \to \R$ diferenciáveis e $\vb x^*$ um ponto **Pareto-ótimo** para o problema de minimizar todas simultaneamente: não existe $\vb x$ com $f_i(\vb x) \leq f_i(\vb x^*)$ para todo $i$, com desigualdade estrita para algum. Mostre que existem $\lambda_i \geq 0$, não todos nulos, com $\sum_i\lambda_i\nabla f_i(\vb x^*) = \vb 0$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Se existisse $\vb d$ com $\nabla f_i(\vb x^*)\T\vb d < 0$ para todo $i$, então, pela definição de derivada, $f_i(\vb x^* + t\vb d) < f_i(\vb x^*)$ para todo $i$ e $t > 0$ pequeno — uma melhora estrita para todos os objetivos, contradizendo a otimalidade de Pareto. Logo o sistema $\vb A\vb d > \vb 0$, com $\vb A$ de linhas $-\nabla f_i(\vb x^*)\T$, não tem solução. Pelo @thm-mat-m08-gordan, existe $\vb\lambda \geq \vb 0$ não nulo com $\vb A\T\vb\lambda = -\sum_i\lambda_i\nabla f_i(\vb x^*) = \vb 0$. É a condição de primeira ordem da otimalidade de Pareto: os gradientes não podem apontar todos para um mesmo semiespaço aberto. Com $\lambda_i > 0$, $\vb x^*$ é ponto crítico da soma ponderada $\sum_i\lambda_if_i$ — o "planejador com pesos de Pareto" (@sec-mat-m03).
+:::
+
+## Flashcards {#sec-mat-m08-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um conjunto convexo e que operações preservam a convexidade?
+Contém o segmento entre dois de seus pontos. Preservam: interseções, somas de Minkowski, imagens e pré-imagens afins, produtos, fecho e interior. Uniões não.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Carathéodory?
+Em $\R^n$, todo ponto da envoltória convexa de $S$ é combinação convexa de no máximo $n + 1$ pontos de $S$. Consequência: a envoltória convexa de um compacto é compacta.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que cones finitamente gerados são fechados?
+Cada ponto é combinação não negativa de geradores linearmente independentes (Carathéodory para cones); o cone gerado por colunas independentes é fechado, e há finitos subconjuntos.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é o interior relativo e por que importa?
+O interior dentro da envoltória afim. Todo convexo não vazio tem interior relativo não vazio; separação própria de $C$ e $D$ $\iff$ $\operatorname{ri}C \cap \operatorname{ri}D = \varnothing$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se caracteriza a projeção sobre um convexo fechado?
+$\vb p = P_C(\vb x)$ se, e somente se, $\vb p \in C$ e $(\vb x - \vb p)\T(\vb c - \vb p) \leq 0$ para todo $\vb c \in C$. $P_C$ é não expansiva.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se separa um ponto de um convexo fechado?
+$\vb a = \vb x_0 - P_C(\vb x_0)$: $\vb a\T\vb c \leq \vb a\T\vb x_0 - \norm{\vb a}^2$ para todo $\vb c \in C$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema do hiperplano suporte?
+Se $C$ é convexo e $\vb x_0 \notin \interior C$, existe $\vb a \neq \vb 0$ com $\vb a\T\vb c \leq \vb a\T\vb x_0$ para todo $\vb c \in C$. Prova: separar pontos de fora que convergem a $\vb x_0$ e passar ao limite.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando dois convexos podem ser separados? E estritamente?
+Disjuntos e não vazios: sempre (separar $\vb 0$ de $C - D$). Estritamente: se um é fechado e o outro compacto. Dois fechados disjuntos podem ter distância zero.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o lema de Farkas?
+Exatamente um: $\vb A\vb x = \vb b$, $\vb x \geq \vb 0$; ou $\vb A\T\vb y \geq \vb 0$, $\vb b\T\vb y < 0$. Ou $\vb b$ está no cone das colunas, ou um hiperplano pela origem o separa do cone.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que dizem os teoremas de Gordan e Stiemke?
+Gordan: $\vb A\vb x > \vb 0$ tem solução, ou $\vb A\T\vb y = \vb 0$ com $\vb y \geq \vb 0$ não nulo. Stiemke: $\vb A\vb x \geq \vb 0$ não nulo, ou $\vb A\T\vb y = \vb 0$ com $\vb y > \vb 0$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema fundamental da precificação de ativos?
+Sem arbitragem $\iff$ existem preços de estado $\vb\psi > \vb 0$ com $\vb q = \vb D\T\vb\psi$ (Stiemke). Únicos $\iff$ mercado completo. Com ativo sem risco: $q_j = \E^{\vb\pi}[d_j]/(1 + r)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como a separação prova o segundo teorema do bem-estar?
+$V = \sum_i\{\vb x : \vb x \succ_i \vb x_i^*\}$ é convexo e não contém $\vb\omega$ (Pareto); o hiperplano que os separa dá os preços $\vb p \geq \vb 0$; continuidade e interioridade transformam "minimizar gasto" em "maximizar preferência".
+:::
+
+## Ficha-resumo {#sec-mat-m08-ficha}
+
+::: {.ficha-resumo}
+**Afins e convexos.** Variedade afim $= \vb x_0 + L$; hiperplano $\{\vb a\T\vb x = b\}$. Convexidade preservada por interseção, soma, aplicação afim, produto, fecho, interior.
+
+**Envoltória.** $\operatorname{conv}S$ = combinações convexas; Carathéodory: $\leq n + 1$ pontos; $\operatorname{conv}$(compacto) compacto; $\operatorname{conv}$(fechado) pode não ser fechado.
+
+**Cones.** $\operatorname{cone}(\vb a_i) = \{\vb A\vb\lambda : \vb\lambda \geq \vb 0\}$ é fechado (Carathéodory cônico); polar $K^\circ$, $K^{\circ\circ} = K$ para cones convexos fechados.
+
+**Interior relativo.** $\operatorname{ri}C \neq \varnothing$; princípio do segmento ($\vb x \in \interior C$, $\vb y \in \overline C \Rightarrow [\vb x, \vb y) \subseteq \interior C$); $\interior\overline C = \interior C$.
+
+**Projeção.** $(\vb x - P_C\vb x)\T(\vb c - P_C\vb x) \leq 0$; $\norm{P_C\vb x - P_C\vb y}^2 \leq (\vb x - \vb y)\T(P_C\vb x - P_C\vb y)$.
+
+**Separação.** Ponto/convexo fechado: $\vb a = \vb x_0 - P_C\vb x_0$. Suporte em $\vb x_0 \notin \interior C$. Convexos disjuntos: separação; fechado + compacto: estrita. Própria $\iff \operatorname{ri}C \cap \operatorname{ri}D = \varnothing$.
+
+**Alternativas.** Farkas: $\vb A\vb x = \vb b, \vb x \geq \vb 0$ ou $\vb A\T\vb y \geq \vb 0, \vb b\T\vb y < 0$. Gordan: $\vb A\vb x > \vb 0$ ou $\vb A\T\vb y = \vb 0, \vb y \gneq \vb 0$. Stiemke: $\vb A\vb x \gneq \vb 0$ ou $\vb A\T\vb y = \vb 0, \vb y > \vb 0$.
+
+**Aplicações.** Sem arbitragem $\iff \vb q = \vb D\T\vb\psi$, $\vb\psi > \vb 0$; mercado incompleto $\Rightarrow$ intervalo de preços. Segundo teorema do bem-estar: separar $\vb\omega$ de $\sum_i\{\succ_i\vb x_i^*\}$.
+:::
+
+## Notas bibliográficas {#sec-mat-m08-notas}
+
+@rockafellar1970 é a referência clássica de análise convexa em dimensão finita — interior relativo, separação própria, cones e funções convexas —, densa mas completa. @boyd2004 (capítulo 2) apresenta conjuntos convexos, separação e teoremas de alternativa com muitos exemplos e com vistas à otimização. @ok2007 trata convexidade e separação em espaços de dimensão finita e infinita, com as aplicações econômicas (teoremas do bem-estar, não arbitragem). A demonstração do segundo teorema do bem-estar segue @mwg1995 (capítulo 16), e a do teorema fundamental da precificação de ativos via lema de Stiemke, a tradição de Ross e de Dybvig e Ross.

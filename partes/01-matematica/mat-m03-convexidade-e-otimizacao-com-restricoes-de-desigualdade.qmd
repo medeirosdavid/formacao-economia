@@ -4,13 +4,7 @@
 ::: {.cabecalho-capitulo}
 [Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M03`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mat-g07 (*Otimização: sem restrições e com restrições de igualdade*); @sec-mat-m09 (*Funções convexas e subdiferencial*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** @sec-mat-g07 (*Otimização: sem restrições e com restrições de igualdade*); *Funções convexas e subdiferencial* (MAT-M09)
-:::
 
 **Leituras principais:** @sundaram1996, @boyd2004, @delafuente2000
 :::
