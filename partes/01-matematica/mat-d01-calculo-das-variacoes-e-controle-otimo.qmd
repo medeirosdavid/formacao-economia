@@ -4,13 +4,7 @@
 ::: {.cabecalho-capitulo}
 [Doutorado]{.nivel .nivel-D} · [planejado]{.status} · `MAT-D01`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mat-m03 (*Otimização com restrições de desigualdade e dualidade*); @sec-mat-m06 (*Sistemas dinâmicos: estabilidade, linearização e diagramas de fase*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** @sec-mat-m03 (*Otimização com restrições de desigualdade e dualidade*); *Sistemas dinâmicos: estabilidade, linearização e diagramas de fase* (MAT-M06)
-:::
 
 **Leituras principais:** @kamien1991, @acemoglu2009
 :::

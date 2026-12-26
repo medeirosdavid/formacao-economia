@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M06`
+[Mestrado]{.nivel .nivel-M} · [rascunho]{.status} · `MAT-M06`
 
 **Pré-requisitos:** @sec-mat-g08 (*Equações em diferenças e equações diferenciais lineares*); @sec-mat-m02 (*Álgebra linear II: autovalores, decomposições e formas quadráticas*)
 
@@ -10,12 +10,767 @@
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mat-m06-motivacao}
 
-1. Sistemas lineares em tempo discreto e contínuo
-2. Linearização e teorema de Hartman–Grobman
-3. Pontos de sela e variedades estáveis
-4. Diagramas de fase
-5. Condições de Blanchard–Kahn
+A macroeconomia moderna é escrita como sistemas dinâmicos: o estoque de capital evolui com a poupança, a inflação responde ao hiato do produto e às expectativas, a taxa de juros responde à inflação, e o consumo de hoje depende do que se espera para amanhã. Os modelos raramente têm solução fechada, e as perguntas que importam são **qualitativas**: existe um estado estacionário? Ele é estável — a economia volta a ele depois de um choque? Com que velocidade, e oscilando ou não? E, quando o modelo tem variáveis que "pulam" (preços de ativos, consumo, câmbio), existe uma única trajetória de equilíbrio?
+
+O @sec-mat-g08 respondeu a essas perguntas para sistemas lineares de duas variáveis e para a linearização em uma dimensão. Este capítulo dá as ferramentas gerais. Primeiro, a **existência e unicidade** de soluções de equações diferenciais (Picard–Lindelöf) e sua dependência contínua das condições iniciais. Depois, os **sistemas lineares** em qualquer dimensão, pela exponencial de matrizes e pelos autovalores (@sec-mat-m02). Em seguida, a **linearização**: perto de um estado estacionário "hiperbólico", um sistema não linear se comporta como sua aproximação linear (Hartman–Grobman), e a estabilidade se verifica pelos autovalores da jacobiana ou por **funções de Lyapunov**. Por fim, os **pontos de sela**, os **diagramas de fase** e as **condições de Blanchard–Kahn**, que dizem quando um modelo com expectativas racionais tem um único equilíbrio.
+
+O capítulo desenvolve:
+
+1. existência, unicidade e dependência contínua (Picard–Lindelöf, Gronwall, Peano);
+2. sistemas lineares em tempo contínuo e discreto;
+3. linearização, estabilidade local e o teorema de Hartman–Grobman;
+4. o método direto de Lyapunov;
+5. pontos de sela, variedades estáveis e diagramas de fase;
+6. as condições de Blanchard–Kahn.
+
+## Existência e unicidade de soluções {#sec-mat-m06-existencia}
+
+Consideramos o **problema de valor inicial**
+$$
+\dot{\vb x}(t) = f(t, \vb x(t)), \qquad \vb x(t_0) = \vb x_0,
+$$ {#eq-mat-m06-pvi}
+com $f: U \to \R^n$ contínua num aberto $U \subseteq \R \times \R^n$. Uma **solução** é uma função $\vb x$ de classe $C^1$ num intervalo $I \ni t_0$, com $(t, \vb x(t)) \in U$ e a @eq-mat-m06-pvi satisfeita em $I$. Pelo teorema fundamental do cálculo, $\vb x$ contínua é solução se, e somente se, satisfaz a **equação integral** $\vb x(t) = \vb x_0 + \int_{t_0}^tf(s, \vb x(s))\,\dd s$. A função $f$ é **localmente lipschitziana em $\vb x$** se cada ponto de $U$ tem uma vizinhança em que $\norm{f(t, \vb x) - f(t, \vb y)} \leq L\norm{\vb x - \vb y}$; isso vale, por exemplo, se $f$ é de classe $C^1$ (pela desigualdade do valor médio, @cor-mat-g06-desigualdade-valor-medio).
+
+::: {#thm-mat-m06-picard}
+## Teorema de Picard–Lindelöf
+Se $f$ é contínua e localmente lipschitziana em $\vb x$, o problema @eq-mat-m06-pvi tem uma solução num intervalo $[t_0 - h, t_0 + h]$, $h > 0$, e duas soluções quaisquer coincidem na interseção de seus intervalos de definição.
 :::
+
+::: {.proof}
+*Existência.* Tome $a, b > 0$ tais que o cilindro $R = [t_0 - a, t_0 + a] \times \bar B(\vb x_0, b)$ esteja em $U$ e $f$ seja $L$-lipschitziana em $\vb x$ em $R$ (cubra o compacto $R$ por finitas vizinhanças e tome a maior constante, reduzindo $a$ e $b$ se preciso). Seja $M = \max_R\norm f$ e $h = \min\{a, b/M, 1/(2L)\}$. Considere o conjunto $X$ das funções contínuas $\vb x: [t_0 - h, t_0 + h] \to \bar B(\vb x_0, b)$, fechado no espaço de Banach $C([t_0 - h, t_0 + h], \R^n)$ com a norma do supremo (@thm-mat-m07-cb), e o operador
+$$
+(T\vb x)(t) = \vb x_0 + \int_{t_0}^tf(s, \vb x(s))\,\dd s .
+$$
+$T$ leva $X$ em $X$: $\norm{(T\vb x)(t) - \vb x_0} \leq M\abs{t - t_0} \leq Mh \leq b$. E é uma contração: $\norm{(T\vb x)(t) - (T\vb y)(t)} \leq \abs{\int_{t_0}^tL\norm{\vb x(s) - \vb y(s)}\,\dd s} \leq Lh\norm{\vb x - \vb y}_\infty \leq \frac12\norm{\vb x - \vb y}_\infty$. Pelo teorema de Banach (@thm-mat-m07-banach), $T$ tem um ponto fixo em $X$, que é uma solução.
+
+*Unicidade.* Sejam $\vb x, \vb y$ soluções num intervalo $J \ni t_0$, e $[t_0, t_1] \subseteq J$ (o caso à esquerda é simétrico). As duas trajetórias formam um compacto $K \subseteq U$, e, como acima, $f$ é $L$-lipschitziana em $\vb x$ numa vizinhança compacta de $K$. Com $u(t) = \norm{\vb x(t) - \vb y(t)}$, $u(t) \leq \int_{t_0}^tLu(s)\,\dd s$ em $[t_0, t_1]$, e o lema de Gronwall (@lem-mat-m06-gronwall, com $C = 0$) dá $u \equiv 0$.
+:::
+
+As iterações $\vb x_{k+1} = T\vb x_k$, a partir de $\vb x_0(t) \equiv \vb x_0$, são as **aproximações sucessivas de Picard**; para $\dot x = x$, elas produzem os polinômios de Taylor de $e^t$ (@exr-mat-m05-iterada). Sem a condição de Lipschitz, a unicidade falha: $\dot x = \sqrt{\abs x}$, $x(0) = 0$, tem as soluções $x \equiv 0$ e $x(t) = t^2/4$ para $t \geq 0$ (@exr-mat-m06-nao-unicidade).
+
+::: {#lem-mat-m06-gronwall}
+## Lema de Gronwall
+Seja $u \geq 0$ contínua em $[t_0, t_1]$ com $u(t) \leq C + L\int_{t_0}^tu(s)\,\dd s$, em que $C, L \geq 0$. Então $u(t) \leq Ce^{L(t - t_0)}$.
+:::
+
+::: {.proof}
+Seja $w(t) = C + L\int_{t_0}^tu(s)\,\dd s$, de classe $C^1$, com $w' = Lu \leq Lw$. Então $(we^{-L(t - t_0)})' = (w' - Lw)e^{-L(t - t_0)} \leq 0$, e $w(t)e^{-L(t - t_0)} \leq w(t_0) = C$. Logo $u(t) \leq w(t) \leq Ce^{L(t - t_0)}$.
+:::
+
+::: {#cor-mat-m06-dependencia}
+## Dependência contínua das condições iniciais
+Nas condições do @thm-mat-m06-picard, se $\vb x$ e $\vb y$ são soluções com $\vb x(t_0) = \vb x_0$ e $\vb y(t_0) = \vb y_0$ que permanecem num conjunto em que $f$ é $L$-lipschitziana, então $\norm{\vb x(t) - \vb y(t)} \leq \norm{\vb x_0 - \vb y_0}e^{L\abs{t - t_0}}$.
+:::
+
+::: {.proof}
+$\norm{\vb x(t) - \vb y(t)} \leq \norm{\vb x_0 - \vb y_0} + \int_{t_0}^tL\norm{\vb x(s) - \vb y(s)}\,\dd s$ para $t \geq t_0$; aplique o lema de Gronwall.
+:::
+
+A cota é exponencial: em horizontes longos, pequenas diferenças iniciais podem crescer muito — é o que acontece perto de um ponto de sela, e, em sistemas caóticos, em toda parte. Duas observações completam o quadro. Toda solução se estende a um **intervalo maximal** $(\alpha, \omega)$, e, se $\omega < \infty$, a solução sai de todo compacto de $U$ quando $t \to \omega$ (por exemplo, $\dot x = x^2$, $x(0) = 1$ tem solução $1/(1 - t)$, que explode em $t = 1$); se $f$ é globalmente lipschitziana em $\vb x$, as soluções existem para todo $t$ (@exr-mat-m06-global). E, sem a condição de Lipschitz, a continuidade de $f$ ainda garante existência (sem unicidade) — o **teorema de Peano**, que se prova aplicando o teorema de Schauder (@thm-mat-m05-schauder) ao operador $T$, cuja imagem é um conjunto equicontínuo e limitado, logo relativamente compacto pelo teorema de Arzelà–Ascoli (@thm-mat-m07-arzela).
+
+## Sistemas lineares {#sec-mat-m06-lineares}
+
+Para $\dot{\vb x} = \vb A\vb x$, com $\vb A$ uma matriz $n \times n$ constante, a solução é dada pela **exponencial de matriz**
+$$
+e^{\vb A} = \sum_{k=0}^\infty\frac{\vb A^k}{k!},
+$$
+série que converge absolutamente em qualquer norma de operador, porque $\norm{\vb A^k} \leq \norm{\vb A}^k$.
+
+::: {#thm-mat-m06-exponencial}
+## Sistemas lineares em tempo contínuo
+(a) A solução de $\dot{\vb x} = \vb A\vb x$, $\vb x(0) = \vb x_0$, é $\vb x(t) = e^{\vb At}\vb x_0$, definida para todo $t \in \R$.
+(b) Se $\vb A = \vb P\vb J\vb P\inv$ (forma de Jordan), então $e^{\vb At} = \vb Pe^{\vb Jt}\vb P\inv$, e, para um bloco de Jordan $\vb J_i = \lambda\Id + \vb N$ de tamanho $k$, $e^{\vb J_it} = e^{\lambda t}\sum_{j=0}^{k-1}\frac{t^j}{j!}\vb N^j$.
+(c) Seja $\alpha = \max\{\operatorname{Re}\lambda : \lambda \text{ autovalor de } \vb A\}$. Para todo $\gamma > \alpha$ existe $C$ com $\norm{e^{\vb At}} \leq Ce^{\gamma t}$ para $t \geq 0$. Em particular, todas as soluções tendem a $\vb 0$ se, e somente se, todos os autovalores de $\vb A$ têm parte real negativa.
+:::
+
+::: {.proof}
+Para (a), cada entrada de $e^{\vb At}$ é uma série de potências em $t$ com raio de convergência infinito, que pode ser derivada termo a termo (@thm-mat-m07-potencias): $\frac{\dd}{\dd t}e^{\vb At} = \sum_{k \geq 1}\frac{k\vb A^kt^{k-1}}{k!} = \vb Ae^{\vb At}$. Logo $e^{\vb At}\vb x_0$ é solução, e é a única pelo @thm-mat-m06-picard ($f(\vb x) = \vb A\vb x$ é globalmente lipschitziana). Para (b), $(\vb P\vb J\vb P\inv)^k = \vb P\vb J^k\vb P\inv$ termo a termo; e, como $\lambda\Id$ e $\vb N$ comutam, $e^{(\lambda\Id + \vb N)t} = e^{\lambda t}e^{\vb Nt}$ (a fórmula $e^{\vb X + \vb Y} = e^{\vb X}e^{\vb Y}$ vale para matrizes que comutam, pelo mesmo cálculo do produto de Cauchy das séries escalares), com $e^{\vb Nt} = \sum_{j<k}t^j\vb N^j/j!$ porque $\vb N^k = \vb 0$. Para (c), por (b), as entradas de $e^{\vb At}$ são combinações lineares de termos $t^je^{\lambda t}$, com $\abs{t^je^{\lambda t}} = t^je^{\operatorname{Re}\lambda\,t} \leq C_je^{\gamma t}$ para $t \geq 0$, já que $t^je^{-(\gamma - \operatorname{Re}\lambda)t}$ é limitada. Se $\alpha < 0$, tome $\gamma \in (\alpha, 0)$. Se algum autovalor tem $\operatorname{Re}\lambda \geq 0$, com autovetor $\vb v$ (complexo), a solução $e^{\lambda t}\vb v$ não tende a zero, e sua parte real ou sua parte imaginária — que são soluções reais — também não.
+:::
+
+Em tempo discreto, $\vb x_{t+1} = \vb A\vb x_t$ tem solução $\vb x_t = \vb A^t\vb x_0$, e o @thm-mat-m02-raio dá o análogo: todas as soluções tendem a zero se, e somente se, $\rho(\vb A) < 1$, com $\norm{\vb A^t} \leq C(\rho(\vb A) + \varepsilon)^t$. Os papéis se correspondem pela relação $e^{\lambda}$: um autovalor $\lambda$ da matriz de um sistema contínuo, amostrado em intervalos unitários, vira o autovalor $e^\lambda$ de $e^{\vb A}$, e $\operatorname{Re}\lambda < 0$ equivale a $\abs{e^\lambda} < 1$. Autovalores complexos produzem oscilações amortecidas (ou explosivas); autovalores repetidos não diagonalizáveis produzem os termos polinomiais $te^{\lambda t}$ e $t\lambda^t$.
+
+::: {#prp-mat-m06-classificacao}
+## Retratos de fase de sistemas lineares planos
+Seja $\vb A$ uma matriz real $2 \times 2$ com traço $\tau$, determinante $\Delta \neq 0$ e discriminante $D = \tau^2 - 4\Delta$. A origem de $\dot{\vb x} = \vb A\vb x$ é:
+
+(a) um **ponto de sela** se $\Delta < 0$ (autovalores reais de sinais opostos);
+(b) um **nó** se $\Delta > 0$ e $D \geq 0$ (autovalores reais de mesmo sinal), estável se $\tau < 0$ e instável se $\tau > 0$;
+(c) um **foco** (espiral) se $D < 0$ e $\tau \neq 0$, estável se $\tau < 0$; e um **centro** (órbitas fechadas) se $\tau = 0 < \Delta$.
+:::
+
+::: {.proof}
+Os autovalores são $\lambda_\pm = (\tau \pm \sqrt D)/2$, com $\lambda_+\lambda_- = \Delta$ e $\lambda_+ + \lambda_- = \tau$ (@prp-mat-m02-polinomio). Se $\Delta < 0$, são reais (pois $D > \tau^2 \geq 0$) e de sinais opostos. Se $\Delta > 0$ e $D \geq 0$, são reais, de mesmo sinal, que é o de $\tau$. Se $D < 0$, são complexos conjugados com parte real $\tau/2$: as soluções são combinações de $e^{\tau t/2}\cos(\omega t)$ e $e^{\tau t/2}\operatorname{sen}(\omega t)$, $\omega = \sqrt{-D}/2$, que espiralam para dentro, para fora, ou circulam conforme o sinal de $\tau$. A estabilidade segue do @thm-mat-m06-exponencial (c).
+:::
+
+## Linearização e estabilidade local {#sec-mat-m06-linearizacao}
+
+Um **estado estacionário** de $\dot{\vb x} = f(\vb x)$ é um ponto $\vb x^*$ com $f(\vb x^*) = \vb 0$; de $\vb x_{t+1} = g(\vb x_t)$, um ponto com $g(\vb x^*) = \vb x^*$. Ele é **estável** (no sentido de Lyapunov) se soluções que começam perto permanecem perto: para todo $\varepsilon > 0$ existe $\delta > 0$ com $\norm{\vb x(t) - \vb x^*} < \varepsilon$ para todo $t \geq 0$ sempre que $\norm{\vb x(0) - \vb x^*} < \delta$; e **localmente assintoticamente estável** se, além disso, $\vb x(t) \to \vb x^*$ para todo $\vb x(0)$ numa vizinhança.
+
+::: {#thm-mat-m06-linearizacao}
+## Estabilidade pela linearização
+(a) **Tempo discreto.** Seja $g$ de classe $C^1$, $g(\vb x^*) = \vb x^*$ e $\vb A = Dg(\vb x^*)$. Se $\rho(\vb A) < 1$, então $\vb x^*$ é localmente assintoticamente estável, e a convergência é geométrica: para todo $\varepsilon > 0$ pequeno, existem $\delta, C > 0$ com $\norm{\vb x_t - \vb x^*} \leq C(\rho(\vb A) + \varepsilon)^t\norm{\vb x_0 - \vb x^*}$ se $\norm{\vb x_0 - \vb x^*} < \delta$.
+(b) **Tempo contínuo.** Seja $f$ de classe $C^1$, $f(\vb x^*) = \vb 0$ e $\vb A = Df(\vb x^*)$. Se todos os autovalores de $\vb A$ têm parte real negativa, $\vb x^*$ é localmente assintoticamente estável, com convergência exponencial.
+:::
+
+::: {.proof}
+Para (a), seja $\rho = \rho(\vb A)$ e $\varepsilon > 0$ com $\rho + 2\varepsilon < 1$. Pelo @thm-mat-m02-raio (a), existe uma norma $\norm\cdot_*$ em $\R^n$ com $\norm{\vb A}_* \leq \rho + \varepsilon$. Pela diferenciabilidade de $g$, $g(\vb x) - \vb x^* = \vb A(\vb x - \vb x^*) + \vb r(\vb x)$, com $\norm{\vb r(\vb x)}_* \leq \varepsilon\norm{\vb x - \vb x^*}_*$ numa bola $\norm{\vb x - \vb x^*}_* < \delta_*$. Nessa bola, $\norm{g(\vb x) - \vb x^*}_* \leq (\rho + 2\varepsilon)\norm{\vb x - \vb x^*}_*$: a bola é levada em si mesma e, por indução, $\norm{\vb x_t - \vb x^*}_* \leq (\rho + 2\varepsilon)^t\norm{\vb x_0 - \vb x^*}_*$. A equivalência das normas (@thm-mat-m10-equivalencia) dá a afirmação na norma euclidiana (com $2\varepsilon$ no lugar de $\varepsilon$).
+
+Para (b), usamos uma função de Lyapunov quadrática. Seja $\vb P = \int_0^\infty e^{\vb A\T s}e^{\vb As}\,\dd s$, que converge pelo @thm-mat-m06-exponencial (c) e é simétrica e positiva definida ($\vb v\T\vb P\vb v = \int_0^\infty\norm{e^{\vb As}\vb v}^2\dd s > 0$ para $\vb v \neq \vb 0$). Ela resolve a **equação de Lyapunov** $\vb A\T\vb P + \vb P\vb A = -\Id$: de fato, $\frac{\dd}{\dd s}(e^{\vb A\T s}e^{\vb As}) = \vb A\T e^{\vb A\T s}e^{\vb As} + e^{\vb A\T s}e^{\vb As}\vb A$, e integrando de $0$ a $\infty$ obtemos $-\Id = \vb A\T\vb P + \vb P\vb A$. Seja $V(\vb x) = (\vb x - \vb x^*)\T\vb P(\vb x - \vb x^*)$ e $\vb e = \vb x - \vb x^*$. Ao longo de uma solução, com $f(\vb x) = \vb A\vb e + \vb r(\vb x)$ e $\norm{\vb r(\vb x)} = o(\norm{\vb e})$,
+$$
+\dot V = 2\vb e\T\vb P f(\vb x) = \vb e\T(\vb P\vb A + \vb A\T\vb P)\vb e + 2\vb e\T\vb P\vb r(\vb x) = -\norm{\vb e}^2 + 2\vb e\T\vb P\vb r(\vb x) \leq -\tfrac12\norm{\vb e}^2
+$$
+numa bola em torno de $\vb x^*$ em que $2\norm{\vb P}\norm{\vb r(\vb x)} \leq \frac12\norm{\vb e}$. Como $V \leq \lambda_{\max}(\vb P)\norm{\vb e}^2$ (@prp-mat-m02-rayleigh), $\dot V \leq -cV$ com $c = 1/(2\lambda_{\max}(\vb P))$. Escolha um conjunto de subnível $\{V \leq \eta\}$ contido nessa bola: como $V$ decresce ao longo das soluções, ele é invariante, as soluções que começam nele existem para todo $t \geq 0$ (não saem de um compacto), e $V(\vb x(t)) \leq e^{-ct}V(\vb x(0))$, de modo que $\norm{\vb e(t)}^2 \leq V/\lambda_{\min}(\vb P) \to 0$ exponencialmente.
+:::
+
+Reciprocamente, se algum autovalor tem módulo maior que 1 (no caso discreto) ou parte real positiva (no contínuo), o estado estacionário é instável; essa parte, e muito mais, segue do teorema seguinte, que admitimos. Um estado estacionário é **hiperbólico** se a jacobiana não tem autovalores sobre o círculo unitário (no caso discreto) ou sobre o eixo imaginário (no contínuo).
+
+::: {#thm-mat-m06-hartman-grobman}
+## Teorema de Hartman–Grobman
+Se $\vb x^*$ é um estado estacionário hiperbólico de $\dot{\vb x} = f(\vb x)$, com $f$ de classe $C^1$, existe um homeomorfismo $h$ de uma vizinhança de $\vb x^*$ sobre uma vizinhança de $\vb 0$ que leva as trajetórias do sistema nas trajetórias da linearização $\dot{\vb y} = Df(\vb x^*)\vb y$, preservando o sentido do tempo. O mesmo vale em tempo discreto (com $Dg(\vb x^*)$ invertível).
+:::
+
+O teorema justifica a prática de estudar modelos macroeconômicos pela linearização (ou log-linearização) em torno do estado estacionário: qualitativamente, o comportamento local é o da linearização. A hipótese de hiperbolicidade é essencial. Em $\dot x = -x^3$ e $\dot x = x^3$, a linearização em $0$ é $\dot y = 0$, que não distingue a estabilidade da primeira da instabilidade da segunda; nesses casos não hiperbólicos, as funções de Lyapunov são a ferramenta.
+
+## O método direto de Lyapunov {#sec-mat-m06-lyapunov}
+
+::: {#thm-mat-m06-lyapunov}
+## Método direto de Lyapunov
+Seja $f$ localmente lipschitziana, $f(\vb x^*) = \vb 0$, e $V$ de classe $C^1$ numa vizinhança $W$ de $\vb x^*$, com $V(\vb x^*) = 0$ e $V(\vb x) > 0$ para $\vb x \neq \vb x^*$. Seja $\dot V(\vb x) = \nabla V(\vb x)\T f(\vb x)$ a derivada de $V$ ao longo das soluções.
+
+(a) Se $\dot V \leq 0$ em $W$, $\vb x^*$ é estável.
+(b) Se $\dot V < 0$ em $W \setminus \{\vb x^*\}$, $\vb x^*$ é localmente assintoticamente estável.
+:::
+
+::: {.proof}
+Para (a), dado $\varepsilon > 0$ com $\bar B(\vb x^*, \varepsilon) \subseteq W$, seja $m = \min\{V(\vb x) : \norm{\vb x - \vb x^*} = \varepsilon\} > 0$ (a esfera é compacta e $V > 0$ nela). Por continuidade, existe $\delta < \varepsilon$ com $V < m$ em $B(\vb x^*, \delta)$. Uma solução que começa nessa bola tem $V(\vb x(t)) \leq V(\vb x(0)) < m$ enquanto permanece em $W$, pois $V$ é não crescente ao longo dela; logo nunca atinge a esfera de raio $\varepsilon$, e, por não sair do compacto $\bar B(\vb x^*, \varepsilon)$, existe para todo $t \geq 0$.
+
+Para (b), pela parte (a), uma solução $\vb x(t)$ que começa perto de $\vb x^*$ fica num compacto $K = \bar B(\vb x^*, \varepsilon) \subseteq W$, e $V(\vb x(t))$ decresce para algum limite $c \geq 0$. Se $c > 0$, a solução fica no compacto $K_c = \{\vb x \in K : V(\vb x) \geq c\}$, que não contém $\vb x^*$, onde $\dot V \leq -\mu < 0$ para algum $\mu$ (máximo de uma função contínua negativa num compacto); então $V(\vb x(t)) \leq V(\vb x(0)) - \mu t \to -\infty$, absurdo. Logo $c = 0$. Se $\vb x(t)$ não convergisse para $\vb x^*$, haveria $\eta > 0$ e $t_k \to \infty$ com $\norm{\vb x(t_k) - \vb x^*} \geq \eta$, e $V(\vb x(t_k)) \geq \min\{V : \eta \leq \norm{\vb x - \vb x^*} \leq \varepsilon\} > 0$, contradizendo $V(\vb x(t)) \to 0$.
+:::
+
+A função de Lyapunov é uma generalização da "energia" de um sistema físico; em economia, as funções de Lyapunov mais conhecidas são a distância euclidiana ao equilíbrio no tâtonnement com substitutos brutos e a função valor em modelos de crescimento ótimo. Para $\dot x = -x^3$, $V = x^2$ dá $\dot V = -2x^4 < 0$ fora de 0: estabilidade assintótica, que a linearização não detectava. O método também prova estabilidade **global** quando $V$ é definida em todo o espaço, com $\dot V < 0$ fora de $\vb x^*$ e $V(\vb x) \to \infty$ quando $\norm{\vb x} \to \infty$.
+
+## Pontos de sela, variedades estáveis e diagramas de fase {#sec-mat-m06-sela}
+
+Num ponto de sela, algumas direções são estáveis e outras instáveis. Para a linearização $\dot{\vb y} = \vb A\vb y$ com $\vb A$ hiperbólica, o **subespaço estável** $E^s$ é a soma dos autoespaços generalizados dos autovalores com parte real negativa, e o **instável** $E^u$, a dos demais; $\R^n = E^s \oplus E^u$, as soluções em $E^s$ tendem a $\vb 0$ e todas as outras divergem. O teorema seguinte, que admitimos, diz que o sistema não linear tem a mesma estrutura.
+
+::: {#thm-mat-m06-variedade-estavel}
+## Teorema da variedade estável
+Seja $\vb x^*$ um estado estacionário hiperbólico de $\dot{\vb x} = f(\vb x)$, com $f$ de classe $C^1$. Existe uma vizinhança $W$ de $\vb x^*$ tal que a **variedade estável local** $W^s = \{\vb x_0 \in W : \vb x(t) \in W \text{ para todo } t \geq 0\}$ é o gráfico de uma função $C^1$ sobre $E^s$, passa por $\vb x^*$ e é tangente a $\vb x^* + E^s$ nesse ponto, e $\vb x(t) \to \vb x^*$ para todo $\vb x_0 \in W^s$. Toda solução que começa em $W \setminus W^s$ deixa $W$. O mesmo vale em tempo discreto.
+:::
+
+Em economia, a variedade estável é o **braço estável** (*saddle path*) dos modelos com variáveis predeterminadas e variáveis livres: se o capital $k$ é dado pelo passado e o consumo $c$ pode "pular", a condição de transversalidade (ou a exigência de que a trajetória não exploda) seleciona, para cada $k_0$, o único $c_0$ sobre a variedade estável.
+
+::: {#exm-mat-m06-ramsey}
+## O modelo de Ramsey–Cass–Koopmans
+Com produção por trabalhador $f(k)$ (côncava, $f'(0) = \infty$), depreciação $\delta$, desconto $\rho$ e utilidade CRRA com aversão $\theta$, a dinâmica ótima é
+$$
+\dot k = f(k) - \delta k - c, \qquad \dot c = \frac c\theta\big(f'(k) - \delta - \rho\big) .
+$$
+As **curvas de nível zero** (*nullclines*) são $\dot k = 0 \iff c = f(k) - \delta k$ (uma curva em forma de sino) e $\dot c = 0 \iff k = k^*$, com $f'(k^*) = \delta + \rho$ (uma reta vertical). Elas dividem o plano em quatro regiões, nas quais o sinal de $(\dot k, \dot c)$ é constante: acima da curva $\dot k = 0$, o capital diminui; à direita de $k^*$, o consumo diminui. No estado estacionário $(k^*, c^*)$, a jacobiana é
+$$
+\vb J = \begin{pmatrix}f'(k^*) - \delta & -1 \\ c^*f''(k^*)/\theta & 0\end{pmatrix} = \begin{pmatrix}\rho & -1 \\ c^*f''(k^*)/\theta & 0\end{pmatrix},
+$$
+com determinante $c^*f''(k^*)/\theta < 0$: pela @prp-mat-m06-classificacao, um ponto de sela. O braço estável é crescente — tangente ao autovetor do autovalor negativo, $\vb v = (1, \rho - \lambda_-)$, com $\rho - \lambda_- > 0$ — e, para cada $k_0$, há um único consumo inicial que leva ao estado estacionário; com consumo maior, o capital se esgota em tempo finito; com consumo menor, a economia acumula capital demais e viola a condição de transversalidade (@sec-mac-m01). O interativo da @sec-mat-m06-interativo desenha esse diagrama.
+:::
+
+## As condições de Blanchard–Kahn {#sec-mat-m06-blanchard-kahn}
+
+Modelos macroeconômicos com expectativas racionais, depois de linearizados, tomam a forma
+$$
+\begin{pmatrix}\vb x_{t+1} \\ \vb y_{t+1}\end{pmatrix} = \vb A\begin{pmatrix}\vb x_t \\ \vb y_t\end{pmatrix},
+$$ {#eq-mat-m06-bk}
+em que $\vb x_t \in \R^{n_x}$ são variáveis **predeterminadas** (o estoque de capital, a dívida, valores defasados), com $\vb x_0$ dado, e $\vb y_t \in \R^{n_y}$ são variáveis **livres** ou "de salto" (consumo, inflação, preços de ativos), cujo valor inicial é escolhido pelo equilíbrio. Uma solução de equilíbrio é uma trajetória limitada (ou que não explode mais depressa que certa taxa) com o $\vb x_0$ dado. O problema é escolher $\vb y_0$.
+
+::: {#thm-mat-m06-blanchard-kahn}
+## Condições de Blanchard–Kahn
+Suponha que $\vb A$ seja diagonalizável, sem autovalores de módulo 1, com $n_u$ autovalores de módulo maior que 1. Escreva $\vb A = \vb P\vb\Lambda\vb P\inv$ com os autovalores estáveis primeiro, e particione as últimas $n_u$ linhas de $\vb P\inv$ como $[\vb Q_{ux}\ \vb Q_{uy}]$, com $\vb Q_{uy}$ de tamanho $n_u \times n_y$.
+
+(a) Se $n_u = n_y$ e $\vb Q_{uy}$ é invertível, para cada $\vb x_0$ existe uma única solução limitada, dada por $\vb y_t = \vb G\vb x_t$ com $\vb G = -\vb Q_{uy}\inv\vb Q_{ux}$ e $\vb x_{t+1} = (\vb A_{xx} + \vb A_{xy}\vb G)\vb x_t$, em que $\vb A_{xx}, \vb A_{xy}$ são os blocos correspondentes de $\vb A$.
+(b) Se $n_u < n_y$, há infinitas soluções limitadas (**indeterminação**).
+(c) Se $n_u > n_y$, para $\vb x_0$ genérico não há solução limitada.
+:::
+
+::: {.proof}
+Seja $\vb s_t = (\vb x_t, \vb y_t)$ e $\vb w_t = \vb P\inv\vb s_t = (\vb w_t^s, \vb w_t^u)$. Então $\vb w_{t+1} = \vb\Lambda\vb w_t$, isto é, $\vb w_t^s = \vb\Lambda_s^t\vb w_0^s$ e $\vb w_t^u = \vb\Lambda_u^t\vb w_0^u$. Como todos os autovalores em $\vb\Lambda_u$ têm módulo maior que 1, $\vb w_t^u$ é limitada se, e somente se, $\vb w_0^u = \vb 0$; e $\vb w_t^s$ é sempre limitada (tende a zero). Como $\vb s_t = \vb P\vb w_t$, a trajetória é limitada se, e somente se, $\vb w_0^u = \vb Q_{ux}\vb x_0 + \vb Q_{uy}\vb y_0 = \vb 0$ — um sistema de $n_u$ equações lineares nas $n_y$ incógnitas $\vb y_0$. Em (a), ele tem a única solução $\vb y_0 = \vb G\vb x_0$. Como a condição deve valer em todo $t$ (a solução a partir de $t$ também é limitada), $\vb y_t = \vb G\vb x_t$, e a primeira equação do sistema dá a dinâmica de $\vb x_t$, que é estável porque $\vb w_t^u \equiv \vb 0$. Em (b), o sistema tem mais incógnitas que equações e, sendo homogêneo em $(\vb x_0, \vb y_0)$, admite um espaço afim de soluções $\vb y_0$ de dimensão pelo menos $n_y - n_u > 0$ (quando tem alguma, o que ocorre se $\vb Q_{uy}$ tem posto $n_u$). Em (c), são mais equações que incógnitas, e a imagem de $\vb y_0 \mapsto \vb Q_{uy}\vb y_0$ é um subespaço próprio de $\R^{n_u}$, que $-\vb Q_{ux}\vb x_0$ só atinge para $\vb x_0$ num subespaço próprio de $\R^{n_x}$.
+:::
+
+A regra de contagem — **tantos autovalores instáveis quanto variáveis livres** — é a forma discreta da estrutura de sela: as variáveis livres devem "pular" para a variedade estável. A condição de posto sobre $\vb Q_{uy}$ exclui casos em que as variáveis livres não conseguem controlar as direções instáveis. O caso sem diagonalizabilidade e com matrizes singulares (frequentes quando o modelo tem identidades contábeis) se trata pela decomposição de Schur generalizada (Klein, Sims), com a mesma conclusão. Em modelos novo-keynesianos, a indeterminação do item (b) aparece quando a política monetária responde pouco à inflação, e o **princípio de Taylor** — juros nominais que sobem mais que um para um com a inflação — é exatamente a condição de Blanchard–Kahn para determinação (@exr-mat-m06-taylor).
+
+## Pontes {#sec-mat-m06-pontes}
+
+- **Equações em diferenças e diferenciais (@sec-mat-g08).** Casos escalares e planos, o triângulo de estabilidade e a solução para frente, que aqui se generalizam.
+- **Álgebra linear (@sec-mat-m02).** Autovalores, Jordan, raio espectral e a norma adaptada da prova da linearização.
+- **Pontos fixos e espaços de funções (@sec-mat-m05, @sec-mat-m07).** Picard–Lindelöf por Banach; Peano por Schauder e Arzelà–Ascoli.
+- **Macroeconomia (@sec-mac-m01, @sec-mac-m07, @sec-mac-m11).** Ramsey e o braço estável; solução de modelos DSGE linearizados por Blanchard–Kahn; determinação e o princípio de Taylor.
+- **Probabilidade (@sec-est-d02, @sec-est-d04).** Estacionariedade de processos AR e VAR pelos autovalores; equações diferenciais estocásticas por iteração de Picard.
+- **Econometria (@sec-ecm-m11).** VARs: estabilidade, respostas a impulso e decomposição de variância como funções das potências da matriz companheira.
+
+## Interativo {#sec-mat-m06-interativo}
+
+::: {.content-visible when-format="html"}
+**Retratos de fase de sistemas lineares planos.** Escolha o traço $\tau$ e o determinante $\Delta$ da matriz $\vb A$ (usamos $\vb A = \begin{pmatrix}0 & 1 \\ -\Delta & \tau\end{pmatrix}$, que tem esses traço e determinante). O primeiro gráfico mostra trajetórias de $\dot{\vb x} = \vb A\vb x$ a partir de vários pontos iniciais; o segundo localiza $(\tau, \Delta)$ no plano traço–determinante, dividido pela parábola $\Delta = \tau^2/4$ (abaixo dela, autovalores reais) e pelos eixos.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof tauM06 = controle("traço τ", [-3, 3], {valor: -0.6, passo: 0.05, casas: 2})
+viewof detM06 = controle("determinante Δ", [-2, 3], {valor: 1.5, passo: 0.05, casas: 2})
+```
+
+```{ojs}
+//| echo: false
+md`Autovalores: ${faseM06.texto}. Classificação: **${faseM06.tipo}**.`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 440, grid: true,
+  x: {label: "x₁", domain: [-3, 3]}, y: {label: "x₂", domain: [-2.2, 2.2]},
+  marks: [
+    Plot.line(faseM06.traj, {x: "x", y: "y", z: "id", stroke: "#2F5D8A", strokeOpacity: 0.8, clip: true}),
+    Plot.dot(faseM06.inicios, {x: "x", y: "y", r: 3, fill: "#8C2F39"}),
+    Plot.line(faseM06.autovetores, {x: "x", y: "y", z: "id", stroke: "#C98B2B", strokeDasharray: "5,4", clip: true}),
+    Plot.dot([{x: 0, y: 0}], {x: "x", y: "y", r: 5, fill: "#000"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 220, grid: true,
+  x: {label: "traço τ", domain: [-3, 3]}, y: {label: "determinante Δ", domain: [-2, 3]},
+  marks: [
+    Plot.line(d3.range(-3, 3.01, 0.05).map(t => ({t, d: t * t / 4})), {x: "t", y: "d", stroke: "#9AA5B1"}),
+    Plot.ruleX([0], {stroke: "#9AA5B1"}), Plot.ruleY([0], {stroke: "#9AA5B1"}),
+    Plot.text([{t: -2, d: 2.6, s: "focos estáveis"}, {t: 2, d: 2.6, s: "focos instáveis"}, {t: -2.4, d: 0.6, s: "nós estáveis"}, {t: 2.4, d: 0.6, s: "nós instáveis"}, {t: 0, d: -1.4, s: "selas"}], {x: "t", y: "d", text: "s", fill: "#555"}),
+    Plot.dot([{t: tauM06, d: detM06}], {x: "t", y: "d", r: 7, fill: "#8C2F39"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+faseM06 = {
+  const tau = tauM06, det = detM06, A = [[0, 1], [-det, tau]]
+  const disc = tau * tau - 4 * det
+  let texto, tipo
+  if (disc >= 0) {
+    const l1 = (tau + Math.sqrt(disc)) / 2, l2 = (tau - Math.sqrt(disc)) / 2
+    texto = `λ₁ = ${l1.toFixed(3).replace(".", ",")}, λ₂ = ${l2.toFixed(3).replace(".", ",")} (reais)`
+    tipo = det < 0 ? "ponto de sela" : (Math.abs(det) < 1e-9 ? "degenerado (Δ = 0)" : (tau < 0 ? "nó estável" : "nó instável"))
+  } else {
+    texto = `${(tau / 2).toFixed(3).replace(".", ",")} ± ${(Math.sqrt(-disc) / 2).toFixed(3).replace(".", ",")}i (complexos)`
+    tipo = Math.abs(tau) < 1e-9 ? "centro" : (tau < 0 ? "foco estável (espiral para dentro)" : "foco instável (espiral para fora)")
+  }
+  const f = ([x, y]) => [A[0][0] * x + A[0][1] * y, A[1][0] * x + A[1][1] * y]
+  const rk4 = (p, h) => {
+    const k1 = f(p), k2 = f([p[0] + h / 2 * k1[0], p[1] + h / 2 * k1[1]])
+    const k3 = f([p[0] + h / 2 * k2[0], p[1] + h / 2 * k2[1]]), k4 = f([p[0] + h * k3[0], p[1] + h * k3[1]])
+    return [p[0] + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), p[1] + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])]
+  }
+  const inicios = d3.range(12).map(i => { const a = 2 * Math.PI * i / 12; return {x: 2.4 * Math.cos(a), y: 1.8 * Math.sin(a)} })
+    .concat([{x: 0.3, y: 0.1}, {x: -0.3, y: -0.1}, {x: 0.1, y: -0.4}, {x: -0.1, y: 0.4}])
+  const traj = []
+  inicios.forEach((p0, id) => {
+    let p = [p0.x, p0.y]
+    for (let s = 0; s < 600; s++) {
+      traj.push({x: p[0], y: p[1], id})
+      p = rk4(p, 0.02)
+      if (Math.abs(p[0]) > 6 || Math.abs(p[1]) > 6) break
+    }
+  })
+  const autovetores = []
+  if (disc > 0) [(tau + Math.sqrt(disc)) / 2, (tau - Math.sqrt(disc)) / 2].forEach((l, id) => {
+    const n = Math.hypot(1, l)
+    autovetores.push({x: -5 / n, y: -5 * l / n, id}, {x: 5 / n, y: 5 * l / n, id})
+  })
+  return {texto, tipo, traj, inicios, autovetores}
+}
+```
+:::
+
+**O diagrama de fase do modelo de Ramsey.** Com $f(k) = k^{0{,}33}$, $\delta = 0{,}05$, $\rho = 0{,}03$ e aversão ao risco $\theta$, o gráfico mostra as curvas $\dot k = 0$ e $\dot c = 0$, o campo de direções e o braço estável (vermelho), calculado integrando o sistema para trás a partir do estado estacionário na direção do autovetor estável. Escolha o capital inicial $k_0$ e um desvio do consumo inicial em relação ao braço estável: com desvio zero, a trajetória converge; com qualquer desvio, ela diverge — para cima, esgotando o capital; para baixo, acumulando capital demais.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof k0M06 = controle("capital inicial k₀", [0.5, 18], {valor: 3, passo: 0.1, casas: 1})
+viewof desvM06 = controle("desvio do consumo inicial (%)", [-10, 10], {valor: 0, passo: 0.5, casas: 1})
+viewof thetaM06 = controle("aversão ao risco θ", [0.5, 5], {valor: 2, passo: 0.1, casas: 1})
+```
+
+```{ojs}
+//| echo: false
+md`Estado estacionário: k∗ = ${ramseyM06.ks.toFixed(2).replace(".", ",")}, c∗ = ${ramseyM06.cs.toFixed(3).replace(".", ",")}. Consumo inicial no braço estável para k₀ = ${k0M06.toFixed(1).replace(".", ",")}: c₀ = ${ramseyM06.c0.toFixed(3).replace(".", ",")}. Autovalores da jacobiana: ${ramseyM06.l1.toFixed(3).replace(".", ",")} e ${ramseyM06.l2.toFixed(3).replace(".", ",")} (sela).`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 420, grid: true,
+  x: {label: "capital k", domain: [0, 20]}, y: {label: "consumo c", domain: [0, 2]},
+  marks: [
+    Plot.vector(ramseyM06.campo, {x: "k", y: "c", rotate: "ang", length: 8, stroke: "#9AA5B1"}),
+    Plot.line(ramseyM06.nk, {x: "k", y: "c", stroke: "#2F5D8A", strokeWidth: 2, clip: true}),
+    Plot.ruleX([ramseyM06.ks], {stroke: "#3A7D44", strokeWidth: 2}),
+    Plot.line(ramseyM06.braco, {x: "k", y: "c", stroke: "#8C2F39", strokeWidth: 2.5, clip: true}),
+    Plot.line(ramseyM06.traj, {x: "k", y: "c", stroke: "#C98B2B", strokeWidth: 2, clip: true}),
+    Plot.dot([{k: k0M06, c: ramseyM06.c0 * (1 + desvM06 / 100)}], {x: "k", y: "c", r: 5, fill: "#C98B2B"}),
+    Plot.dot([{k: ramseyM06.ks, c: ramseyM06.cs}], {x: "k", y: "c", r: 5, fill: "#000"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+ramseyM06 = {
+  const a = 0.33, d = 0.05, r = 0.03, th = thetaM06
+  const f = k => Math.pow(k, a), fp = k => a * Math.pow(k, a - 1), fpp = k => a * (a - 1) * Math.pow(k, a - 2)
+  const ks = Math.pow(a / (d + r), 1 / (1 - a)), cs = f(ks) - d * ks
+  const F = ([k, c]) => [f(Math.max(k, 1e-9)) - d * k - c, c / th * (fp(Math.max(k, 1e-9)) - d - r)]
+  const rk4 = (p, h) => {
+    const k1 = F(p), k2 = F([p[0] + h / 2 * k1[0], p[1] + h / 2 * k1[1]])
+    const k3 = F([p[0] + h / 2 * k2[0], p[1] + h / 2 * k2[1]]), k4 = F([p[0] + h * k3[0], p[1] + h * k3[1]])
+    return [p[0] + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), p[1] + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])]
+  }
+  const J21 = cs * fpp(ks) / th
+  const disc = r * r - 4 * (J21), l1 = (r + Math.sqrt(disc)) / 2, l2 = (r - Math.sqrt(disc)) / 2
+  const v = [1, r - l2], nv = Math.hypot(v[0], v[1])
+  const braco = []
+  for (const s of [-1, 1]) {
+    let p = [ks + s * 1e-4 * v[0] / nv, cs + s * 1e-4 * v[1] / nv]
+    const ramo = []
+    for (let i = 0; i < 20000; i++) {
+      ramo.push({k: p[0], c: p[1]})
+      p = rk4(p, -0.05)
+      if (p[0] < 0.05 || p[0] > 21 || p[1] < 0 || p[1] > 2.4) break
+    }
+    if (s < 0) braco.push(...ramo.reverse()); else braco.push(...ramo)
+  }
+  braco.sort((u, w) => u.k - w.k)
+  const c0 = (() => { const i = d3.bisector(u => u.k).left(braco, k0M06); const A = braco[Math.max(0, i - 1)], B = braco[Math.min(braco.length - 1, i)]; return B.k === A.k ? A.c : A.c + (B.c - A.c) * (k0M06 - A.k) / (B.k - A.k) })()
+  const traj = []
+  let p = [k0M06, c0 * (1 + desvM06 / 100)]
+  for (let i = 0; i < 4000; i++) {
+    traj.push({k: p[0], c: p[1]})
+    p = rk4(p, 0.05)
+    if (p[0] < 0.02 || p[0] > 21 || p[1] < 0 || p[1] > 2.4) break
+  }
+  const nk = d3.range(0.02, 20, 0.05).map(k => ({k, c: f(k) - d * k}))
+  const campo = []
+  for (let k = 0.75; k < 20; k += 1.5) for (let c = 0.1; c < 2; c += 0.18) {
+    const [dk, dc] = F([k, c]); campo.push({k, c, ang: 90 - Math.atan2(dc * 6, dk) * 180 / Math.PI})
+  }
+  return {ks, cs, c0, l1, l2, braco, traj, nk, campo}
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — retratos de fase de sistemas lineares planos e sua posição no plano traço–determinante, e o diagrama de fase do modelo de Ramsey com o braço estável e trajetórias divergentes — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-mat-m06-laboratorio}
+
+### Picard, explosão em tempo finito e não unicidade
+
+As aproximações de Picard para $\dot x = x^2$, $x(0) = 1$, convergem para $1/(1 - t)$ em intervalos $[0, h]$ com $h < 1$; a solução explode em $t = 1$. Para $\dot x = \sqrt{\abs x}$, $x(0) = 0$, o integrador numérico encontra a solução nula, mas $t^2/4$ também é solução.
+
+```{python}
+import math
+import numpy as np
+from scipy import integrate, linalg
+
+t = np.linspace(0, 0.5, 501)
+x = np.ones_like(t)
+for k in range(1, 9):
+    x = 1 + integrate.cumulative_trapezoid(x ** 2, t, initial=0)
+    if k in (1, 2, 4, 8):
+        erro = np.max(np.abs(x - 1 / (1 - t)))
+        print(f"Picard, iteracao {k}: erro em [0; 0,5] = {erro:.2e}")
+sol = integrate.solve_ivp(lambda s, y: y ** 2, (0, 0.999), [1.0],
+                          rtol=1e-10, atol=1e-12)
+print(f"x(0,999) numerico = {sol.y[0, -1]:.1f} (exato {1 / 0.001:.1f})")
+s2 = integrate.solve_ivp(lambda s, y: np.sqrt(np.abs(y)), (0, 2), [0.0])
+print(f"sqrt|x| a partir de 0: integrador da x(2) = {s2.y[0, -1]:.3f}")
+print(f"mas a solucao t^2/4 tambem parte de 0 e da x(2) = {1.0:.3f}")
+```
+
+### Exponencial de matriz e estabilidade
+
+Comparamos $e^{\vb At}$ calculada pela série, pela diagonalização e pela função `expm` e verificamos que o decaimento é governado pela maior parte real dos autovalores.
+
+```{python}
+A = np.array([[-0.5, 2.0, 0.0],
+              [-2.0, -0.5, 0.0],
+              [0.0, 0.0, -0.1]])
+serie = sum(np.linalg.matrix_power(A, k) / math.factorial(k)
+            for k in range(40))
+lam, P = np.linalg.eig(A)
+diag = (P @ np.diag(np.exp(lam)) @ np.linalg.inv(P)).real
+E = linalg.expm(A)
+print(f"|serie - expm| = {np.abs(serie - E).max():.1e}; "
+      f"|diagonalizacao - expm| = {np.abs(diag - E).max():.1e}")
+print("autovalores:", np.round(lam, 3))
+for tt in [5, 20, 50]:
+    norma = np.linalg.norm(linalg.expm(A * tt), 2)
+    print(f"t = {tt:>2}: ||e^(At)|| = {norma:.3e}; "
+          f"e^(alfa t) = {np.exp(lam.real.max() * tt):.3e}")
+```
+
+### Linearização em tempo discreto: o mapa logístico
+
+O mapa $x_{t+1} = rx_t(1 - x_t)$ tem o estado estacionário $x^* = 1 - 1/r$, com $g'(x^*) = 2 - r$. Pelo @thm-mat-m06-linearizacao, ele é localmente estável se $\abs{2 - r} < 1$, isto é, $1 < r < 3$; para $r > 3$ surgem ciclos e, mais adiante, caos.
+
+```{python}
+for r in [2.5, 2.9, 3.2, 3.5, 3.9]:
+    x = 0.3
+    for _ in range(2000):
+        x = r * x * (1 - x)
+    orbita = []
+    for _ in range(8):
+        x = r * x * (1 - x)
+        orbita.append(x)
+    print(f"r = {r}: |g'(x*)| = {abs(2 - r):.2f}; "
+          f"orbita final {np.round(orbita[:4], 3)}")
+```
+
+### A equação de Lyapunov
+
+Resolvemos $\vb A\T\vb P + \vb P\vb A = -\Id$ e verificamos que $\vb P$ é positiva definida exatamente quando $\vb A$ é estável.
+
+```{python}
+for nome, M in [("estavel", np.array([[-1.0, 3.0], [-1.0, -0.5]])),
+                ("sela", np.array([[1.0, 1.0], [1.0, -0.5]]))]:
+    Pm = linalg.solve_continuous_lyapunov(M.T, -np.eye(2))
+    print(f"{nome}: autovalores de A "
+          f"{np.round(np.linalg.eigvals(M), 3)}")
+    print(f"   autovalores de P {np.round(np.linalg.eigvalsh(Pm), 3)}")
+```
+
+### Blanchard–Kahn no modelo de Ramsey em tempo discreto
+
+Linearizamos a versão discreta do modelo de Ramsey em torno do estado estacionário, contamos os autovalores instáveis (deve haver um, para uma variável livre, o consumo) e calculamos a função política linear $c_t - c^* = G(k_t - k^*)$. Comparamos com a solução não linear obtida por "tiro" (*shooting*): o consumo inicial que leva a economia ao estado estacionário.
+
+```{python}
+alfa, beta, delta, theta = 0.33, 0.96, 0.08, 2.0
+ks = (alfa / (1 / beta - 1 + delta)) ** (1 / (1 - alfa))
+cs = ks ** alfa - delta * ks
+
+
+def passo(k, c):
+    k1 = k ** alfa + (1 - delta) * k - c
+    R1 = alfa * k1 ** (alfa - 1) + 1 - delta
+    c1 = c * (beta * R1) ** (1 / theta)
+    return k1, c1
+
+
+h = 1e-6
+J = np.zeros((2, 2))
+for j, (dk, dc) in enumerate([(h, 0), (0, h)]):
+    mais, menos = passo(ks + dk, cs + dc), passo(ks - dk, cs - dc)
+    J[:, j] = (np.array(mais) - np.array(menos)) / (2 * h)
+lam, P = np.linalg.eig(J)
+lam, P = np.real_if_close(lam), np.real_if_close(P)
+ordem = np.argsort(np.abs(lam))
+lam, P = lam[ordem], P[:, ordem]
+Q = np.linalg.inv(P)
+G = -Q[1, 0] / Q[1, 1]
+print(f"k* = {ks:.3f}, c* = {cs:.3f}; autovalores {np.round(lam, 4)}")
+print(f"autovalores instaveis: {np.sum(np.abs(lam) > 1)} "
+      f"(variaveis livres: 1); G = {G:.4f}")
+k0 = 0.8 * ks
+
+
+def erro_tiro(c0, T=200):
+    # negativo: consumo alto demais (o capital se esgota)
+    k, c = k0, c0
+    for _ in range(T):
+        k, c = passo(k, c)
+        if k <= 0 or not np.isfinite(k):
+            return -1e3
+    return k - ks
+
+
+lo, hi = 0.5 * cs, 1.2 * cs
+for _ in range(100):
+    mid = 0.5 * (lo + hi)
+    if erro_tiro(mid) < 0:
+        hi = mid
+    else:
+        lo = mid
+print(f"c0 por tiro: {mid:.5f}; pela linearizacao: "
+      f"{cs + G * (k0 - ks):.5f}")
+```
+
+## Aplicação: a dinâmica conjunta de inflação e Selic {#sec-mat-m06-aplicacao}
+
+Estimamos por mínimos quadrados um **VAR(1)** com duas variáveis mensais — a inflação acumulada em 12 meses (IPCA, SGS 433) e a meta da Selic (SGS 432) —, desde 2004:
+$$
+\vb z_{t+1} = \vb c + \vb A\vb z_t + \vb\varepsilon_{t+1}, \qquad \vb z_t = (\pi_t, i_t) .
+$$
+A parte determinística é um sistema dinâmico linear em tempo discreto: o estado estacionário é $\bar{\vb z} = (\Id - \vb A)\inv\vb c$, os desvios evoluem por $\vb A^h$, e o sistema é estável se, e somente se, $\rho(\vb A) < 1$ (@thm-mat-m02-raio). Calculamos os autovalores, a **meia-vida** dos desvios — o número de meses para que o componente mais persistente caia pela metade, $\log 0{,}5/\log\abs{\lambda_1}$ —, e desenhamos o diagrama de fase: a trajetória que o sistema estimado prevê a partir do último dado, com os autovetores.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+try:
+    selic = dados.sgs("selic_meta", inicio="2003-01-01")
+    ipca = dados.sgs("ipca", inicio="2003-01-01")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    i_m = selic.resample("ME").last()
+    i_m.index = i_m.index.to_period("M").to_timestamp("M")
+    pi12 = 100 * ((1 + ipca / 100).rolling(12).apply(np.prod, raw=True)
+                  - 1)
+    pi12.index = pi12.index.to_period("M").to_timestamp("M")
+    Z = pd.DataFrame({"pi": pi12, "i": i_m}).dropna().loc["2004":]
+    X = np.column_stack([np.ones(len(Z) - 1), Z.iloc[:-1].to_numpy()])
+    Y = Z.iloc[1:].to_numpy()
+    B = np.linalg.lstsq(X, Y, rcond=None)[0]
+    c_hat, A_hat = B[0], B[1:].T
+    lam, V = np.linalg.eig(A_hat)
+    rho = np.abs(lam).max()
+    z_bar = np.linalg.solve(np.eye(2) - A_hat, c_hat)
+    meia_vida = np.log(0.5) / np.log(rho)
+    print(f"amostra: {Z.index[0]:%m/%Y} a {Z.index[-1]:%m/%Y} "
+          f"({len(Z)} meses)")
+    print("A estimada:\n", np.round(A_hat, 4))
+    print(f"autovalores: {np.round(lam, 4)}; raio espectral {rho:.4f}")
+    print(f"estado estacionario: inflacao {z_bar[0]:.2f}%, "
+          f"Selic {z_bar[1]:.2f}%")
+    print(f"meia-vida do componente mais persistente: "
+          f"{meia_vida:.1f} meses")
+```
+
+```{python}
+if disponivel:
+    H = 60
+    traj = [Z.iloc[-1].to_numpy()]
+    for _ in range(H):
+        traj.append(c_hat + A_hat @ traj[-1])
+    traj = np.array(traj)
+    e_i = np.array([0, 1.0])
+    irf = np.array([np.linalg.matrix_power(A_hat, h) @ e_i
+                    for h in range(H + 1)])
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.6))
+    axs[0].plot(Z.pi, Z.i, color=graficos.PALETA["cinza"], lw=0.8,
+                label="dados")
+    axs[0].plot(traj[:, 0], traj[:, 1], "o-", ms=2.5,
+                color=graficos.PALETA["vinho"], label="previsão do VAR")
+    axs[0].plot(*z_bar, "k*", ms=12, label="estado estacionário")
+    for j in range(2):
+        if np.isreal(lam[j]):
+            v = np.real(V[:, j])
+            esc = 4 / np.linalg.norm(v)
+            axs[0].plot([z_bar[0] - esc * v[0], z_bar[0] + esc * v[0]],
+                        [z_bar[1] - esc * v[1], z_bar[1] + esc * v[1]],
+                        ls="--", color=graficos.PALETA["ambar"])
+    axs[0].set_xlabel("IPCA acumulado em 12 meses (%)")
+    axs[0].set_ylabel("meta Selic (% a.a.)")
+    axs[0].legend(frameon=False, fontsize=8)
+    axs[1].plot(irf[:, 0], color=graficos.PALETA["azul"],
+                label="inflação")
+    axs[1].plot(irf[:, 1], color=graficos.PALETA["vinho"],
+                label="Selic")
+    axs[1].axhline(0, color=graficos.PALETA["cinza"], lw=0.8)
+    axs[1].set_xlabel("meses")
+    axs[1].set_ylabel("desvio (p.p.)")
+    axs[1].legend(frameon=False)
+    graficos.fonte(axs[0], "BCB (série 432) e IBGE (série 433), "
+                   "via SGS.")
+    fig.tight_layout()
+    plt.show()
+
+    br = lambda v, c=2: f"{v:.{c}f}".replace(".", ",")
+    complexo = np.iscomplex(lam).any()
+    if complexo:
+        periodo = 2 * np.pi / np.abs(np.angle(lam[0]))
+        if periodo < 240:
+            osc = (f", e os autovalores são complexos: a "
+                   f"convergência é oscilatória, uma espiral no plano "
+                   f"inflação–Selic com período de cerca de "
+                   f"{br(periodo / 12, 1)} anos")
+        else:
+            osc = (f"; os autovalores são complexos, mas com parte "
+                   f"imaginária tão pequena que as oscilações são "
+                   f"imperceptíveis (período de {br(periodo / 12, 0)} "
+                   f"anos)")
+    else:
+        osc = (", com autovalores reais: a convergência ao estado "
+               "estacionário se dá sem oscilações")
+    resumo = (f"O raio espectral da matriz estimada é {br(rho, 3)}"
+              + (", menor que 1: o sistema é estável" if rho < 1
+                 else ", não menor que 1: o sistema estimado é "
+                 "instável")
+              + osc
+              + f". A meia-vida dos desvios é de {br(meia_vida, 1)} "
+              f"meses, e o estado estacionário implícito tem inflação "
+              f"de {br(z_bar[0])}% e Selic de {br(z_bar[1])}% ao ano.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+O VAR é uma descrição estatística, não um modelo estrutural: a resposta da inflação a um desvio da Selic no segundo gráfico não é o efeito causal da política monetária, porque os desvios das duas variáveis são correlacionados e a identificação de choques exige hipóteses adicionais (@sec-ecm-m11). A matemática, porém, é a deste capítulo: a estabilidade do sistema estimado é uma afirmação sobre os autovalores de $\vb A$, a velocidade de convergência é dada por seu módulo, as oscilações por sua parte imaginária, e as respostas a impulso são as colunas das potências $\vb A^h$. O estado estacionário implícito é a média de longo prazo que o modelo atribui às duas séries — num regime de metas de inflação crível, a inflação de estado estacionário deveria estar próxima da meta.
+
+## Exercícios resolvidos {#sec-mat-m06-exercicios}
+
+::: {#exr-mat-m06-nao-unicidade}
+Mostre que $\dot x = \sqrt{\abs x}$, $x(0) = 0$, tem infinitas soluções em $[0, \infty)$. Por que isso não contradiz o teorema de Picard–Lindelöf?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para cada $a \geq 0$, $x_a(t) = 0$ para $t \leq a$ e $x_a(t) = (t - a)^2/4$ para $t > a$ é de classe $C^1$ (a derivada $(t - a)/2$ tende a zero em $a$) e satisfaz $\dot x_a = (t - a)/2 = \sqrt{x_a}$ para $t > a$ e $0 = \sqrt 0$ para $t \leq a$. A função $\sqrt{\abs x}$ é contínua mas não é lipschitziana perto de $0$: $\sqrt{\abs x}/\abs x \to \infty$. O teorema de Peano dá existência, mas sem a condição de Lipschitz a unicidade falha. Economicamente, um modelo com dinâmica desse tipo não determina sua trajetória a partir da condição inicial.
+:::
+
+::: {#exr-mat-m06-global}
+Mostre que, se $f$ é contínua em $\R \times \R^n$ e globalmente lipschitziana em $\vb x$ (com a mesma constante $L$ para todo $t$), as soluções de @eq-mat-m06-pvi existem para todo $t \in \R$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Na prova do @thm-mat-m06-picard, com $L$ global, podemos tomar $X = C([t_0 - h, t_0 + h], \R^n)$ inteiro (sem a restrição à bola, que só servia para controlar a constante de Lipschitz) e $h = 1/(2L)$, independente de $t_0$ e de $\vb x_0$. A solução existe em $[t_0 - h, t_0 + h]$; recomeçando em $t_0 + h$ com o valor alcançado, ela se estende a $[t_0, t_0 + 2h]$, e assim por diante, com passos de tamanho fixo: cobre todo $\R$. Alternativamente, pela cota $\norm{\vb x(t)} \leq (\norm{\vb x_0} + \abs{t - t_0}\max_s\norm{f(s, \vb 0)})e^{L\abs{t - t_0}}$ (Gronwall), a solução não sai de compactos em tempo finito. Sistemas lineares $\dot{\vb x} = \vb A(t)\vb x + \vb b(t)$ com coeficientes contínuos e limitados são o exemplo principal.
+:::
+
+::: {#exr-mat-m06-cubica}
+Estude a estabilidade da origem em $\dot x = -x^3$ e $\dot x = x^3$, e mostre que a linearização não decide.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Em ambos, $f'(0) = 0$: a linearização $\dot y = 0$ tem todas as soluções constantes, e o estado estacionário não é hiperbólico. Com $V = x^2$, $\dot V = 2x\dot x = \mp2x^4$. Para $\dot x = -x^3$, $\dot V < 0$ fora de 0, e o @thm-mat-m06-lyapunov dá estabilidade assintótica — de fato global, com $x(t) = x_0/\sqrt{1 + 2x_0^2t}$, que decai como $t^{-1/2}$, não exponencialmente. Para $\dot x = x^3$, $x(t) = x_0/\sqrt{1 - 2x_0^2t}$ explode em $t = 1/(2x_0^2)$: instável.
+:::
+
+::: {#exr-mat-m06-solow}
+No modelo de Solow, $\dot k = sk^\alpha - (n + \delta)k$, com $0 < \alpha < 1$. Encontre o estado estacionário positivo, mostre que ele é globalmente assintoticamente estável em $(0, \infty)$ e calcule a velocidade de convergência pela linearização.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$k^* = (s/(n + \delta))^{1/(1-\alpha)}$. Para $0 < k < k^*$, $sk^\alpha > (n + \delta)k$, e $\dot k > 0$; para $k > k^*$, $\dot k < 0$: em uma dimensão, isso basta para a convergência a partir de qualquer $k_0 > 0$ (como na @prp-mat-g08-linearizacao (b)). A linearização dá $f'(k^*) = \alpha sk^{*\alpha - 1} - (n + \delta) = -(1 - \alpha)(n + \delta)$, usando $sk^{*\alpha - 1} = n + \delta$. Logo $k - k^* \approx e^{-(1 - \alpha)(n + \delta)t}(k_0 - k^*)$: com $\alpha = 1/3$, $n + \delta = 0{,}06$, a velocidade é 4% ao ano e a meia-vida, $\log 2/0{,}04 \approx 17$ anos. Uma função de Lyapunov global é $V(k) = \int_{k^*}^k\frac{(n + \delta)u - su^\alpha}{u}\,\dd u$, com $\dot V = -[sk^\alpha - (n + \delta)k]^2/k < 0$ fora de $k^*$.
+:::
+
+::: {#exr-mat-m06-sela-linear}
+Considere $\dot x = x + y$, $\dot y = 4x + y$. Classifique a origem, encontre a variedade estável e descreva as trajetórias.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\vb A = \begin{pmatrix}1 & 1 \\ 4 & 1\end{pmatrix}$, com $\tau = 2$, $\Delta = -3 < 0$: ponto de sela. Os autovalores são $3$ e $-1$, com autovetores $(1, 2)$ e $(1, -2)$. A solução é $c_1e^{3t}(1, 2) + c_2e^{-t}(1, -2)$; a variedade estável é a reta $y = -2x$ (com $c_1 = 0$), e todas as outras trajetórias se aproximam assintoticamente da direção instável $y = 2x$ e divergem. Se $x$ é predeterminada e $y$ é livre, a única trajetória que não explode tem $y_0 = -2x_0$: a regra de Blanchard–Kahn (um autovalor instável, uma variável livre).
+:::
+
+::: {#exr-mat-m06-taylor}
+Num modelo novo-keynesiano simplificado em tempo discreto, sem choques, $\pi_t = \beta\pi_{t+1} + \kappa x_t$ e $x_t = x_{t+1} - \sigma(i_t - \pi_{t+1})$, com a regra de juros $i_t = \phi\pi_t$, em que $\pi$ (inflação) e $x$ (hiato) são variáveis livres e $0 < \beta < 1$, $\kappa, \sigma > 0$. Mostre que o equilíbrio é determinado (a única solução limitada é $\pi = x = 0$) se, e somente se, $\phi > 1$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Escrevendo $\vb z_t = (\pi_t, x_t)$, o sistema é $\vb M\vb z_{t+1} = \vb N\vb z_t$, com $\vb M = \begin{pmatrix}\beta & 0 \\ \sigma & 1\end{pmatrix}$ e $\vb N = \begin{pmatrix}1 & -\kappa \\ \sigma\phi & 1\end{pmatrix}$, isto é, $\vb z_{t+1} = \vb A\vb z_t$ com $\vb A = \vb M\inv\vb N$. Como as duas variáveis são livres e não há predeterminadas, a determinação exige dois autovalores fora do círculo unitário (@thm-mat-m06-blanchard-kahn). Temos $\det\vb A = \det\vb N/\det\vb M = (1 + \sigma\kappa\phi)/\beta > 1$ e $\tr\vb A = 1 + 1/\beta + \sigma\kappa/\beta$ (calcule $\vb M\inv = \frac1\beta\begin{pmatrix}1 & 0 \\ -\sigma & \beta\end{pmatrix}$). Pelo critério do triângulo aplicado a $\vb A\inv$ (cujos autovalores são os inversos), ambos os autovalores de $\vb A$ estão fora do círculo unitário se, e somente se, $\det\vb A > 1$ e $\abs{\tr\vb A} < 1 + \det\vb A$. A segunda condição é $1 + 1/\beta + \sigma\kappa/\beta < 1 + (1 + \sigma\kappa\phi)/\beta$, isto é, $\sigma\kappa < \sigma\kappa\phi$, ou $\phi > 1$: o **princípio de Taylor**. Com $\phi < 1$, há um autovalor dentro do círculo, e infinitas trajetórias limitadas — equilíbrios autorrealizáveis (*sunspots*).
+:::
+
+::: {#exr-mat-m06-var}
+Para um VAR(1) estável $\vb z_{t+1} = \vb A\vb z_t + \vb\varepsilon_{t+1}$, com choques independentes de média zero e covariância $\vb\Sigma$, mostre que a covariância estacionária $\vb\Gamma = \Var(\vb z_t)$ satisfaz $\vb\Gamma = \vb A\vb\Gamma\vb A\T + \vb\Sigma$ e que $\vb\Gamma = \sum_{h \geq 0}\vb A^h\vb\Sigma(\vb A\T)^h$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Iterando, $\vb z_t = \sum_{h \geq 0}\vb A^h\vb\varepsilon_{t-h}$, série que converge em média quadrática porque $\norm{\vb A^h} \leq C(\rho + \varepsilon)^h$ com $\rho + \varepsilon < 1$ (@thm-mat-m02-raio). Pela independência dos choques, $\Var(\vb z_t) = \sum_h\vb A^h\vb\Sigma(\vb A\T)^h$, que converge pelo mesmo motivo. Como $\vb\varepsilon_{t+1}$ é independente de $\vb z_t$, $\Var(\vb z_{t+1}) = \vb A\Var(\vb z_t)\vb A\T + \vb\Sigma$, e, na estacionariedade, $\vb\Gamma = \vb A\vb\Gamma\vb A\T + \vb\Sigma$ — a **equação de Lyapunov discreta**, cuja solução única (para $\rho(\vb A) < 1$) é a série. É o análogo discreto da equação $\vb A\T\vb P + \vb P\vb A = -\Id$ da prova do @thm-mat-m06-linearizacao.
+:::
+
+## Flashcards {#sec-mat-m06-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Picard–Lindelöf e como se prova?
+$f$ contínua e localmente lipschitziana em $\vb x$: solução local única de $\dot{\vb x} = f(t, \vb x)$, $\vb x(t_0) = \vb x_0$. Prova: $T\vb x = \vb x_0 + \int f(s, \vb x)\dd s$ é contração em $C([t_0 - h, t_0 + h])$ para $h < 1/L$; unicidade por Gronwall.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o lema de Gronwall e para que serve?
+$u \leq C + L\int u \Rightarrow u \leq Ce^{L(t - t_0)}$. Dá unicidade ($C = 0$) e dependência contínua: $\norm{\vb x(t) - \vb y(t)} \leq \norm{\vb x_0 - \vb y_0}e^{L\abs{t - t_0}}$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Dê exemplos de falha de existência global e de unicidade.
+$\dot x = x^2$, $x(0) = 1$: $1/(1 - t)$ explode em $t = 1$. $\dot x = \sqrt{\abs x}$, $x(0) = 0$: $0$ e $t^2/4$ (não lipschitziana). Peano garante existência sem unicidade.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se resolve $\dot{\vb x} = \vb A\vb x$ e quando é estável?
+$\vb x(t) = e^{\vb At}\vb x_0$, $e^{\vb At} = \vb Pe^{\vb Jt}\vb P\inv$, com termos $t^je^{\lambda t}$. Estável $\iff$ todos os autovalores com parte real negativa; discreto: $\rho(\vb A) < 1$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se classifica a origem de um sistema linear plano?
+$\Delta < 0$: sela. $\Delta > 0$, $\tau^2 \geq 4\Delta$: nó (estável se $\tau < 0$). $\tau^2 < 4\Delta$: foco (estável se $\tau < 0$), centro se $\tau = 0$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando a linearização garante estabilidade local?
+Discreto: $\rho(Dg(\vb x^*)) < 1$ (norma adaptada com $\norm{\vb A}_* \leq \rho + \varepsilon$). Contínuo: autovalores de $Df(\vb x^*)$ com parte real negativa (função de Lyapunov quadrática pela equação de Lyapunov).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é a equação de Lyapunov?
+$\vb A\T\vb P + \vb P\vb A = -\Id$, com solução $\vb P = \int_0^\infty e^{\vb A\T s}e^{\vb As}\dd s$ positiva definida se $\vb A$ é estável; $V = \vb e\T\vb P\vb e$ decresce ao longo das soluções. Discreta: $\vb\Gamma = \vb A\vb\Gamma\vb A\T + \vb\Sigma$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Hartman–Grobman?
+Perto de um estado estacionário hiperbólico (sem autovalores no eixo imaginário / no círculo unitário), o sistema é topologicamente conjugado à linearização. Sem hiperbolicidade, a linearização pode não decidir ($\dot x = \pm x^3$).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o método direto de Lyapunov?
+$V > 0$ fora de $\vb x^*$, $V(\vb x^*) = 0$: $\dot V = \nabla V\T f \leq 0$ dá estabilidade; $\dot V < 0$ fora de $\vb x^*$, estabilidade assintótica. Funciona sem linearização.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é a variedade estável de um ponto de sela?
+O conjunto de condições iniciais cujas trajetórias convergem ao estado estacionário: uma variedade $C^1$ tangente ao subespaço estável. Em economia, o braço estável que as variáveis livres escolhem.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que o estado estacionário de Ramsey é uma sela?
+Jacobiana $\begin{pmatrix}\rho & -1 \\ c^*f''(k^*)/\theta & 0\end{pmatrix}$ com determinante $c^*f''/\theta < 0$: autovalores reais de sinais opostos. O consumo inicial deve estar no braço estável.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as condições de Blanchard–Kahn?
+Número de autovalores fora do círculo unitário igual ao de variáveis livres (e condição de posto): solução limitada única $\vb y_t = \vb G\vb x_t$. Menos: indeterminação. Mais: nenhuma solução limitada.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é o princípio de Taylor em termos de Blanchard–Kahn?
+No modelo novo-keynesiano básico, $\phi > 1$ (juros sobem mais que a inflação) coloca os dois autovalores fora do círculo unitário, igualando o número de variáveis livres: determinação.
+:::
+
+## Ficha-resumo {#sec-mat-m06-ficha}
+
+::: {.ficha-resumo}
+**Existência.** Picard–Lindelöf: $f$ contínua, lipschitziana em $\vb x$ $\Rightarrow$ solução local única ($T$ contração para $h < 1/L$). Gronwall: $u \leq C + L\int u \Rightarrow u \leq Ce^{L(t - t_0)}$; dependência contínua com fator $e^{L\abs t}$. Intervalo maximal (explosão: $\dot x = x^2$). Peano: só continuidade, sem unicidade ($\dot x = \sqrt{\abs x}$).
+
+**Lineares.** $e^{\vb At} = \sum(\vb At)^k/k!$; Jordan: termos $t^je^{\lambda t}$; $\norm{e^{\vb At}} \leq Ce^{\gamma t}$, $\gamma > \max\operatorname{Re}\lambda$. Estável $\iff \operatorname{Re}\lambda < 0$ (contínuo), $\rho(\vb A) < 1$ (discreto). Planos: sela ($\Delta < 0$), nó, foco, centro.
+
+**Linearização.** $\rho(Dg) < 1$ ou $\operatorname{Re}\lambda(Df) < 0$ $\Rightarrow$ estabilidade assintótica local exponencial. Lyapunov: $\vb A\T\vb P + \vb P\vb A = -\Id$. Hartman–Grobman: hiperbólico $\Rightarrow$ conjugado à linearização.
+
+**Lyapunov.** $V > 0$, $\dot V \leq 0$: estável; $\dot V < 0$: assintoticamente estável. Decide casos não hiperbólicos ($\dot x = -x^3$).
+
+**Selas.** Variedade estável $C^1$ tangente a $E^s$; braço estável. Ramsey: $\det\vb J = c^*f''(k^*)/\theta < 0$. Nullclines: $c = f(k) - \delta k$, $k = k^*$.
+
+**Blanchard–Kahn.** $\vb s_{t+1} = \vb A\vb s_t$, $n_x$ predeterminadas, $n_y$ livres: $n_u = n_y$ e $\vb Q_{uy}$ invertível $\Rightarrow$ única solução limitada $\vb y_t = -\vb Q_{uy}\inv\vb Q_{ux}\vb x_t$; $n_u < n_y$: indeterminação; $n_u > n_y$: inexistência. Princípio de Taylor $\phi > 1$.
+:::
+
+## Notas bibliográficas {#sec-mat-m06-notas}
+
+@delafuente2000 apresenta sistemas dinâmicos lineares e não lineares, estabilidade, diagramas de fase e aplicações econômicas (Solow, Ramsey, modelos de mercado). @acemoglu2009 (apêndice B e capítulos sobre o modelo neoclássico) trata equações diferenciais, linearização, pontos de sela e a análise de fase do modelo de Ramsey com rigor e com vistas à teoria do crescimento. Para o teorema de Hartman–Grobman e o da variedade estável, com demonstrações, uma referência clássica é Perko, *Differential Equations and Dynamical Systems*. As condições de Blanchard e Kahn são de 1980; a generalização por decomposição de Schur generalizada, de Klein (2000) e Sims (2002), é a base dos programas de solução de modelos DSGE.

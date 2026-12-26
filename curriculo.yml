@@ -182,6 +182,7 @@ partes:
         titulo: "Sistemas dinâmicos: estabilidade, linearização e diagramas de fase"
         nivel: M
         prereq: [MAT-G08, MAT-M02]
+        status: rascunho
         leituras: [delafuente2000, acemoglu2009]
         topicos: ["Sistemas lineares em tempo discreto e contínuo", "Linearização e teorema de Hartman–Grobman", "Pontos de sela e variedades estáveis", "Diagramas de fase", "Condições de Blanchard–Kahn"]
       - id: MAT-D01

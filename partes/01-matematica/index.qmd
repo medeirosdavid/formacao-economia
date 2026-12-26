@@ -24,7 +24,7 @@ Ferramentas de análise, álgebra linear, otimização e dinâmica usadas no res
 | MAT-M03 | M | [Otimização com restrições de desigualdade e dualidade](mat-m03-convexidade-e-otimizacao-com-restricoes-de-desigualdade.qmd) | ◔ rascunho |
 | MAT-M04 | M | [Estática comparativa: função implícita, envelope e teorema do máximo](mat-m04-estatica-comparativa-funcao-implicita-envelope-e-teorema-do.qmd) | ◔ rascunho |
 | MAT-M05 | M | [Correspondências e teoremas de ponto fixo](mat-m05-correspondencias-e-teoremas-de-ponto-fixo.qmd) | ◔ rascunho |
-| MAT-M06 | M | [Sistemas dinâmicos: estabilidade, linearização e diagramas de fase](mat-m06-sistemas-dinamicos-estabilidade-linearizacao-e-diagramas-de.qmd) | ○ planejado |
+| MAT-M06 | M | [Sistemas dinâmicos: estabilidade, linearização e diagramas de fase](mat-m06-sistemas-dinamicos-estabilidade-linearizacao-e-diagramas-de.qmd) | ◔ rascunho |
 | MAT-D01 | D | [Cálculo das variações e controle ótimo](mat-d01-calculo-das-variacoes-e-controle-otimo.qmd) | ○ planejado |
 | MAT-D02 | D | [Programação dinâmica determinística](mat-d02-programacao-dinamica-deterministica.qmd) | ○ planejado |
 | MAT-D03 | D | [Programação dinâmica estocástica](mat-d03-programacao-dinamica-estocastica.qmd) | ○ planejado |
