@@ -580,10 +580,17 @@ if disponivel:
         resumo += (f"; para $\\gamma$ abaixo de "
                    f"{br(gamas[canto].max(), 1)}, a restrição "
                    f"$|\\theta| \\leq 1$ é ativa")
-    resumo += (f". A derivada $\\dd\\theta^*/\\dd\\gamma$ pela função "
-               f"implícita ({br(dth_ift, 5)}) e a derivada do valor "
-               f"pelo envelope ({br(dV_env, 5)}) coincidem com as "
-               f"diferenças finitas.")
+    d1, d2 = br(dth_ift, 5), br(dV_env, 5)
+    if abs(t0) < 1 - 1e-6:
+        resumo += (f". A derivada $\\dd\\theta^*/\\dd\\gamma$ pela "
+                   f"função implícita ({d1}) e a derivada do valor pelo "
+                   f"envelope ({d2}) coincidem com as diferenças "
+                   f"finitas.")
+    else:
+        resumo += (f". Em $\\gamma = 10$ a solução é de canto, de modo "
+                   f"que $\\theta^*$ não varia localmente; a derivada "
+                   f"do valor pelo envelope ({d2}) coincide com as "
+                   f"diferenças finitas.")
 else:
     resumo = ("*(Os resultados aparecem quando o capítulo é "
               "renderizado com acesso aos dados.)*")
