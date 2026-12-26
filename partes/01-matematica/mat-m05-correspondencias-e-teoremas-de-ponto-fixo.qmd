@@ -4,13 +4,7 @@
 ::: {.cabecalho-capitulo}
 [Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M05`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mat-m01 (*Análise real em $\mathbb{R}^n$ e espaços métricos*); @sec-mat-m04 (*Estática comparativa: função implícita, envelope e teorema do máximo*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** @sec-mat-m01 (*Análise real em $\mathbb{R}^n$ e espaços métricos*); *Estática comparativa: função implícita, envelope e teorema do máximo* (MAT-M04)
-:::
 
 **Leituras principais:** @ok2007, @sundaram1996
 :::

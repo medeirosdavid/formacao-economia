@@ -22,7 +22,7 @@ Ferramentas de análise, álgebra linear, otimização e dinâmica usadas no res
 | MAT-M08 | M | [Conjuntos convexos e separação](mat-m08-conjuntos-convexos-e-separacao.qmd) | ◔ rascunho |
 | MAT-M09 | M | [Funções convexas e subdiferencial](mat-m09-funcoes-convexas-e-subdiferencial.qmd) | ◔ rascunho |
 | MAT-M03 | M | [Otimização com restrições de desigualdade e dualidade](mat-m03-convexidade-e-otimizacao-com-restricoes-de-desigualdade.qmd) | ◔ rascunho |
-| MAT-M04 | M | [Estática comparativa: função implícita, envelope e teorema do máximo](mat-m04-estatica-comparativa-funcao-implicita-envelope-e-teorema-do.qmd) | ○ planejado |
+| MAT-M04 | M | [Estática comparativa: função implícita, envelope e teorema do máximo](mat-m04-estatica-comparativa-funcao-implicita-envelope-e-teorema-do.qmd) | ◔ rascunho |
 | MAT-M05 | M | [Correspondências e teoremas de ponto fixo](mat-m05-correspondencias-e-teoremas-de-ponto-fixo.qmd) | ○ planejado |
 | MAT-M06 | M | [Sistemas dinâmicos: estabilidade, linearização e diagramas de fase](mat-m06-sistemas-dinamicos-estabilidade-linearizacao-e-diagramas-de.qmd) | ○ planejado |
 | MAT-D01 | D | [Cálculo das variações e controle ótimo](mat-d01-calculo-das-variacoes-e-controle-otimo.qmd) | ○ planejado |

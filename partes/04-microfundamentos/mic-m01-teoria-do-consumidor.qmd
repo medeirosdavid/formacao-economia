@@ -4,13 +4,7 @@
 ::: {.cabecalho-capitulo}
 [Mestrado]{.nivel .nivel-M} · [rascunho]{.status} · `MIC-M01`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mic-g01 (*Escolha do consumidor e demanda*); @sec-mat-m04 (*Estática comparativa: função implícita, envelope e teorema do máximo*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** @sec-mic-g01 (*Escolha do consumidor e demanda*); *Estática comparativa: função implícita, envelope e teorema do máximo* (MAT-M04)
-:::
 
 **Leituras principais:** @mwg1995, @jehle2011
 :::

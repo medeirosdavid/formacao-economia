@@ -168,6 +168,7 @@ partes:
         titulo: "Estática comparativa: função implícita, envelope e teorema do máximo"
         nivel: M
         prereq: [MAT-M03]
+        status: rascunho
         leituras: [sundaram1996, simon1994]
         topicos: ["Teorema da função inversa", "Teorema da função implícita", "Conjuntos de nível e espaço tangente", "Teorema do envelope", "Correspondências e continuidade", "Teorema do máximo de Berge", "Estática comparativa monótona"]
       - id: MAT-M05

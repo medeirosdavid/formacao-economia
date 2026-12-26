@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M04`
+[Mestrado]{.nivel .nivel-M} · [rascunho]{.status} · `MAT-M04`
 
 **Pré-requisitos:** @sec-mat-m03 (*Otimização com restrições de desigualdade e dualidade*)
 
@@ -10,14 +10,726 @@
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mat-m04-motivacao}
 
-1. Teorema da função inversa
-2. Teorema da função implícita
-3. Conjuntos de nível e espaço tangente
-4. Teorema do envelope
-5. Correspondências e continuidade
-6. Teorema do máximo de Berge
-7. Estática comparativa monótona
+A pergunta mais frequente da economia aplicada é **o que acontece se**: se o imposto sobe, quanto cai a quantidade? Se a taxa de juros cai, quanto aumenta o investimento? Se a produtividade melhora, o que acontece com salários e emprego? Em linguagem matemática, temos um sistema de equações — condições de equilíbrio ou de otimalidade — que define implicitamente as variáveis endógenas como funções dos parâmetros, e queremos saber como essas funções variam. Essa é a **estática comparativa**.
+
+O capítulo reúne as três ferramentas que a tornam rigorosa. O **teorema da função implícita** diz quando um sistema de equações define as variáveis endógenas como funções diferenciáveis dos parâmetros e dá a fórmula das derivadas. O **teorema do envelope** diz como o **valor** ótimo varia — sem precisar calcular como variam as escolhas ótimas — e é a origem dos lemas de Hotelling e Shephard e da identidade de Roy. O **teorema do máximo** de Berge garante, com hipóteses mínimas, que valores ótimos variam continuamente e que as escolhas ótimas não "saltam" de forma arbitrária. Por fim, a **estática comparativa monótona** obtém o sinal dos efeitos sem diferenciabilidade nem concavidade, apenas a partir de complementaridades.
+
+O capítulo desenvolve:
+
+1. os teoremas da função inversa e da função implícita;
+2. conjuntos de nível, espaço tangente e as condições de segunda ordem necessárias;
+3. o teorema do envelope;
+4. correspondências e suas noções de continuidade;
+5. o teorema do máximo de Berge;
+6. a estática comparativa monótona (Topkis, Milgrom–Shannon).
+
+## O teorema da função inversa {#sec-mat-m04-inversa}
+
+Uma função linear $\vb x \mapsto \vb A\vb x$ é invertível se, e somente se, $\det\vb A \neq 0$. O teorema da função inversa diz que uma função diferenciável é **localmente** invertível onde sua derivada é invertível — a aproximação linear decide.
+
+Ao longo do capítulo, $\norm{\vb M}_F$ é a norma de Frobenius de uma matriz, que majora a norma de operador euclidiana (@prp-mat-m02-normas): $\norm{\vb M\vb v} \leq \norm{\vb M}_F\norm{\vb v}$.
+
+::: {#thm-mat-m04-inversa}
+## Teorema da função inversa
+Seja $f: U \to \R^n$ de classe $C^1$ num aberto $U \subseteq \R^n$, e $\vb a \in U$ com $Df(\vb a)$ invertível. Existem abertos $W \ni \vb a$ e $V \ni f(\vb a)$ tais que $f$ é uma bijeção de $W$ sobre $V$, e a inversa $g = f\inv: V \to W$ é de classe $C^1$, com
+$$
+Dg(\vb y) = \big[Df(g(\vb y))\big]\inv \qquad\text{para todo } \vb y \in V .
+$$
+Se $f$ é de classe $C^k$, $g$ também é.
 :::
+
+::: {.proof}
+Seja $\vb A = Df(\vb a)$ e $\alpha = \norm{\vb A\inv}_F$. Pela continuidade de $Df$, existe $r > 0$ com a bola fechada $\bar B = \bar B(\vb a, r) \subseteq U$ e $\norm{\Id - \vb A\inv Df(\vb x)}_F \leq \frac12$ para $\vb x \in \bar B$.
+
+*Passo 1: um problema de ponto fixo.* Para cada $\vb y$, defina $\varphi_{\vb y}(\vb x) = \vb x + \vb A\inv(\vb y - f(\vb x))$, cujos pontos fixos são as soluções de $f(\vb x) = \vb y$. Como $D\varphi_{\vb y}(\vb x) = \Id - \vb A\inv Df(\vb x)$, a desigualdade do valor médio (@cor-mat-g06-desigualdade-valor-medio) dá $\norm{\varphi_{\vb y}(\vb x) - \varphi_{\vb y}(\vb x')} \leq \frac12\norm{\vb x - \vb x'}$ em $\bar B$, que é convexo. Se $\norm{\vb y - f(\vb a)} < r/(2\alpha)$, então, para $\vb x \in \bar B$,
+$$
+\norm{\varphi_{\vb y}(\vb x) - \vb a} \leq \norm{\varphi_{\vb y}(\vb x) - \varphi_{\vb y}(\vb a)} + \norm{\varphi_{\vb y}(\vb a) - \vb a} \leq \tfrac r2 + \alpha\norm{\vb y - f(\vb a)} < r .
+$$
+Logo $\varphi_{\vb y}$ é uma contração de $\bar B$ — um espaço métrico completo, por ser fechado em $\R^n$ — em si mesma, e o teorema do ponto fixo de Banach (@thm-mat-m07-banach) dá uma única solução $\vb x \in \bar B$ de $f(\vb x) = \vb y$, que na verdade está na bola aberta $B(\vb a, r)$.
+
+*Passo 2: a bijeção.* Sejam $V = B(f(\vb a), r/(2\alpha))$ e $W = B(\vb a, r) \cap f\inv(V)$, abertos (o segundo, por continuidade de $f$). Pelo passo 1, $f: W \to V$ é bijetiva; seja $g$ a inversa.
+
+*Passo 3: $g$ é lipschitziana.* Para $\vb x, \vb x' \in \bar B$, aplicando a contração com $\vb y = \vb 0$, $\norm{\vb x - \vb x' - \vb A\inv(f(\vb x) - f(\vb x'))} \leq \frac12\norm{\vb x - \vb x'}$, logo $\norm{\vb x - \vb x'} \leq 2\alpha\norm{f(\vb x) - f(\vb x')}$. Com $\vb x = g(\vb y)$ e $\vb x' = g(\vb y')$, $\norm{g(\vb y) - g(\vb y')} \leq 2\alpha\norm{\vb y - \vb y'}$.
+
+*Passo 4: $g$ é diferenciável.* Para $\vb x \in \bar B$, $\norm{\Id - \vb A\inv Df(\vb x)}_F \leq \frac12 < 1$, e a série de Neumann (@cor-mat-m02-neumann) mostra que $\vb A\inv Df(\vb x)$ — logo $Df(\vb x)$ — é invertível. Sejam $\vb y, \vb y + \vb k \in V$, $\vb x = g(\vb y)$, $\vb h = g(\vb y + \vb k) - \vb x$ e $\vb B = Df(\vb x)$. Então $\vb k = f(\vb x + \vb h) - f(\vb x) = \vb B\vb h + \vb\rho(\vb h)$, com $\norm{\vb\rho(\vb h)}/\norm{\vb h} \to 0$ quando $\vb h \to \vb 0$, e
+$$
+g(\vb y + \vb k) - g(\vb y) - \vb B\inv\vb k = \vb h - \vb B\inv(\vb B\vb h + \vb\rho(\vb h)) = -\vb B\inv\vb\rho(\vb h) .
+$$
+Como $\norm{\vb h} \leq 2\alpha\norm{\vb k}$ (passo 3), $\vb h \to \vb 0$ quando $\vb k \to \vb 0$ e $\norm{\vb B\inv\vb\rho(\vb h)}/\norm{\vb k} \leq 2\alpha\norm{\vb B\inv}_F\norm{\vb\rho(\vb h)}/\norm{\vb h} \to 0$. Logo $Dg(\vb y) = \vb B\inv = [Df(g(\vb y))]\inv$.
+
+*Passo 5: regularidade.* $Dg$ é a composição de $g$ (contínua), $Df$ (contínua) e da inversão de matrizes, contínua porque as entradas da inversa são funções racionais das entradas (@prp-mat-g05-cramer). Se $f$ é $C^k$, a mesma fórmula mostra, por indução, que $Dg$ é $C^{k-1}$, isto é, $g$ é $C^k$.
+:::
+
+A hipótese é local, e a conclusão também: $f(x, y) = (e^x\cos y, e^x\operatorname{sen}y)$ tem derivada invertível em todo ponto, mas não é injetiva em $\R^2$ (é periódica em $y$). Sem a hipótese $C^1$, a conclusão pode falhar mesmo com derivada invertível num ponto. A prova é construtiva: a iteração $\vb x_{k+1} = \vb x_k + \vb A\inv(\vb y - f(\vb x_k))$ é o **método das cordas** (Newton com a derivada congelada), que converge linearmente para a solução (@sec-mat-m04-laboratorio).
+
+## O teorema da função implícita {#sec-mat-m04-implicita}
+
+Escrevemos os pontos de $\R^n \times \R^m$ como $(\vb x, \vb y)$ — $\vb x$ são os parâmetros (exógenas), $\vb y$ as incógnitas (endógenas) — e, para $F: \R^n \times \R^m \to \R^m$, $D_{\vb x}F$ e $D_{\vb y}F$ são as matrizes das derivadas parciais em relação a cada grupo de variáveis.
+
+::: {#thm-mat-m04-implicita}
+## Teorema da função implícita
+Seja $F: U \to \R^m$ de classe $C^1$ num aberto $U \subseteq \R^n \times \R^m$, e $(\vb a, \vb b) \in U$ com $F(\vb a, \vb b) = \vb 0$ e $D_{\vb y}F(\vb a, \vb b)$ invertível. Existem abertos $A \ni \vb a$ e $B \ni \vb b$ e uma única função $\phi: A \to B$ tal que, para $(\vb x, \vb y) \in A \times B$,
+$$
+F(\vb x, \vb y) = \vb 0 \iff \vb y = \phi(\vb x) .
+$$
+Além disso, $\phi$ é de classe $C^1$ (de classe $C^k$, se $F$ é), e
+$$
+D\phi(\vb x) = -\big[D_{\vb y}F(\vb x, \phi(\vb x))\big]\inv D_{\vb x}F(\vb x, \phi(\vb x)) .
+$$ {#eq-mat-m04-implicita}
+:::
+
+::: {.proof}
+Defina $G: U \to \R^n \times \R^m$ por $G(\vb x, \vb y) = (\vb x, F(\vb x, \vb y))$. Sua derivada em $(\vb a, \vb b)$ é a matriz em blocos
+$$
+DG = \begin{pmatrix}\Id_n & \vb 0 \\ D_{\vb x}F & D_{\vb y}F\end{pmatrix},
+$$
+com determinante $\det D_{\vb y}F(\vb a, \vb b) \neq 0$. Pelo @thm-mat-m04-inversa, $G$ é uma bijeção de um aberto $W \ni (\vb a, \vb b)$ sobre um aberto $V \ni (\vb a, \vb 0)$, com inversa $C^1$; podemos supor $W = A' \times B$ um produto de bolas (encolhendo $W$ e tomando sua imagem). A inversa tem a forma $G\inv(\vb x, \vb z) = (\vb x, \psi(\vb x, \vb z))$, porque $G$ preserva a primeira coordenada. Seja $A = \{\vb x \in A' : (\vb x, \vb 0) \in G(W)\}$, aberto e contendo $\vb a$, e $\phi(\vb x) = \psi(\vb x, \vb 0)$. Para $(\vb x, \vb y) \in A \times B \subseteq W$, $F(\vb x, \vb y) = \vb 0$ equivale a $G(\vb x, \vb y) = (\vb x, \vb 0)$, isto é, a $\vb y = \psi(\vb x, \vb 0) = \phi(\vb x)$. A regularidade de $\phi$ é a de $\psi$. Para a fórmula, derive a identidade $F(\vb x, \phi(\vb x)) = \vb 0$ pela regra da cadeia (@thm-mat-g06-cadeia): $D_{\vb x}F + D_{\vb y}F\,D\phi = \vb 0$.
+:::
+
+O @lem-mat-g07-implicita é o caso $n = m = 1$. A @eq-mat-m04-implicita é a regra prática da estática comparativa: diferencie as condições de equilíbrio, isole as diferenciais das endógenas e resolva o sistema linear — em geral pela regra de Cramer, para obter sinais.
+
+::: {#exm-mat-m04-mercado}
+## Estática comparativa de um mercado
+Num mercado com demanda $D(p, \alpha)$ e oferta $S(p, \tau)$, em que $\alpha$ desloca a demanda ($D_\alpha > 0$) e $\tau$ é um imposto específico pago pelos produtores ($S_\tau < 0$), o preço de equilíbrio resolve $F(p; \alpha, \tau) = D(p, \alpha) - S(p, \tau) = 0$. Se $D_p < 0 < S_p$, então $F_p = D_p - S_p < 0$, e o teorema dá
+$$
+\frac{\partial p^*}{\partial\alpha} = -\frac{D_\alpha}{D_p - S_p} > 0, \qquad \frac{\partial p^*}{\partial\tau} = \frac{S_\tau}{D_p - S_p} > 0 .
+$$
+Com $S(p, \tau) = S(p - \tau)$, $S_\tau = -S_p$ e $\partial p^*/\partial\tau = S_p/(S_p - D_p) \in (0, 1)$: o consumidor paga uma fração do imposto, tanto maior quanto mais inelástica a demanda em relação à oferta. A hipótese $F_p \neq 0$ é o que garante que o equilíbrio varia suavemente; num ponto em que oferta e demanda são tangentes, o equilíbrio pode desaparecer ou se multiplicar com uma pequena perturbação.
+:::
+
+## Conjuntos de nível, espaço tangente e condições de segunda ordem {#sec-mat-m04-tangente}
+
+Seja $h: U \to \R^m$ de classe $C^1$, $m < n$, e $M = \{\vb x \in U : h(\vb x) = \vb c\}$. Um ponto $\vb x^* \in M$ é **regular** se $Dh(\vb x^*)$ tem posto $m$ — a condição de independência linear do @sec-mat-m03.
+
+::: {#prp-mat-m04-tangente}
+## Estrutura local de um conjunto de nível
+Seja $\vb x^* \in M$ regular. Então:
+
+(a) perto de $\vb x^*$, $M$ é o gráfico de uma função $C^1$ de $n - m$ das coordenadas nas outras $m$;
+(b) o **espaço tangente** $T = \{\vb d : Dh(\vb x^*)\vb d = \vb 0\}$, de dimensão $n - m$, é o conjunto das velocidades $\gamma'(0)$ das curvas $\gamma: (-\varepsilon, \varepsilon) \to M$ de classe $C^1$ com $\gamma(0) = \vb x^*$. Se $h$ é $C^2$, as curvas podem ser tomadas $C^2$.
+:::
+
+::: {.proof}
+Para (a), como $Dh(\vb x^*)$ tem posto $m$, algumas $m$ colunas formam uma submatriz invertível; reordenando as coordenadas, escreva $\vb x = (\vb u, \vb v)$ com $D_{\vb v}h(\vb x^*)$ invertível ($\vb v \in \R^m$). Aplique o @thm-mat-m04-implicita a $F(\vb u, \vb v) = h(\vb u, \vb v) - \vb c$: perto de $\vb x^*$, $h = \vb c$ se, e somente se, $\vb v = \phi(\vb u)$. Para (b), se $\gamma$ é uma curva em $M$, derivar $h(\gamma(t)) = \vb c$ em $t = 0$ dá $Dh(\vb x^*)\gamma'(0) = \vb 0$. Reciprocamente, dado $\vb d = (\vb d_u, \vb d_v) \in T$, seja $\gamma(t) = (\vb u^* + t\vb d_u, \phi(\vb u^* + t\vb d_u))$, uma curva em $M$ de classe $C^1$ ($C^2$, se $h$ é $C^2$), com $\gamma'(0) = (\vb d_u, D\phi(\vb u^*)\vb d_u)$. Pela @eq-mat-m04-implicita, $D\phi\,\vb d_u = -D_{\vb v}h\inv D_{\vb u}h\,\vb d_u$, e, como $\vb d \in T$, $D_{\vb u}h\,\vb d_u + D_{\vb v}h\,\vb d_v = \vb 0$, de modo que $D\phi\,\vb d_u = \vb d_v$ e $\gamma'(0) = \vb d$. A dimensão de $T$ é $n - m$ pelo teorema do posto (@thm-mat-g05-posto-dimensao).
+:::
+
+A proposição dá a demonstração clássica do teorema de Lagrange (@thm-mat-g07-lagrange): se $\vb x^*$ é um extremo de $f$ em $M$, então, para toda curva $\gamma$ em $M$ por $\vb x^*$, $t = 0$ é um extremo de $f \circ \gamma$, e $\nabla f(\vb x^*)\T\gamma'(0) = 0$; logo $\nabla f(\vb x^*)$ é ortogonal a $T$, o núcleo de $Dh(\vb x^*)$, e pertence ao espaço gerado pelas linhas de $Dh(\vb x^*)$ (@cor-mat-m10-complemento) — que é a condição de Lagrange. O mesmo argumento, levado à segunda ordem, completa o @thm-mat-m03-segunda-ordem.
+
+::: {#cor-mat-m04-segunda-ordem}
+## Condição de segunda ordem necessária
+Sejam $f, g_i, h_j$ de classe $C^2$, $\vb x^*$ um máximo local do problema do @sec-mat-m03 em que vale a LICQ, com multiplicadores $(\vb\mu, \vb\lambda)$. Então $\vb d\T\vb H\vb d \leq 0$ para todo $\vb d$ no subespaço $T$ das direções tangentes às restrições ativas, em que $\vb H$ é a hessiana do lagrangiano em $\vb x^*$.
+:::
+
+::: {.proof}
+Trate as restrições ativas e as de igualdade como um sistema $\tilde h(\vb x) = \tilde{\vb c}$, regular em $\vb x^*$ pela LICQ. Dado $\vb d \in T$, a @prp-mat-m04-tangente dá uma curva $C^2$ $\gamma$ com $\gamma(0) = \vb x^*$, $\gamma'(0) = \vb d$ e $\tilde h(\gamma(t)) = \tilde{\vb c}$. Para $\abs t$ pequeno, as restrições não ativas continuam com folga, de modo que $\gamma(t)$ é viável e $f(\gamma(t)) \leq f(\vb x^*)$. Ao longo de $\gamma$, as restrições ativas valem com igualdade, e $\varphi(t) = \mathcal L(\gamma(t), \vb\mu, \vb\lambda) = f(\gamma(t))$ tem máximo local em $t = 0$, logo $\varphi''(0) \leq 0$. Pela regra da cadeia, $\varphi''(0) = \vb d\T\vb H\vb d + \nabla_{\vb x}\mathcal L(\vb x^*)\T\gamma''(0) = \vb d\T\vb H\vb d$, pois $\nabla_{\vb x}\mathcal L(\vb x^*) = \vb 0$.
+:::
+
+## O teorema do envelope {#sec-mat-m04-envelope}
+
+Seja $V(\theta) = \sup_{\vb x \in X}f(\vb x, \theta)$ a **função valor** de uma família de problemas indexada por um parâmetro $\theta$. Quando $\theta$ muda, o valor muda por dois canais: diretamente, porque $f$ depende de $\theta$, e indiretamente, porque a escolha ótima se ajusta. O teorema do envelope diz que, na margem, o segundo canal não importa — a escolha já era ótima, e pequenos ajustes têm efeito de segunda ordem.
+
+::: {#thm-mat-m04-envelope}
+## Teorema do envelope
+(a) **Versão geral (Milgrom–Segal).** Seja $X$ um conjunto qualquer, $\theta \in (\underline\theta, \bar\theta)$, e $\vb x^*(\theta)$ um maximizador de $f(\cdot, \theta)$ em $X$. Se, em $\theta_0$, a função $\theta \mapsto f(\vb x^*(\theta_0), \theta)$ é diferenciável e $V$ é diferenciável, então $V'(\theta_0) = \frac{\partial f}{\partial\theta}(\vb x^*(\theta_0), \theta_0)$.
+(b) **Com restrições de igualdade.** Considere $V(\theta) = \max\{f(\vb x, \theta) : h_j(\vb x, \theta) = c_j,\ j = 1, \dots, m\}$, com $f, h$ de classe $C^2$. Seja $\vb x^*$ um maximizador em $\theta_0$, regular, com multiplicadores $\vb\lambda^*$, e suponha que a hessiana do lagrangiano seja negativa definida no espaço tangente. Então, perto de $\theta_0$, existem soluções locais $\vb x^*(\theta)$ e multiplicadores $\vb\lambda^*(\theta)$ de classe $C^1$, e, se $\vb x^*(\theta)$ é o maximizador global perto de $\theta_0$,
+$$
+V'(\theta_0) = \frac{\partial\mathcal L}{\partial\theta}(\vb x^*, \vb\lambda^*, \theta_0) = \frac{\partial f}{\partial\theta}(\vb x^*, \theta_0) - \sum_j\lambda_j^*\frac{\partial h_j}{\partial\theta}(\vb x^*, \theta_0) .
+$$
+:::
+
+::: {.proof}
+Para (a), para todo $\theta$, $V(\theta) \geq f(\vb x^*(\theta_0), \theta)$, com igualdade em $\theta_0$. A função $\Delta(\theta) = V(\theta) - f(\vb x^*(\theta_0), \theta)$ é não negativa e se anula em $\theta_0$, que é, portanto, um mínimo; como $\Delta$ é diferenciável em $\theta_0$, $\Delta'(\theta_0) = 0$.
+
+Para (b), as condições de primeira ordem formam o sistema $\Phi(\vb x, \vb\lambda, \theta) = \big(\nabla_{\vb x}f - \sum_j\lambda_j\nabla_{\vb x}h_j,\ \vb c - h(\vb x, \theta)\big) = \vb 0$, de $n + m$ equações em $(\vb x, \vb\lambda)$. Sua matriz jacobiana em relação a $(\vb x, \vb\lambda)$ é
+$$
+\vb J = \begin{pmatrix}\vb H & -\vb B\T \\ -\vb B & \vb 0\end{pmatrix}, \qquad \vb B = D_{\vb x}h(\vb x^*, \theta_0) .
+$$
+Ela é invertível: se $\vb J(\vb u, \vb v) = \vb 0$, então $\vb B\vb u = \vb 0$ e $\vb H\vb u = \vb B\T\vb v$, de modo que $\vb u\T\vb H\vb u = (\vb B\vb u)\T\vb v = 0$; como $\vb u$ está no espaço tangente, a hipótese força $\vb u = \vb 0$, e então $\vb B\T\vb v = \vb 0$ dá $\vb v = \vb 0$, porque $\vb B$ tem posto $m$. Pelo @thm-mat-m04-implicita, $(\vb x^*(\theta), \vb\lambda^*(\theta))$ é $C^1$ perto de $\theta_0$. Como as restrições valem ao longo da solução, $V(\theta) = \mathcal L(\vb x^*(\theta), \vb\lambda^*(\theta), \theta)$, e a regra da cadeia dá
+$$
+V'(\theta) = \nabla_{\vb x}\mathcal L\T\frac{\dd\vb x^*}{\dd\theta} + \nabla_{\vb\lambda}\mathcal L\T\frac{\dd\vb\lambda^*}{\dd\theta} + \frac{\partial\mathcal L}{\partial\theta} = \frac{\partial\mathcal L}{\partial\theta},
+$$
+porque $\nabla_{\vb x}\mathcal L = \vb 0$ (estacionariedade) e $\nabla_{\vb\lambda}\mathcal L = \vb c - h = \vb 0$ (viabilidade).
+:::
+
+A versão (a) não exige nada de $X$ — pode ser finito, ou um espaço de funções — nem a diferenciabilidade de $\vb x^*(\theta)$; ela também mostra que, se $f(\vb x, \cdot)$ é convexa para cada $\vb x$, então $V$ é convexa e $\partial f/\partial\theta(\vb x^*(\theta_0), \theta_0)$ é um subgradiente de $V$ (@sec-mat-m09), mesmo onde $V$ não é diferenciável. O @thm-mat-g07-multiplicador é o caso particular em que $\theta = c$ entra só na restrição: $\partial\mathcal L/\partial c = \lambda$. As aplicações clássicas em microeconomia são imediatas:
+
+- **Lema de Hotelling.** O lucro $\pi(\vb p) = \max_{\vb y \in Y}\vb p\T\vb y$ tem $\partial\pi/\partial p_k = y_k^*(\vb p)$.
+- **Lema de Shephard.** O dispêndio $e(\vb p, u) = \min\{\vb p\T\vb x : u(\vb x) \geq u\}$ tem $\partial e/\partial p_k = h_k(\vb p, u)$, a demanda hicksiana.
+- **Identidade de Roy.** A utilidade indireta $v(\vb p, w) = \max\{u(\vb x) : \vb p\T\vb x = w\}$ tem $\partial v/\partial p_k = -\lambda x_k$ e $\partial v/\partial w = \lambda$, logo $x_k(\vb p, w) = -\frac{\partial v/\partial p_k}{\partial v/\partial w}$.
+- **Curvas de custo de curto e longo prazo.** O custo de longo prazo é a envoltória inferior das curvas de custo de curto prazo, tangente a cada uma no nível de produção em que o capital fixo é ótimo (@sec-mat-m04-interativo).
+
+## Correspondências e continuidade {#sec-mat-m04-correspondencias}
+
+Muitas escolhas ótimas não são únicas — o conjunto orçamentário, o conjunto de maximizadores, o conjunto de melhores respostas num jogo são conjuntos que dependem de parâmetros. Uma **correspondência** $\Gamma: X \rightrightarrows Y$ associa a cada $x \in X$ um subconjunto $\Gamma(x) \subseteq Y$. Seu **gráfico** é $\operatorname{Gr}\Gamma = \{(x, y) : y \in \Gamma(x)\}$.
+
+::: {#def-mat-m04-hemicontinuidade}
+## Hemicontinuidade
+Sejam $X, Y$ espaços métricos e $\Gamma: X \rightrightarrows Y$ com valores não vazios.
+
+(a) $\Gamma$ é **hemicontínua superiormente** (h.c.s.) em $x$ se, para todo aberto $G \supseteq \Gamma(x)$, existe $\delta > 0$ com $\Gamma(x') \subseteq G$ sempre que $d(x', x) < \delta$.
+(b) $\Gamma$ é **hemicontínua inferiormente** (h.c.i.) em $x$ se, para todo aberto $G$ com $G \cap \Gamma(x) \neq \varnothing$, existe $\delta > 0$ com $\Gamma(x') \cap G \neq \varnothing$ sempre que $d(x', x) < \delta$.
+(c) $\Gamma$ é **contínua** se é h.c.s. e h.c.i. em todo ponto; tem **gráfico fechado** se $\operatorname{Gr}\Gamma$ é fechado em $X \times Y$.
+:::
+
+A semicontinuidade superior proíbe que o conjunto "exploda" de repente; a inferior, que ele "imploda". A correspondência $\Gamma(x) = \{0\}$ para $x < 0$ e $\Gamma(x) = [-1, 1]$ para $x \geq 0$ é h.c.s., mas não h.c.i., em $x = 0$; com $[-1, 1]$ apenas para $x > 0$, é h.c.i., mas não h.c.s. As definições têm caracterizações por sequências, que são as que usamos.
+
+::: {#prp-mat-m04-sequencial}
+## Caracterizações sequenciais
+Sejam $X, Y$ espaços métricos e $\Gamma: X \rightrightarrows Y$ com valores não vazios.
+
+(a) Se $\Gamma$ tem valores compactos, $\Gamma$ é h.c.s. em $x$ se, e somente se, para toda sequência $x_k \to x$ e todo $y_k \in \Gamma(x_k)$, a sequência $(y_k)$ tem uma subsequência que converge para um ponto de $\Gamma(x)$.
+(b) $\Gamma$ é h.c.i. em $x$ se, e somente se, para toda sequência $x_k \to x$ e todo $y \in \Gamma(x)$, existem $y_k \in \Gamma(x_k)$ com $y_k \to y$.
+(c) Se $\Gamma$ é h.c.s. com valores fechados, tem gráfico fechado. Se $Y$ é compacto e $\Gamma$ tem gráfico fechado, $\Gamma$ é h.c.s.
+:::
+
+::: {.proof}
+Para (a), suponha $\Gamma$ h.c.s. em $x$, $x_k \to x$ e $y_k \in \Gamma(x_k)$. Para cada $j$, o aberto $G_j = \{y : d(y, \Gamma(x)) < 1/j\}$ contém $\Gamma(x)$, logo $y_k \in G_j$ para $k$ grande; escolha $k_j$ crescente com $d(y_{k_j}, \Gamma(x)) < 1/j$ e $z_j \in \Gamma(x)$ com $d(y_{k_j}, z_j) < 1/j$ (possível porque $\Gamma(x)$ é compacto). Uma subsequência de $(z_j)$ converge para $z \in \Gamma(x)$, e a subsequência correspondente de $(y_{k_j})$ também. Reciprocamente, se $\Gamma$ não é h.c.s., existem um aberto $G \supseteq \Gamma(x)$, $x_k \to x$ e $y_k \in \Gamma(x_k) \setminus G$; nenhuma subsequência de $(y_k)$ converge para um ponto de $\Gamma(x) \subseteq G$, porque o complementar de $G$ é fechado.
+
+Para (b), suponha $\Gamma$ h.c.i., $x_k \to x$ e $y \in \Gamma(x)$. Para cada $j \geq 1$, existe $\delta_j > 0$ com $\Gamma(x') \cap B(y, 1/j) \neq \varnothing$ se $d(x', x) < \delta_j$. Seja $j(k)$ o maior $j \leq k$ com $d(x_k, x) < \delta_j$ (e $j(k) = 0$ se não houver); como $x_k \to x$, $j(k) \to \infty$. Escolha $y_k \in \Gamma(x_k) \cap B(y, 1/j(k))$ quando $j(k) \geq 1$, e $y_k \in \Gamma(x_k)$ qualquer nos demais (finitos) casos. Então $y_k \to y$. Reciprocamente, se $\Gamma$ não é h.c.i., existem $G$ aberto com $y \in G \cap \Gamma(x)$ e $x_k \to x$ com $\Gamma(x_k) \cap G = \varnothing$; nenhuma sequência $y_k \in \Gamma(x_k)$ converge para $y$, porque estaria fora de $G$.
+
+Para (c), sejam $(x_k, y_k) \to (x, y)$ com $y_k \in \Gamma(x_k)$. Se $y \notin \Gamma(x)$, fechado, existem abertos disjuntos $G \supseteq \Gamma(x)$ e $N \ni y$ (tome $G = \{z : d(z, \Gamma(x)) < \varepsilon/2\}$ e $N = B(y, \varepsilon/2)$, com $\varepsilon = d(y, \Gamma(x))$, que é positivo); para $k$ grande, $y_k \in \Gamma(x_k) \subseteq G$ e $y_k \in N$, impossível. Se $Y$ é compacto e o gráfico é fechado, os valores são fechados, logo compactos, e o critério de (a) vale: toda sequência $y_k \in \Gamma(x_k)$ tem uma subsequência convergente em $Y$, cujo limite está em $\Gamma(x)$ pelo gráfico fechado.
+:::
+
+O exemplo central é o conjunto orçamentário $B(\vb p, w) = \{\vb x \geq \vb 0 : \vb p\T\vb x \leq w\}$, contínuo com valores compactos em $\vb p > \vb 0$, $w > 0$ (@exr-mat-m04-orcamento). Em $\vb p$ com alguma coordenada nula, ele deixa de ser compacto.
+
+## O teorema do máximo {#sec-mat-m04-berge}
+
+::: {#thm-mat-m04-berge}
+## Teorema do máximo de Berge
+Sejam $X, Y$ espaços métricos, $f: X \times Y \to \R$ contínua e $\Gamma: X \rightrightarrows Y$ contínua, com valores não vazios e compactos. Então:
+
+(a) a função valor $V(x) = \max_{y \in \Gamma(x)}f(x, y)$ está bem definida e é contínua;
+(b) a correspondência de maximizadores $\Gamma^*(x) = \{y \in \Gamma(x) : f(x, y) = V(x)\}$ tem valores não vazios e compactos e é hemicontínua superiormente;
+(c) se $\Gamma^*(x)$ é um único ponto para cada $x$, a função $x \mapsto \Gamma^*(x)$ é contínua;
+(d) se $Y \subseteq \R^n$, $\Gamma$ tem valores convexos e $f(x, \cdot)$ é quase-côncava, $\Gamma^*$ tem valores convexos; se $f(x, \cdot)$ é estritamente quase-côncava, $\Gamma^*$ é unívoca.
+:::
+
+::: {.proof}
+Para (a) e a não vacuidade em (b), o máximo existe pelo teorema de Weierstrass (@thm-mat-m01-weierstrass), e $\Gamma^*(x)$ é um subconjunto fechado (pré-imagem de $V(x)$ pela função contínua $f(x, \cdot)$) do compacto $\Gamma(x)$.
+
+Continuidade de $V$. Seja $x_k \to x$. Tome $y_k \in \Gamma^*(x_k)$ e uma subsequência ao longo da qual $V(x_k)$ converge para $\limsup_kV(x_k)$; pela h.c.s. de $\Gamma$ (@prp-mat-m04-sequencial (a)), uma sub-subsequência $y_{k_j} \to y \in \Gamma(x)$, e $\limsup_kV(x_k) = \lim_jf(x_{k_j}, y_{k_j}) = f(x, y) \leq V(x)$. Por outro lado, para $y^* \in \Gamma^*(x)$, a h.c.i. (@prp-mat-m04-sequencial (b)) dá $z_k \in \Gamma(x_k)$ com $z_k \to y^*$, e $V(x_k) \geq f(x_k, z_k) \to f(x, y^*) = V(x)$, de modo que $\liminf_kV(x_k) \geq V(x)$. Logo $V(x_k) \to V(x)$.
+
+Para (b), sejam $x_k \to x$ e $y_k \in \Gamma^*(x_k)$. Pela h.c.s. de $\Gamma$, uma subsequência $y_{k_j} \to y \in \Gamma(x)$, e $f(x, y) = \lim_jf(x_{k_j}, y_{k_j}) = \lim_jV(x_{k_j}) = V(x)$ pela continuidade de $f$ e de $V$. Logo $y \in \Gamma^*(x)$, e o critério sequencial dá a h.c.s. de $\Gamma^*$.
+
+Para (c), se $x_k \to x$ e $y_k = \Gamma^*(x_k)$ não convergisse para $y = \Gamma^*(x)$, haveria $\varepsilon > 0$ e uma subsequência com $d(y_{k_j}, y) \geq \varepsilon$; por (b), uma sub-subsequência convergiria para um ponto de $\Gamma^*(x) = \{y\}$ — contradição.
+
+Para (d), se $y, y' \in \Gamma^*(x)$, então $f(x, \lambda y + (1 - \lambda)y') \geq \min\{f(x, y), f(x, y')\} = V(x)$ (@prp-mat-m09-quase (a)), e o ponto está em $\Gamma(x)$, convexo; logo está em $\Gamma^*(x)$. Com quase-concavidade estrita e $y \neq y'$, a desigualdade seria estrita, contradizendo a definição de $V(x)$.
+:::
+
+O teorema do máximo é o resultado de continuidade mais usado em economia: ele dá a continuidade da utilidade indireta e da demanda (@thm-mic-m01-continuidade), a h.c.s. das correspondências de melhor resposta que alimentam o teorema de Kakutani na existência de equilíbrios de Nash (@sec-mat-m05) e, no @sec-mat-m07, a continuidade das funções obtidas pelo operador de Bellman. A conclusão (b) é o máximo que se pode esperar sem unicidade: a correspondência de maximizadores pode não ser h.c.i. — se $f(x, y) = xy$ e $\Gamma(x) = [-1, 1]$, então $\Gamma^*(x) = \{-1\}$, $[-1, 1]$ ou $\{1\}$ conforme $x < 0$, $x = 0$ ou $x > 0$: a escolha ótima salta, mas o valor $V(x) = \abs x$ é contínuo.
+
+## Estática comparativa monótona {#sec-mat-m04-monotona}
+
+A abordagem pelo teorema da função implícita exige diferenciabilidade, soluções interiores e condições de segunda ordem, e dá o sinal das derivadas por meio de determinantes que nem sempre têm sinal definido. Muitas conclusões econômicas, porém, dependem apenas de uma **complementaridade** entre a escolha e o parâmetro.
+
+::: {#def-mat-m04-diferencas}
+## Diferenças crescentes
+Sejam $X \subseteq \R$ e $\Theta$ um conjunto parcialmente ordenado. A função $f: X \times \Theta \to \R$ tem **diferenças crescentes** em $(x, \theta)$ se, para $x' > x$ e $\theta' > \theta$,
+$$
+f(x', \theta') - f(x, \theta') \geq f(x', \theta) - f(x, \theta),
+$$
+e **diferenças estritamente crescentes** se a desigualdade é estrita. Se $X, \Theta \subseteq \R$ são intervalos e $f$ é de classe $C^2$, $f$ tem diferenças crescentes se, e somente se, $\partial^2f/\partial x\partial\theta \geq 0$ (e diferenças estritamente crescentes se $\partial^2f/\partial x\partial\theta > 0$).
+:::
+
+A equivalência diferencial segue de $f(x', \theta') - f(x, \theta') - f(x', \theta) + f(x, \theta) = \int_x^{x'}\int_\theta^{\theta'}f_{x\theta}(s, t)\,\dd t\,\dd s$ (@exr-mat-m04-diferencas). Diferenças crescentes significam que o ganho de aumentar a escolha é maior quando o parâmetro é maior: o retorno marginal da escolha cresce com o parâmetro.
+
+::: {#thm-mat-m04-topkis}
+## Teorema de Topkis (caso escalar)
+Seja $X \subseteq \R$, $\Theta$ parcialmente ordenado, $f: X \times \Theta \to \R$ e $X^*(\theta) = \arg\max_{x \in X}f(x, \theta)$, suposto não vazio.
+
+(a) Se $f$ tem diferenças estritamente crescentes, então, para $\theta' > \theta$, todo $x' \in X^*(\theta')$ e todo $x \in X^*(\theta)$ satisfazem $x' \geq x$: toda seleção de maximizadores é não decrescente em $\theta$.
+(b) Se $f$ tem diferenças crescentes, então, para $\theta' > \theta$, $x \in X^*(\theta)$ e $x' \in X^*(\theta')$, temos $\max\{x, x'\} \in X^*(\theta')$ e $\min\{x, x'\} \in X^*(\theta)$. Em particular, o maior e o menor maximizadores (se existem) são não decrescentes em $\theta$.
+:::
+
+::: {.proof}
+Para (a), suponha $x' < x$. Pela otimalidade, $f(x, \theta) \geq f(x', \theta)$ e $f(x', \theta') \geq f(x, \theta')$; logo $f(x, \theta') - f(x', \theta') \leq 0 \leq f(x, \theta) - f(x', \theta)$. Mas, com $x > x'$ e $\theta' > \theta$, as diferenças estritamente crescentes dão $f(x, \theta') - f(x', \theta') > f(x, \theta) - f(x', \theta)$ — contradição.
+
+Para (b), se $x \leq x'$, não há o que provar. Se $x > x'$, então $\max\{x, x'\} = x$ e $\min\{x, x'\} = x'$, e as diferenças crescentes dão $f(x, \theta') - f(x', \theta') \geq f(x, \theta) - f(x', \theta) \geq 0$, a última desigualdade porque $x \in X^*(\theta)$. Logo $f(x, \theta') \geq f(x', \theta') = V(\theta')$ e $x \in X^*(\theta')$. Da mesma cadeia, $0 \geq f(x, \theta') - f(x', \theta') \geq f(x, \theta) - f(x', \theta) \geq 0$ (o primeiro passo porque $x' \in X^*(\theta')$), de modo que $f(x', \theta) = f(x, \theta) = V(\theta)$ e $x' \in X^*(\theta)$. Se $\bar x(\theta) = \max X^*(\theta)$ e $\theta' > \theta$, então $\max\{\bar x(\theta), \bar x(\theta')\} \in X^*(\theta')$, logo é no máximo $\bar x(\theta')$: $\bar x(\theta) \leq \bar x(\theta')$. O mesmo argumento vale para o menor maximizador.
+:::
+
+O teorema não pede concavidade, continuidade nem convexidade de $X$, e seu sinal é **robusto**: vale para a seleção de maximizadores globais, mesmo quando eles saltam. Exemplo: um monopolista com receita $R(q)$ qualquer e custo marginal constante $c$ maximiza $R(q) - cq$, que tem diferenças estritamente crescentes em $(q, -c)$, porque $\partial^2(-cq)/\partial q\partial(-c) = 1 > 0$. Logo a quantidade ótima é não crescente no custo, sem nenhuma hipótese sobre a demanda — enquanto o método da função implícita, $\dd q^*/\dd c = 1/R''(q^*)$, exigiria $R'' < 0$ e uma solução diferenciável. A teoria se estende a escolhas multidimensionais com funções **supermodulares** em reticulados (@topkis1998) e, mais geralmente, a condições **ordinais** de cruzamento único, preservadas por transformações monótonas do objetivo (@milgrom1994).
+
+## Pontes {#sec-mat-m04-pontes}
+
+- **Otimização (@sec-mat-g07, @sec-mat-m03).** Prova do teorema de Lagrange pelo espaço tangente; condições de segunda ordem necessárias; o envelope como forma local da sensibilidade dos multiplicadores.
+- **Pontos fixos (@sec-mat-m05).** Correspondências h.c.s. com valores convexos no teorema de Kakutani; melhores respostas pelo teorema do máximo; o teorema de Tarski e a estática comparativa monótona de equilíbrios.
+- **Microeconomia (@sec-mic-m01, @sec-mic-g02, @sec-mic-m03).** Hotelling, Shephard, Roy e Slutsky; continuidade da demanda; estática comparativa de equilíbrios gerais.
+- **Programação dinâmica (@sec-mat-d02).** Continuidade da função valor e da política pelo teorema do máximo; o teorema de Benveniste–Scheinkman como teorema do envelope dinâmico.
+- **Macroeconomia (@sec-mat-m06, @sec-mac-m01).** Linearização de condições de equilíbrio pelo teorema da função implícita; estados estacionários como funções dos parâmetros.
+- **Econometria (@sec-ecm-m05).** O teorema da função implícita na teoria assintótica de estimadores definidos por condições de primeira ordem (M-estimadores e GMM).
+
+## Interativo {#sec-mat-m04-interativo}
+
+::: {.content-visible when-format="html"}
+**Quando um conjunto de nível é um gráfico.** A curva é o conjunto de nível $F(x, y) = y^3 - 3y + x = 0$. Escolha um ponto da curva (pelo valor de $y$). Onde $F_y = 3y^2 - 3 \neq 0$, o teorema da função implícita garante que, numa vizinhança (retângulo), a curva é o gráfico de uma função $y = \phi(x)$, com inclinação $\phi'(x) = -F_x/F_y$ (reta vermelha). Nos pontos de dobra $y = \pm1$, $F_y = 0$: a tangente é vertical, e perto deles a equação tem duas soluções de um lado e nenhuma do outro — como um equilíbrio que desaparece quando um parâmetro cruza um valor crítico.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof yM04 = controle("y do ponto", [-2, 2], {valor: 0.3, passo: 0.01, casas: 2})
+```
+
+```{ojs}
+//| echo: false
+md`Ponto (x, y) = (${fmtM04(impM04.x0)}; ${fmtM04(yM04)}). F_y = ${fmtM04(impM04.fy)}. ${Math.abs(impM04.fy) > 0.05 ? `**O teorema se aplica**: y = φ(x) perto do ponto, com φ'(x) = −F_x/F_y = ${fmtM04(-1 / impM04.fy)}. Para x neste ponto, a equação tem ${impM04.nsol} ${impM04.nsol === 1 ? "solução" : "soluções"} em y.` : "**Ponto de dobra**: F_y ≈ 0, a tangente é vertical e não há função implícita y = φ(x) perto do ponto."}`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 380, grid: true,
+  x: {label: "x", domain: [-4, 4]}, y: {label: "y", domain: [-2.3, 2.3]},
+  marks: [
+    Plot.line(impM04.curva, {x: "x", y: "y", stroke: "#2F5D8A", strokeWidth: 2.5, clip: true}),
+    Plot.rect(impM04.caixa, {x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "#3A7D44", fillOpacity: 0.12, stroke: "#3A7D44"}),
+    Plot.line(impM04.tang, {x: "x", y: "y", stroke: "#8C2F39", strokeWidth: 1.8, clip: true}),
+    Plot.ruleX([impM04.x0], {stroke: "#9AA5B1", strokeDasharray: "3,3"}),
+    Plot.dot([{x: impM04.x0, y: yM04}], {x: "x", y: "y", r: 6, fill: "#8C2F39"}),
+    Plot.dot([{x: 2, y: 1}, {x: -2, y: -1}], {x: "x", y: "y", r: 4, fill: "#C98B2B"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+fmtM04 = (v, c = 2) => v.toFixed(c).replace(".", ",")
+impM04 = {
+  const y0 = yM04, x0 = 3 * y0 - y0 ** 3, fy = 3 * y0 ** 2 - 3
+  const curva = d3.range(0, 401).map(i => { const y = -2.3 + 4.6 * i / 400; return {x: 3 * y - y ** 3, y} })
+  const reais = [-2.5, -1.5, 0, 1.5, 2.5].map(c => {
+    let y = c
+    for (let k = 0; k < 60; k++) y -= (y ** 3 - 3 * y + x0) / (3 * y * y - 3 + 1e-12)
+    return y
+  }).filter(y => Math.abs(y ** 3 - 3 * y + x0) < 1e-8)
+  const nsol = new Set(reais.map(y => y.toFixed(5))).size
+  let caixa = [], tang = []
+  if (Math.abs(fy) > 0.05) {
+    const h = Math.min(0.8, Math.max(0.05, Math.abs(Math.abs(y0) - 1) * 0.9))
+    const xs = [3 * (y0 - h) - (y0 - h) ** 3, 3 * (y0 + h) - (y0 + h) ** 3]
+    caixa = [{x1: Math.min(...xs), x2: Math.max(...xs), y1: y0 - h, y2: y0 + h}]
+    const s = -1 / fy
+    tang = [{x: x0 - 3, y: y0 - 3 * s}, {x: x0 + 3, y: y0 + 3 * s}]
+  } else {
+    tang = [{x: x0, y: -3}, {x: x0, y: 3}]
+  }
+  return {x0, fy, curva, caixa, tang, nsol}
+}
+```
+:::
+
+**O teorema do envelope: custos de curto e longo prazo.** Uma firma com produção $q = K^{0{,}4}L^{0{,}4}$, salário $w = 1$ e custo do capital $r = 1$ tem, com o capital fixo em $K$, o custo de curto prazo $C_{CP}(q; K) = (q/K^{0{,}4})^{2{,}5} + K$. O custo de longo prazo $C_{LP}(q) = \min_KC_{CP}(q; K)$ é a envoltória inferior (azul) da família de curvas de curto prazo (cinza). A curva de curto prazo do capital escolhido (vermelha) toca a envoltória no ponto em que esse capital é ótimo, e lá as inclinações coincidem: $C'_{LP}(q) = \partial C_{CP}/\partial q$ no capital ótimo — o teorema do envelope.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof kM04 = controle("capital fixo K", [0.2, 3], {valor: 1, passo: 0.05, casas: 2})
+viewof qM04 = controle("produção q", [0.2, 2], {valor: 1, passo: 0.02, casas: 2})
+```
+
+```{ojs}
+//| echo: false
+md`Em q = ${fmtM04(qM04)}: C_CP(q; K) = ${fmtM04(envM04.ccp, 3)}, C_LP(q) = ${fmtM04(envM04.clp, 3)} (capital ótimo para este q: ${fmtM04(envM04.kopt, 3)}). Custo marginal de curto prazo: ${fmtM04(envM04.cmgCP, 3)}; de longo prazo: ${fmtM04(envM04.cmgLP, 3)}. ${Math.abs(kM04 - envM04.kopt) < 0.03 ? "**K é ótimo para este q**: as curvas se tocam e os custos marginais coincidem." : "K não é ótimo para este q: o custo de curto prazo excede o de longo prazo."}`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 360, grid: true,
+  x: {label: "produção q", domain: [0, 2.1]}, y: {label: "custo", domain: [0, 6]},
+  marks: [
+    Plot.line(envM04.familia, {x: "q", y: "c", z: "k", stroke: "#9AA5B1", strokeOpacity: 0.6, clip: true}),
+    Plot.line(envM04.lp, {x: "q", y: "c", stroke: "#2F5D8A", strokeWidth: 2.5, clip: true}),
+    Plot.line(envM04.cp, {x: "q", y: "c", stroke: "#8C2F39", strokeWidth: 2, clip: true}),
+    Plot.dot([{q: qM04, c: envM04.ccp}], {x: "q", y: "c", r: 5, fill: "#8C2F39"}),
+    Plot.dot([{q: qM04, c: envM04.clp}], {x: "q", y: "c", r: 5, fill: "#2F5D8A"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+envM04 = {
+  const a = 0.4, b = 0.4
+  const ccp = (q, K) => Math.pow(q / Math.pow(K, a), 1 / b) + K
+  const kopt = q => Math.pow((a / b) * Math.pow(q, 1 / b), b / (a + b))
+  const clp = q => ccp(q, kopt(q))
+  const qs = d3.range(1, 211).map(i => 2.1 * i / 210)
+  const familia = [0.3, 0.6, 1, 1.5, 2.2, 3].flatMap(K => qs.map(q => ({q, c: ccp(q, K), k: K})))
+  const h = 1e-5
+  return {
+    familia, lp: qs.map(q => ({q, c: clp(q)})), cp: qs.map(q => ({q, c: ccp(q, kM04)})),
+    ccp: ccp(qM04, kM04), clp: clp(qM04), kopt: kopt(qM04),
+    cmgCP: (ccp(qM04 + h, kM04) - ccp(qM04 - h, kM04)) / (2 * h),
+    cmgLP: (clp(qM04 + h) - clp(qM04 - h)) / (2 * h)
+  }
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — um conjunto de nível com pontos de dobra, em que o teorema da função implícita se aplica ou falha, e a envoltória das curvas de custo de curto prazo que forma o custo de longo prazo — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-mat-m04-laboratorio}
+
+### O método das cordas da prova da função inversa
+
+Resolvemos $f(\vb x) = \vb y$ para $f(x_1, x_2) = (x_1 + 0{,}3\operatorname{sen}x_2,\ x_2 + 0{,}2x_1^2)$ pela iteração $\vb x_{k+1} = \vb x_k + \vb A\inv(\vb y - f(\vb x_k))$, com $\vb A = Df(\vb 0)$ congelada, e comparamos com o método de Newton, que atualiza a derivada a cada passo.
+
+```{python}
+import numpy as np
+from scipy import optimize
+
+
+def f(x):
+    return np.array([x[0] + 0.3 * np.sin(x[1]), x[1] + 0.2 * x[0] ** 2])
+
+
+def Df(x):
+    return np.array([[1.0, 0.3 * np.cos(x[1])], [0.4 * x[0], 1.0]])
+
+
+y = np.array([0.5, 0.4])
+A_inv = np.linalg.inv(Df(np.zeros(2)))
+x_c, x_n = np.zeros(2), np.zeros(2)
+for k in range(1, 9):
+    x_c = x_c + A_inv @ (y - f(x_c))
+    x_n = x_n + np.linalg.solve(Df(x_n), y - f(x_n))
+    print(f"k = {k}: cordas |f(x) - y| = "
+          f"{np.linalg.norm(f(x_c) - y):.2e}; Newton "
+          f"{np.linalg.norm(f(x_n) - y):.2e}")
+print("Dg(y) = Df(x)^-1:\n", np.round(np.linalg.inv(Df(x_n)), 4))
+```
+
+### Função implícita: continuação e pontos de dobra
+
+Seguimos a solução $y = \phi(x)$ de $y^3 - 3y + x = 0$ a partir de $(0, 0)$, aumentando $x$ e usando a solução anterior como ponto de partida. A derivada numérica coincide com $-F_x/F_y$ até que, perto da dobra em $x = 2$, $F_y \to 0$ e o ramo desaparece: o método salta para o outro ramo.
+
+```{python}
+def F(y_, x_):
+    return y_ ** 3 - 3 * y_ + x_
+
+
+def F_y(y_, x_):
+    return 3 * y_ ** 2 - 3
+
+
+ys = []
+x_grid = np.array([0, 0.5, 1.0, 1.5, 1.8, 1.95, 1.99, 2.05, 2.4])
+y_atual = 0.0
+for x_ in x_grid:
+    y_atual = optimize.newton(F, y_atual, fprime=F_y, args=(x_,),
+                              maxiter=200)
+    ys.append(y_atual)
+for x_, y_ in zip(x_grid, ys):
+    fy = 3 * y_ ** 2 - 3
+    print(f"x = {x_:.2f}: y = {y_:+.4f}; F_y = {fy:+.3f}; "
+          f"phi'(x) = {-1 / fy:+.3f}")
+```
+
+### Envelope com escolha discreta
+
+Com um conjunto finito de escolhas, $V(\theta) = \max_kf_k(\theta)$ é convexa e linear por partes se cada $f_k$ é afim; onde $V$ é derivável, $V'(\theta)$ é a inclinação da reta ativa — a versão de Milgrom–Segal do teorema do envelope, sem nenhuma diferenciabilidade da escolha.
+
+```{python}
+inclinacoes = np.array([-1.0, 0.0, 0.5, 2.0])
+interceptos = np.array([1.0, 0.6, 0.4, -0.8])
+thetas = np.array([-1.0, -0.3, 0.2, 0.5, 0.9])
+h = 1e-6
+for th in thetas:
+    valores = inclinacoes * th + interceptos
+    k = np.argmax(valores)
+    V = lambda t: np.max(inclinacoes * t + interceptos)
+    dV = (V(th + h) - V(th - h)) / (2 * h)
+    print(f"theta = {th:+.1f}: escolha {k}; V' = {dV:+.3f}; "
+          f"df_k/dtheta = {inclinacoes[k]:+.3f}")
+```
+
+### Teorema do máximo: valor contínuo, escolha que salta
+
+Para $f(x, \theta) = -(x^2 - 1)^2 + \theta x$ em $X = [-2, 2]$, o objetivo tem dois máximos locais. O maximizador global salta de perto de $-1$ para perto de $+1$ quando $\theta$ cruza zero — a correspondência de maximizadores é h.c.s., mas não h.c.i., em $\theta = 0$ —, enquanto o valor $V(\theta)$ é contínuo, como garante o @thm-mat-m04-berge. Pelo teorema de Topkis ($f_{x\theta} = 1 > 0$), a escolha é não decrescente em $\theta$, apesar do salto.
+
+```{python}
+xg = np.linspace(-2, 2, 40_001)
+for th in [-0.2, -0.05, -0.001, 0.001, 0.05, 0.2]:
+    fv = -(xg ** 2 - 1) ** 2 + th * xg
+    print(f"theta = {th:+.3f}: x* = {xg[np.argmax(fv)]:+.4f}; "
+          f"V = {fv.max():.5f}")
+```
+
+## Aplicação: quanto dólar na carteira? Estática comparativa com dados brasileiros {#sec-mat-m04-aplicacao}
+
+Um investidor brasileiro aplica sua riqueza por um mês na Selic (meta, SGS 432) ou em dólares (PTAX, SGS 1) remunerados a uma taxa externa de 4% ao ano (ilustrativa). Com $\theta$ a fração em dólares — limitada a $[-1, 1]$, de modo que $\theta < 0$ é uma posição vendida em dólar, como no **carry trade** —, a riqueza ao fim do mês é $W = 1 + r_t + \theta x_{t+1}$, em que $x_{t+1}$ é o retorno em excesso do dólar sobre a Selic. Com utilidade CRRA de aversão relativa ao risco $\gamma$, e usando a distribuição empírica dos pares $(r_t, x_{t+1})$ desde 2004 no lugar da verdadeira, o investidor resolve
+$$
+\max_{\theta \in [-1, 1]}\ U(\theta, \gamma) = \frac1N\sum_tu(1 + r_t + \theta x_{t+1}; \gamma) .
+$$
+O objetivo é estritamente côncavo em $\theta$ e o conjunto de escolha é compacto e fixo: pelo teorema do máximo, a escolha ótima $\theta^*(\gamma)$ e o valor $V(\gamma)$ são contínuos em $\gamma$, inclusive onde a restrição passa a ser ativa. Numa solução interior, a condição de primeira ordem $G(\theta, \gamma) = \frac1N\sum_tW_t^{-\gamma}x_{t+1} = 0$ e o teorema da função implícita dão
+$$
+\frac{\dd\theta^*}{\dd\gamma} = -\frac{G_\gamma}{G_\theta} = -\frac{\sum_t(-\log W_t)W_t^{-\gamma}x_{t+1}}{\sum_t(-\gamma)W_t^{-\gamma-1}x_{t+1}^2},
+$$
+e o teorema do envelope dá $V'(\gamma) = \frac1N\sum_t\partial u(W_t^*; \gamma)/\partial\gamma$. Verificamos as duas fórmulas contra diferenças finitas.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+try:
+    cambio = dados.sgs("cambio", inicio="2003-12-01")
+    selic = dados.sgs("selic_meta", inicio="2003-12-01")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    S = cambio.resample("ME").last()
+    rf = (1 + selic.resample("ME").last() / 100) ** (1 / 12) - 1
+    r_ext = 1.04 ** (1 / 12) - 1
+    df = pd.DataFrame({"S": S, "rf": rf}).dropna()
+    df["x"] = (df.S.shift(-1) / df.S) * (1 + r_ext) - (1 + df.rf)
+    df = df.dropna()
+    r_t, x_t = df.rf.to_numpy(), df.x.to_numpy()
+
+    def u(W, g):
+        if abs(g - 1) < 1e-12:
+            return np.log(W)
+        return (W ** (1 - g) - 1) / (1 - g)
+
+    def du_dg(W, g):                      # derivada de u em gama
+        a = 1 - g
+        return -(a * W ** a * np.log(W) - (W ** a - 1)) / a ** 2
+
+    def U(th, g):
+        return np.mean(u(1 + r_t + th * x_t, g))
+
+    def G(th, g):                         # derivada de U em theta
+        return np.mean((1 + r_t + th * x_t) ** (-g) * x_t)
+
+    def theta_otimo(g):                   # U e concava em theta
+        if G(-1, g) <= 0:
+            return -1.0
+        if G(1, g) >= 0:
+            return 1.0
+        return optimize.brentq(G, -1, 1, args=(g,), xtol=1e-15)
+
+    gamas = np.linspace(1.5, 30, 58)
+    th_star = np.array([theta_otimo(g) for g in gamas])
+    V = np.array([U(t, g) for t, g in zip(th_star, gamas)])
+    g0 = 10.0
+    t0 = theta_otimo(g0)
+    W0 = 1 + r_t + t0 * x_t
+    G_g = np.mean(-np.log(W0) * W0 ** (-g0) * x_t)
+    G_t = np.mean(-g0 * W0 ** (-g0 - 1) * x_t ** 2)
+    dth_ift = -G_g / G_t
+    h = 1e-4
+    dth_fd = (theta_otimo(g0 + h) - theta_otimo(g0 - h)) / (2 * h)
+    dV_env = np.mean(du_dg(W0, g0))
+    dV_fd = (U(theta_otimo(g0 + h), g0 + h)
+             - U(theta_otimo(g0 - h), g0 - h)) / (2 * h)
+    print(f"amostra: {df.index[0]:%m/%Y} a {df.index[-1]:%m/%Y} "
+          f"({len(df)} meses)")
+    print(f"retorno em excesso medio do dolar: {100 * x_t.mean():.2f}% "
+          f"a.m.; desvio-padrao {100 * x_t.std():.2f}%")
+    print(f"gama = {g0:.0f}: theta* = {t0:+.4f}")
+    print(f"  d theta*/d gama: implicita {dth_ift:+.6f}; "
+          f"diferencas finitas {dth_fd:+.6f}")
+    print(f"  dV/d gama: envelope {dV_env:+.6f}; "
+          f"diferencas finitas {dV_fd:+.6f}")
+```
+
+```{python}
+if disponivel:
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+    axs[0].plot(gamas, th_star, color=graficos.PALETA["azul"])
+    axs[0].axhline(0, color=graficos.PALETA["cinza"], lw=0.8)
+    axs[0].set_xlabel("aversão relativa ao risco γ")
+    axs[0].set_ylabel("fração em dólar θ*")
+    thetas = np.linspace(-1, 1, 201)
+    for g, cor in [(3, "vinho"), (10, "azul"), (30, "verde")]:
+        Ug = np.array([U(t, g) for t in thetas])
+        axs[1].plot(thetas, (Ug - Ug.max()) * 1e4,
+                    color=graficos.PALETA[cor], label=f"γ = {g}")
+    axs[1].set_ylim(-60, 2)
+    axs[1].set_xlabel("fração em dólar θ")
+    axs[1].set_ylabel("U(θ) − max U (×10⁴)")
+    axs[1].legend(frameon=False)
+    graficos.fonte(axs[0], "BCB (PTAX, série 1; meta Selic, "
+                   "série 432), via SGS. Taxa externa ilustrativa.")
+    fig.tight_layout()
+    plt.show()
+
+    br = lambda v, c=3: f"{v:.{c}f}".replace(".", ",")
+    canto = np.isclose(np.abs(th_star), 1, atol=1e-4)
+    sinal = "vendida" if t0 < 0 else "comprada"
+    resumo = (f"Na amostra, o dólar rendeu em média "
+              f"{br(100 * x_t.mean(), 2)}% ao mês acima da Selic. Com "
+              f"$\\gamma = 10$, a carteira ótima tem uma posição "
+              f"{sinal} em dólar de {br(abs(t0))} da riqueza")
+    if np.all(np.diff(np.abs(th_star)) <= 1e-12):
+        resumo += (", e $|\\theta^*|$ diminui à medida que a aversão "
+                   "ao risco aumenta")
+    if canto.any():
+        resumo += (f"; para $\\gamma$ abaixo de "
+                   f"{br(gamas[canto].max(), 1)}, a restrição "
+                   f"$|\\theta| \\leq 1$ é ativa")
+    resumo += (f". A derivada $\\dd\\theta^*/\\dd\\gamma$ pela função "
+               f"implícita ({br(dth_ift, 5)}) e a derivada do valor "
+               f"pelo envelope ({br(dV_env, 5)}) coincidem com as "
+               f"diferenças finitas.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+A estática comparativa aqui é exata para o problema formulado, mas o problema é uma simplificação forte: o investidor ignora outros ativos (ações, títulos prefixados e indexados), a distribuição empírica de pouco mais de duas décadas é tratada como a verdadeira — e retornos médios de câmbio são estimados com enorme imprecisão —, e a taxa externa foi fixada arbitrariamente. O que o exercício mostra é a mecânica: o teorema do máximo garante que pequenas mudanças de preferências não produzem saltos na carteira; o teorema da função implícita quantifica a resposta onde a solução é interior; e o teorema do envelope dá o efeito sobre o bem-estar sem recalcular a carteira. A escolha de carteira com vários ativos e horizonte longo está no @sec-fin-m01 e no @sec-fin-m09.
+
+## Exercícios resolvidos {#sec-mat-m04-exercicios}
+
+::: {#exr-mat-m04-polares}
+Seja $f(r, t) = (r\cos t, r\operatorname{sen}t)$ em $(0, \infty) \times \R$. Mostre que $Df$ é invertível em todo ponto, que $f$ não é injetiva, e calcule a derivada da inversa local.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$Df = \begin{pmatrix}\cos t & -r\operatorname{sen}t \\ \operatorname{sen}t & r\cos t\end{pmatrix}$, com determinante $r > 0$. Mas $f(r, t) = f(r, t + 2\pi)$. Pelo @thm-mat-m04-inversa, a inversa local tem derivada $Df\inv = \frac1r\begin{pmatrix}r\cos t & r\operatorname{sen}t \\ -\operatorname{sen}t & \cos t\end{pmatrix}$; em coordenadas $(x, y) = f(r, t)$, isso dá $\partial r/\partial x = x/r$, $\partial r/\partial y = y/r$, $\partial t/\partial x = -y/r^2$ e $\partial t/\partial y = x/r^2$ — as derivadas de $r = \sqrt{x^2 + y^2}$ e de um ramo de $t = \arctan(y/x)$. A invertibilidade local em todo ponto não garante a global.
+:::
+
+::: {#exr-mat-m04-islm}
+Num modelo IS-LM, $Y = C(Y - T) + I(i) + G$ e $M/P = L(Y, i)$, com $0 < C' < 1$, $I' < 0$, $L_Y > 0$ e $L_i < 0$. Calcule $\partial Y/\partial G$ e $\partial i/\partial G$ e determine seus sinais.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Escreva $F_1 = Y - C(Y - T) - I(i) - G = 0$ e $F_2 = L(Y, i) - M/P = 0$, com endógenas $(Y, i)$. Diferenciando em $G$: $\begin{pmatrix}1 - C' & -I' \\ L_Y & L_i\end{pmatrix}\begin{pmatrix}Y_G \\ i_G\end{pmatrix} = \begin{pmatrix}1 \\ 0\end{pmatrix}$. O determinante é $\Delta = (1 - C')L_i + I'L_Y < 0$. Pela regra de Cramer, $Y_G = L_i/\Delta > 0$ e $i_G = -L_Y/\Delta > 0$. O multiplicador $Y_G = 1/[(1 - C') + I'L_Y/L_i]$ é menor que o keynesiano $1/(1 - C')$, porque o aumento dos juros reduz o investimento (*crowding out*). O teorema da função implícita garante que essas derivadas descrevem o equilíbrio perto do ponto inicial, porque $\Delta \neq 0$.
+:::
+
+::: {#exr-mat-m04-roy}
+Deduza a identidade de Roy e o lema de Shephard do @thm-mat-m04-envelope e verifique-os para a utilidade Cobb–Douglas $u = x_1^ax_2^{1-a}$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para $v(\vb p, w) = \max\{u(\vb x) : \vb p\T\vb x = w\}$, o lagrangiano é $u(\vb x) - \lambda(\vb p\T\vb x - w)$; pelo teorema, $\partial v/\partial p_k = -\lambda x_k$ e $\partial v/\partial w = \lambda$, e a razão dá Roy. Para $e(\vb p, \bar u) = \min\{\vb p\T\vb x : u(\vb x) = \bar u\}$, o lagrangiano é $\vb p\T\vb x - \mu(u(\vb x) - \bar u)$ e $\partial e/\partial p_k = x_k = h_k$. Na Cobb–Douglas, $v = w\,a^a(1 - a)^{1-a}p_1^{-a}p_2^{a-1}$; então $\partial v/\partial p_1 = -av/p_1$, $\partial v/\partial w = v/w$, e Roy dá $x_1 = aw/p_1$, a demanda conhecida. O dispêndio é $e = \bar u\,p_1^ap_2^{1-a}/[a^a(1 - a)^{1-a}]$, e $\partial e/\partial p_1 = ae/p_1$, que é a hicksiana $h_1 = ae/p_1$, coerente com $x_1 = aw/p_1$ em $w = e$.
+:::
+
+::: {#exr-mat-m04-orcamento}
+Mostre que a correspondência orçamentária $B(\vb p, w) = \{\vb x \geq \vb 0 : \vb p\T\vb x \leq w\}$ é contínua, com valores compactos, em $\vb p > \vb 0$, $w > 0$. Mostre que não é h.c.s. quando um preço se anula.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Compacidade: $B$ é fechado e contido em $\prod_k[0, w/p_k]$. H.c.s.: se $(\vb p^k, w^k) \to (\vb p, w)$ e $\vb x^k \in B(\vb p^k, w^k)$, então, para $k$ grande, $p_j^k \geq p_j/2$ e $w^k \leq 2w$, de modo que $\vb x^k \in \prod_j[0, 4w/p_j]$, compacto; uma subsequência converge, e o limite satisfaz $\vb p\T\vb x \leq w$ por continuidade (@prp-mat-m04-sequencial (a)). H.c.i.: dado $\vb x \in B(\vb p, w)$, tome $\vb x^k = t_k\vb x$ com $t_k = \min\{1, w^k/(\vb p^{k\top}\vb x)\}$ (ou $\vb x^k = \vb x = \vb 0$ se $\vb x = \vb 0$); então $\vb x^k \in B(\vb p^k, w^k)$ e $t_k \to 1$, porque $\vb p^{k\top}\vb x \to \vb p\T\vb x \leq w$ e $w^k \to w > 0$. Com $\vb p = (0, 1)$, $B(\vb p, w)$ é ilimitado, e com $\vb p^k = (1/k, 1)$ as cestas $(kw, 0) \in B(\vb p^k, w)$ não têm subsequência convergente.
+:::
+
+::: {#exr-mat-m04-diferencas}
+Mostre que uma função $C^2$ em um retângulo tem diferenças crescentes se, e somente se, $f_{x\theta} \geq 0$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para $x < x'$ e $\theta < \theta'$, pelo teorema fundamental do cálculo duas vezes, $[f(x', \theta') - f(x, \theta')] - [f(x', \theta) - f(x, \theta)] = \int_\theta^{\theta'}[f_\theta(x', t) - f_\theta(x, t)]\,\dd t = \int_\theta^{\theta'}\int_x^{x'}f_{x\theta}(s, t)\,\dd s\,\dd t$, que é $\geq 0$ se $f_{x\theta} \geq 0$. Reciprocamente, se $f_{x\theta}(x_0, \theta_0) < 0$, por continuidade é negativa num pequeno retângulo em torno do ponto, e a integral sobre ele é negativa, violando as diferenças crescentes.
+:::
+
+::: {#exr-mat-m04-monopolio}
+Um monopolista com demanda inversa $P(q)$ (qualquer) e custo $C(q) = cq$ escolhe $q \in [0, \bar q]$. (a) Mostre que toda seleção $q^*(c)$ é não crescente. (b) Mostre, com um imposto ad valorem $t$ sobre a receita, $(1 - t)P(q)q - cq$, que $q^*$ é não crescente em $t$ se a receita $R(q) = P(q)q$ é não decrescente na região relevante.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), $f(q, -c) = P(q)q - cq$ tem diferenças estritamente crescentes em $(q, -c)$: $f(q', -c') - f(q, -c') - [f(q', -c) - f(q, -c)] = (q' - q)(c - c') > 0$ para $q' > q$ e $-c' > -c$. O @thm-mat-m04-topkis (a) dá $q^*$ não decrescente em $-c$, isto é, não crescente em $c$. Para (b), $f(q, -t) = (1 - t)R(q) - cq$ e $f(q', -t') - f(q, -t') - [f(q', -t) - f(q, -t)] = (t - t')(R(q') - R(q)) \geq 0$ quando $R(q') \geq R(q)$ e $t' < t$ — diferenças crescentes em $(q, -t)$ onde $R$ é não decrescente, e o monopolista nunca opera onde a receita é decrescente se $c > 0$. Nenhuma concavidade de $R$ foi usada.
+:::
+
+::: {#exr-mat-m04-berge-falha}
+Mostre que a conclusão do teorema do máximo pode falhar sem cada uma das hipóteses de continuidade de $\Gamma$. Use $f(x, y) = y$ e (a) $\Gamma(x) = [0, 1]$ para $x \leq 0$ e $\Gamma(x) = [0, 2]$ para $x > 0$; (b) $\Gamma(x) = [0, 1]$ para $x < 0$ e $\Gamma(x) = [0, 2]$ para $x \geq 0$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Em (a), $\Gamma$ é h.c.i. em $0$ — todo $y \in \Gamma(0) = [0, 1]$ pertence a $\Gamma(x)$ para todo $x$ —, mas não é h.c.s.: o aberto $(-1, 1{,}5) \supseteq \Gamma(0)$ não contém $\Gamma(x) = [0, 2]$ para $x > 0$. A função valor é $V(x) = 1$ para $x \leq 0$ e $2$ para $x > 0$, descontínua em $0$, com $\lim_{x \downarrow 0}V(x) = 2 > V(0)$. Em (b), $\Gamma$ é h.c.s. em $0$ (para $x < 0$, $\Gamma(x) \subseteq \Gamma(0)$), mas não h.c.i.: o ponto $2 \in \Gamma(0)$ não é limite de pontos de $\Gamma(x)$ com $x < 0$. Agora $V(x) = 1$ para $x < 0$ e $2$ para $x \geq 0$, com $\lim_{x \uparrow 0}V(x) = 1 < V(0)$. Em geral, como na prova do teorema, a h.c.s. garante $\limsup V(x_k) \leq V(x)$ e a h.c.i. garante $\liminf V(x_k) \geq V(x)$; cada exemplo viola uma das metades.
+:::
+
+## Flashcards {#sec-mat-m04-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema da função inversa?
+$f$ de classe $C^1$ com $Df(\vb a)$ invertível: $f$ é bijeção $C^1$ entre vizinhanças de $\vb a$ e $f(\vb a)$, com $Dg = (Df \circ g)\inv$. Prova: contração $\vb x \mapsto \vb x + \vb A\inv(\vb y - f(\vb x))$ e Banach.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema da função implícita?
+$F(\vb a, \vb b) = \vb 0$, $D_{\vb y}F$ invertível: perto do ponto, $F = \vb 0 \iff \vb y = \phi(\vb x)$, com $\phi$ de classe $C^1$ e $D\phi = -D_{\vb y}F\inv D_{\vb x}F$. Prova: função inversa aplicada a $(\vb x, F(\vb x, \vb y))$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se faz estática comparativa com a função implícita?
+Diferencie as condições de equilíbrio, resolva o sistema linear nas diferenciais das endógenas (Cramer), e verifique que o jacobiano das endógenas é não singular. Ex.: incidência de impostos, IS-LM.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é o espaço tangente a um conjunto de nível regular?
+$T = \ker Dh(\vb x^*)$, de dimensão $n - m$: as velocidades das curvas no conjunto. Daí Lagrange ($\nabla f \perp T$) e a condição de segunda ordem necessária ($\vb d\T\vb H_{\mathcal L}\vb d \leq 0$ em $T$).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema do envelope?
+$V'(\theta) = \partial f/\partial\theta$ na escolha ótima (sem restrições), ou $\partial\mathcal L/\partial\theta$ (com restrições): o ajuste da escolha tem efeito de segunda ordem. Versão Milgrom–Segal: vale para qualquer conjunto de escolha.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais resultados microeconômicos são casos do envelope?
+Hotelling ($\partial\pi/\partial p_k = y_k$), Shephard ($\partial e/\partial p_k = h_k$), Roy ($x_k = -v_{p_k}/v_w$), multiplicador como preço-sombra, custo de longo prazo como envoltória dos de curto prazo.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que são hemicontinuidade superior e inferior?
+H.c.s.: o conjunto não "explode" (cabe em todo aberto que contém o conjunto no limite); sequencialmente, $y_k \in \Gamma(x_k)$ tem subsequência convergindo em $\Gamma(x)$. H.c.i.: não "implode"; todo $y \in \Gamma(x)$ é limite de $y_k \in \Gamma(x_k)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema do máximo de Berge?
+$f$ contínua, $\Gamma$ contínua com valores compactos não vazios: $V$ contínua, maximizadores não vazios, compactos e h.c.s.; contínuos se únicos; convexos se $f$ quase-côncava em $y$ e $\Gamma$ convexa.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## A correspondência de maximizadores é h.c.i.?
+Não em geral: $\max_{y \in [-1, 1]}xy$ tem maximizador $-1$, $[-1, 1]$, $1$ para $x <, =, > 0$ — salta, embora $V = \abs x$ seja contínua.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que são diferenças crescentes?
+$f(x', \theta') - f(x, \theta') \geq f(x', \theta) - f(x, \theta)$ para $x' > x$, $\theta' > \theta$: o ganho de aumentar $x$ cresce com $\theta$. Para $C^2$: $f_{x\theta} \geq 0$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Topkis?
+Diferenças estritamente crescentes $\Rightarrow$ toda seleção de maximizadores é não decrescente em $\theta$. Sem concavidade, diferenciabilidade ou convexidade. Ex.: quantidade do monopolista não crescente no custo marginal.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que a estática comparativa monótona é mais robusta que a da função implícita?
+Não precisa de solução interior, diferenciável nem de condições de segunda ordem; vale para maximizadores globais que saltam. A função implícita dá magnitudes locais; Topkis dá sinais globais.
+:::
+
+## Ficha-resumo {#sec-mat-m04-ficha}
+
+::: {.ficha-resumo}
+**Função inversa.** $f \in C^1$, $Df(\vb a)$ invertível $\Rightarrow$ inversa local $C^1$, $Dg = (Df \circ g)\inv$. Prova: $\varphi_{\vb y}(\vb x) = \vb x + \vb A\inv(\vb y - f(\vb x))$ contração em $\bar B(\vb a, r)$. Local, não global.
+
+**Função implícita.** $F(\vb a, \vb b) = \vb 0$, $D_{\vb y}F$ invertível $\Rightarrow$ $\vb y = \phi(\vb x)$, $D\phi = -D_{\vb y}F\inv D_{\vb x}F$; $C^k$ se $F$ é. Estática comparativa: diferenciar e usar Cramer.
+
+**Tangente.** Ponto regular de $h = \vb c$: localmente um gráfico; $T = \ker Dh$ = velocidades de curvas. Lagrange: $\nabla f \perp T$. Segunda ordem necessária: $\vb d\T\vb H_{\mathcal L}\vb d \leq 0$ em $T$.
+
+**Envelope.** $V'(\theta) = f_\theta(\vb x^*(\theta), \theta)$ (Milgrom–Segal: $X$ arbitrário); com restrições $V' = \mathcal L_\theta$ (via função implícita no sistema KKT, jacobiano $\begin{pmatrix}\vb H & -\vb B\T \\ -\vb B & \vb 0\end{pmatrix}$ invertível). Hotelling, Shephard, Roy.
+
+**Correspondências.** H.c.s. (sequências com subsequência convergente no limite, valores compactos); h.c.i. (pontos do limite aproximáveis); h.c.s. + fechada $\Rightarrow$ gráfico fechado; gráfico fechado + $Y$ compacto $\Rightarrow$ h.c.s. Orçamento contínuo para $\vb p > \vb 0$.
+
+**Berge.** $f$ contínua, $\Gamma$ contínua compacta: $V$ contínua; $\Gamma^*$ h.c.s. compacta; função contínua se única; convexa com quase-concavidade.
+
+**Monótona.** Diferenças crescentes ($f_{x\theta} \geq 0$). Topkis: estritas $\Rightarrow$ seleções não decrescentes; fracas $\Rightarrow$ maior e menor maximizadores não decrescentes. Supermodularidade e cruzamento único (Milgrom–Shannon).
+:::
+
+## Notas bibliográficas {#sec-mat-m04-notas}
+
+@sundaram1996 cobre o teorema da função implícita, o teorema do envelope e o teorema do máximo (com correspondências e a discussão de por que cada hipótese é necessária) e a estática comparativa monótona, sempre com aplicações econômicas. @simon1994 desenvolve a estática comparativa clássica — funções implícitas, regra de Cramer, hessianas orladas — com muitos exemplos de modelos de mercado e macroeconomia. A prova do teorema da função inversa pelo ponto fixo de Banach segue @rudin1976 (capítulo 9). A versão geral do teorema do envelope é de @milgrom2002; a teoria da complementaridade e da supermodularidade está em @topkis1998, e a condição ordinal de cruzamento único, em @milgrom1994.
