@@ -15,6 +15,8 @@ book:
     - partes/01-matematica/mat-g08-equacoes-em-diferencas-e-equacoes-diferenciais-lineares.qmd
     - partes/01-matematica/mat-m01-analise-real-em-r-n-e-espacos-metricos.qmd
     - partes/01-matematica/mat-m10-espacos-normados-e-com-produto-interno.qmd
+    - partes/01-matematica/mat-m07-sequencias-de-funcoes-convergencia-uniforme-e.qmd
+    - partes/01-matematica/mat-m02-algebra-linear-ii-autovalores-decomposicoes-e-formas.qmd
   - part: partes/02-probabilidade-estatistica/index.qmd
     chapters:
     - partes/02-probabilidade-estatistica/est-g01-probabilidade-axiomas-condicionamento-e-bayes.qmd

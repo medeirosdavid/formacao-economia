@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Teoria assintótica do MQO e inferência robusta* (ECM-M02); *Álgebra linear II: autovalores, decomposições e formas quadráticas* (MAT-M02)
+**Pré-requisitos:** *Teoria assintótica do MQO e inferência robusta* (ECM-M02); @sec-mat-m02 (*Álgebra linear II: autovalores, decomposições e formas quadráticas*)
 :::
 
 **Leituras principais:** @hastie2009

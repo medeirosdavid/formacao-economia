@@ -10,14 +10,14 @@ Legenda de status: ○ planejado · ◔ rascunho · ◑ em revisão · ● compl
 
 | Parte | Capítulos | G | M | D | Escritos | Completos |
 |:--|--:|--:|--:|--:|--:|--:|
-| Matemática | 22 | 8 | 10 | 4 | 10 | 0 |
+| Matemática | 22 | 8 | 10 | 4 | 12 | 0 |
 | Probabilidade e Estatística | 16 | 6 | 6 | 4 | 16 | 0 |
 | Computação | 11 | 3 | 4 | 4 | 0 | 0 |
 | Microfundamentos | 12 | 5 | 6 | 1 | 6 | 0 |
 | Econometria | 30 | 9 | 11 | 10 | 1 | 0 |
 | Macroeconomia | 33 | 10 | 13 | 10 | 1 | 0 |
 | Finanças | 24 | 8 | 9 | 7 | 0 | 0 |
-| **Total** | **148** | 49 | 59 | 40 | 34 | 0 |
+| **Total** | **148** | 49 | 59 | 40 | 36 | 0 |
 
 ## Trilhas de leitura
 
@@ -41,7 +41,7 @@ Matemática, probabilidade e computação até o nível de mestrado — o mínim
 14. ○ [Dados: pandas, APIs públicas brasileiras e visualização](partes/03-computacao/cmp-g02-dados-pandas-apis-publicas-brasileiras-e-visualizacao.qmd) `CMP-G02`
 15. ◔ [Análise real em $\mathbb{R}^n$ e espaços métricos](partes/01-matematica/mat-m01-analise-real-em-r-n-e-espacos-metricos.qmd) `MAT-M01`
 16. ◔ [Espaços normados e com produto interno](partes/01-matematica/mat-m10-espacos-normados-e-com-produto-interno.qmd) `MAT-M10`
-17. ○ [Álgebra linear II: autovalores, decomposições e formas quadráticas](partes/01-matematica/mat-m02-algebra-linear-ii-autovalores-decomposicoes-e-formas.qmd) `MAT-M02`
+17. ◔ [Álgebra linear II: autovalores, decomposições e formas quadráticas](partes/01-matematica/mat-m02-algebra-linear-ii-autovalores-decomposicoes-e-formas.qmd) `MAT-M02`
 18. ○ [Conjuntos convexos e separação](partes/01-matematica/mat-m08-conjuntos-convexos-e-separacao.qmd) `MAT-M08`
 19. ○ [Funções convexas e subdiferencial](partes/01-matematica/mat-m09-funcoes-convexas-e-subdiferencial.qmd) `MAT-M09`
 20. ○ [Otimização com restrições de desigualdade e dualidade](partes/01-matematica/mat-m03-convexidade-e-otimizacao-com-restricoes-de-desigualdade.qmd) `MAT-M03`
@@ -122,8 +122,8 @@ Ferramentas de análise, álgebra linear, otimização e dinâmica usadas no res
 | MAT-G08 | G | [Equações em diferenças e equações diferenciais lineares](partes/01-matematica/mat-g08-equacoes-em-diferencas-e-equacoes-diferenciais-lineares.qmd) | MAT-G04, MAT-G05 | ◔ rascunho |
 | MAT-M01 | M | [Análise real em $\mathbb{R}^n$ e espaços métricos](partes/01-matematica/mat-m01-analise-real-em-r-n-e-espacos-metricos.qmd) | MAT-G02, MAT-G06 | ◔ rascunho |
 | MAT-M10 | M | [Espaços normados e com produto interno](partes/01-matematica/mat-m10-espacos-normados-e-com-produto-interno.qmd) | MAT-M01, MAT-G05 | ◔ rascunho |
-| MAT-M07 | M | [Sequências de funções: convergência uniforme e equicontinuidade](partes/01-matematica/mat-m07-sequencias-de-funcoes-convergencia-uniforme-e.qmd) | MAT-M10, MAT-G04 | ○ planejado |
-| MAT-M02 | M | [Álgebra linear II: autovalores, decomposições e formas quadráticas](partes/01-matematica/mat-m02-algebra-linear-ii-autovalores-decomposicoes-e-formas.qmd) | MAT-G05 | ○ planejado |
+| MAT-M07 | M | [Sequências de funções: convergência uniforme e equicontinuidade](partes/01-matematica/mat-m07-sequencias-de-funcoes-convergencia-uniforme-e.qmd) | MAT-M10, MAT-G04 | ◔ rascunho |
+| MAT-M02 | M | [Álgebra linear II: autovalores, decomposições e formas quadráticas](partes/01-matematica/mat-m02-algebra-linear-ii-autovalores-decomposicoes-e-formas.qmd) | MAT-G05 | ◔ rascunho |
 | MAT-M08 | M | [Conjuntos convexos e separação](partes/01-matematica/mat-m08-conjuntos-convexos-e-separacao.qmd) | MAT-M10 | ○ planejado |
 | MAT-M09 | M | [Funções convexas e subdiferencial](partes/01-matematica/mat-m09-funcoes-convexas-e-subdiferencial.qmd) | MAT-M08, MAT-G06 | ○ planejado |
 | MAT-M03 | M | [Otimização com restrições de desigualdade e dualidade](partes/01-matematica/mat-m03-convexidade-e-otimizacao-com-restricoes-de-desigualdade.qmd) | MAT-G07, MAT-M09 | ○ planejado |

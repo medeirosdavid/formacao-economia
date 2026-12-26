@@ -4,13 +4,7 @@
 ::: {.cabecalho-capitulo}
 [Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M06`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mat-g08 (*Equações em diferenças e equações diferenciais lineares*); @sec-mat-m02 (*Álgebra linear II: autovalores, decomposições e formas quadráticas*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** @sec-mat-g08 (*Equações em diferenças e equações diferenciais lineares*); *Álgebra linear II: autovalores, decomposições e formas quadráticas* (MAT-M02)
-:::
 
 **Leituras principais:** @delafuente2000, @acemoglu2009
 :::

@@ -133,12 +133,14 @@ partes:
         titulo: "Sequências de funções: convergência uniforme e equicontinuidade"
         nivel: M
         prereq: [MAT-M10, MAT-G04]
+        status: rascunho
         leituras: [rudin1976, ok2007, stokey1989]
         topicos: ["Convergência pontual e uniforme", "Continuidade, integração e derivação no limite", "Séries de funções, teste M de Weierstrass e séries de potências", "O espaço das funções contínuas limitadas com a norma do supremo e sua completude", "Teorema de Dini", "Equicontinuidade e o teorema de Arzelà–Ascoli", "Teorema de aproximação de Weierstrass", "Aplicação: o operador de Bellman como contração em funções limitadas"]
       - id: MAT-M02
         titulo: "Álgebra linear II: autovalores, decomposições e formas quadráticas"
         nivel: M
         prereq: [MAT-G05]
+        status: rascunho
         leituras: [strang2016, delafuente2000]
         topicos: ["Autovalores e autovetores", "Diagonalização e teorema espectral", "Formas quadráticas e definição de matrizes", "Decomposições: Cholesky, QR, SVD", "Projeções ortogonais", "Cálculo matricial"]
       - id: MAT-M08

@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Estática comparativa: função implícita, envelope e teorema do máximo* (MAT-M04); *Correspondências e teoremas de ponto fixo* (MAT-M05); *Sequências de funções: convergência uniforme e equicontinuidade* (MAT-M07)
+**Pré-requisitos:** *Estática comparativa: função implícita, envelope e teorema do máximo* (MAT-M04); *Correspondências e teoremas de ponto fixo* (MAT-M05); @sec-mat-m07 (*Sequências de funções: convergência uniforme e equicontinuidade*)
 :::
 
 **Leituras principais:** @stokey1989, @ljungqvist2018

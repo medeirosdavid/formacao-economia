@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Regressão linear múltipla* (ECM-G02); *Álgebra linear II: autovalores, decomposições e formas quadráticas* (MAT-M02)
+**Pré-requisitos:** *Regressão linear múltipla* (ECM-G02); @sec-mat-m02 (*Álgebra linear II: autovalores, decomposições e formas quadráticas*)
 :::
 
 **Leituras principais:** @hayashi2000, @hansen2022

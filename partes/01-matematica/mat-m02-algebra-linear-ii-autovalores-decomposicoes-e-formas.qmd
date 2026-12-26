@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M02`
+[Mestrado]{.nivel .nivel-M} · [rascunho]{.status} · `MAT-M02`
 
 **Pré-requisitos:** @sec-mat-g05 (*Álgebra linear I: vetores, matrizes e sistemas lineares*)
 
@@ -10,13 +10,990 @@
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mat-m02-motivacao}
 
-1. Autovalores e autovetores
-2. Diagonalização e teorema espectral
-3. Formas quadráticas e definição de matrizes
-4. Decomposições: Cholesky, QR, SVD
-5. Projeções ortogonais
-6. Cálculo matricial
+O @sec-mat-g05 tratou matrizes como sistemas de equações: quando $\vb A\vb x = \vb b$ tem solução, quantas soluções há, como calculá-las. Este capítulo trata matrizes como **transformações** e pergunta o que elas fazem com o espaço: em que direções apenas esticam (autovetores), como se comportam quando aplicadas repetidamente (potências e raio espectral), como se decompõem em peças simples (decomposições espectral, de Cholesky, QR e em valores singulares).
+
+Essas perguntas aparecem em toda parte na economia. A estabilidade de um modelo dinâmico linear $\vb x_{t+1} = \vb A\vb x_t$ depende dos autovalores de $\vb A$; as condições de segunda ordem de um problema de otimização, do sinal de uma forma quadrática; o estimador de mínimos quadrados é uma projeção ortogonal; a simulação de choques correlacionados usa a decomposição de Cholesky da matriz de covariância; e a análise de componentes principais — que resume dezenas de séries de preços em poucos fatores — é o teorema espectral aplicado a uma matriz de covariância.
+
+O capítulo desenvolve:
+
+1. autovalores, autovetores e diagonalização;
+2. a triangularização de Schur, o teorema de Cayley–Hamilton e o raio espectral;
+3. o teorema espectral para matrizes simétricas e o quociente de Rayleigh;
+4. formas quadráticas e o critério de Sylvester;
+5. as decomposições de Cholesky, QR e em valores singulares;
+6. projeções ortogonais;
+7. cálculo matricial;
+8. matrizes não negativas e estocásticas.
+
+## Autovalores e autovetores {#sec-mat-m02-autovalores}
+
+Matrizes reais podem ter autovalores complexos (uma rotação do plano não deixa nenhuma direção real invariante), de modo que é conveniente trabalhar em $\mathbb C^n$. Para $\vb A$ complexa, $\vb A^{\mathsf H} \defeq \bar{\vb A}\T$ é a **transposta conjugada**; o produto interno em $\mathbb C^n$ é $\inner{\vb x}{\vb y} = \vb y^{\mathsf H}\vb x$, com $\inner{\vb x}{\vb x} = \sum_i\abs{x_i}^2$. Para matrizes reais, $\vb A^{\mathsf H} = \vb A\T$.
+
+::: {#def-mat-m02-autovalor}
+## Autovalor e autovetor
+Seja $\vb A$ uma matriz $n \times n$ (real ou complexa). Um número $\lambda \in \mathbb C$ é **autovalor** de $\vb A$, com **autovetor** $\vb v \in \mathbb C^n$, $\vb v \neq \vb 0$, se $\vb A\vb v = \lambda\vb v$. O **polinômio característico** de $\vb A$ é $p_{\vb A}(\lambda) = \det(\lambda\Id - \vb A)$; o **espectro** é o conjunto dos autovalores; o **raio espectral** é $\rho(\vb A) = \max\{\abs\lambda : \lambda \text{ autovalor de } \vb A\}$. O **autoespaço** de $\lambda$ é o núcleo de $\vb A - \lambda\Id$.
 :::
+
+Como $(\vb A - \lambda\Id)\vb v = \vb 0$ tem solução não nula se, e somente se, $\det(\vb A - \lambda\Id) = 0$ (@thm-mat-g05-det-invertivel, cuja prova vale sem mudanças para matrizes complexas), os autovalores são as raízes de $p_{\vb A}$. Pelo teorema fundamental da álgebra, que admitimos, $p_{\vb A}$ se fatora como $\prod_{i=1}^n(\lambda - \lambda_i)$, com raízes $\lambda_1, \dots, \lambda_n$ repetidas segundo a **multiplicidade algébrica**. A dimensão do autoespaço é a **multiplicidade geométrica**.
+
+::: {#prp-mat-m02-polinomio}
+## Traço, determinante e semelhança
+Seja $\vb A$ uma matriz $n \times n$ com autovalores $\lambda_1, \dots, \lambda_n$ (com multiplicidade algébrica). Então:
+
+(a) $p_{\vb A}(\lambda) = \lambda^n - (\tr\vb A)\lambda^{n-1} + \cdots + (-1)^n\det\vb A$; em consequência, $\tr\vb A = \sum_i\lambda_i$ e $\det\vb A = \prod_i\lambda_i$;
+(b) matrizes **semelhantes** — $\vb B = \vb P\inv\vb A\vb P$ com $\vb P$ invertível — têm o mesmo polinômio característico, logo os mesmos autovalores, traço e determinante;
+(c) se $\vb A$ é real, seus autovalores não reais aparecem em pares conjugados $\lambda, \bar\lambda$, com autovetores conjugados $\vb v, \bar{\vb v}$.
+:::
+
+::: {.proof}
+Para (a), pela fórmula de Leibniz (@eq-mat-g05-leibniz), $\det(\lambda\Id - \vb A)$ é a soma, sobre as permutações $\sigma$, de produtos de $n$ entradas de $\lambda\Id - \vb A$. Uma permutação diferente da identidade move pelo menos dois índices e, portanto, contribui com no máximo $n - 2$ entradas diagonais — com grau no máximo $n - 2$ em $\lambda$. Os termos de grau $n$ e $n - 1$ vêm, então, só de $\prod_i(\lambda - a_{ii}) = \lambda^n - (\sum_ia_{ii})\lambda^{n-1} + \cdots$. O termo constante é $p_{\vb A}(0) = \det(-\vb A) = (-1)^n\det\vb A$. Comparando com $\prod_i(\lambda - \lambda_i) = \lambda^n - (\sum_i\lambda_i)\lambda^{n-1} + \cdots + (-1)^n\prod_i\lambda_i$, seguem as duas identidades. Para (b), pelo @thm-mat-g05-det-produto, $\det(\lambda\Id - \vb P\inv\vb A\vb P) = \det(\vb P\inv(\lambda\Id - \vb A)\vb P) = \det(\lambda\Id - \vb A)$. Para (c), os coeficientes de $p_{\vb A}$ são reais, logo $p_{\vb A}(\bar\lambda) = \overline{p_{\vb A}(\lambda)} = 0$; e conjugar $\vb A\vb v = \lambda\vb v$ dá $\vb A\bar{\vb v} = \bar\lambda\bar{\vb v}$.
+:::
+
+::: {#prp-mat-m02-independencia}
+## Autovetores de autovalores distintos são independentes
+Se $\vb v_1, \dots, \vb v_k$ são autovetores de $\vb A$ associados a autovalores distintos $\lambda_1, \dots, \lambda_k$, então são linearmente independentes. Mais geralmente, se $\vb w_i$ pertence ao autoespaço de $\lambda_i$ e $\vb w_1 + \cdots + \vb w_k = \vb 0$, então todos os $\vb w_i$ são nulos.
+:::
+
+::: {.proof}
+Basta provar a segunda afirmação, por indução em $k$; o caso $k = 1$ é trivial. Se $\sum_{i \leq k}\vb w_i = \vb 0$, aplicando $\vb A - \lambda_k\Id$ obtemos $\sum_{i<k}(\lambda_i - \lambda_k)\vb w_i = \vb 0$, em que cada parcela $(\lambda_i - \lambda_k)\vb w_i$ pertence ao autoespaço de $\lambda_i$. Pela hipótese de indução, $(\lambda_i - \lambda_k)\vb w_i = \vb 0$ e, como os autovalores são distintos, $\vb w_i = \vb 0$ para $i < k$; então também $\vb w_k = \vb 0$. Para a primeira afirmação, se $\sum_ic_i\vb v_i = \vb 0$, tome $\vb w_i = c_i\vb v_i$.
+:::
+
+## Diagonalização {#sec-mat-m02-diagonalizacao}
+
+::: {#thm-mat-m02-diagonalizacao}
+## Diagonalização
+Seja $\vb A$ uma matriz $n \times n$.
+
+(a) $\vb A = \vb P\vb\Lambda\vb P\inv$, com $\vb\Lambda = \diag(\lambda_1, \dots, \lambda_n)$ e $\vb P$ invertível, se, e somente se, as colunas de $\vb P$ são $n$ autovetores linearmente independentes, com $\vb A\vb p_i = \lambda_i\vb p_i$. Nesse caso, $\vb A^t = \vb P\vb\Lambda^t\vb P\inv$ para todo $t \geq 0$.
+(b) A multiplicidade geométrica de cada autovalor não excede a algébrica, e $\vb A$ é diagonalizável se, e somente se, elas coincidem para todos os autovalores. Em particular, se os $n$ autovalores são distintos, $\vb A$ é diagonalizável.
+:::
+
+::: {.proof}
+Para (a), $\vb A\vb P = \vb P\vb\Lambda$ diz, coluna a coluna, que $\vb A\vb p_i = \lambda_i\vb p_i$, e $\vb P$ é invertível se, e somente se, suas colunas são independentes (@thm-mat-g05-inversa). Por indução, $\vb A^{t+1} = \vb P\vb\Lambda^t\vb P\inv\vb P\vb\Lambda\vb P\inv = \vb P\vb\Lambda^{t+1}\vb P\inv$.
+
+Para (b), seja $\mu$ um autovalor com multiplicidade geométrica $g$ e $\vb q_1, \dots, \vb q_g$ uma base do autoespaço, completada a uma base $\vb q_1, \dots, \vb q_n$ de $\mathbb C^n$ (@thm-mat-g05-dimensao). Com $\vb Q = [\vb q_1 \cdots \vb q_n]$,
+$$
+\vb Q\inv\vb A\vb Q = \begin{pmatrix}\mu\Id_g & \vb B \\ \vb 0 & \vb C\end{pmatrix},
+$$
+cujo polinômio característico é $(\lambda - \mu)^gp_{\vb C}(\lambda)$; pela @prp-mat-m02-polinomio (b), $(\lambda - \mu)^g$ divide $p_{\vb A}$, e a multiplicidade algébrica é pelo menos $g$. Se $\vb A$ é diagonalizável, o número de vezes que $\mu$ aparece em $\vb\Lambda$ é sua multiplicidade algébrica, e as colunas correspondentes de $\vb P$ são autovetores independentes de $\mu$: as multiplicidades coincidem. Reciprocamente, se coincidem, a união das bases dos autoespaços tem $\sum_ig_i = \sum_im_i = n$ vetores, e é independente: uma combinação nula se escreve como $\sum_i\vb w_i = \vb 0$, com $\vb w_i$ no autoespaço de $\lambda_i$; pela @prp-mat-m02-independencia, cada $\vb w_i = \vb 0$, e a independência de cada base anula os coeficientes. Por (a), $\vb A$ é diagonalizável. Com autovalores distintos, todas as multiplicidades são 1.
+:::
+
+A diagonalização reduz o estudo de $\vb x_{t+1} = \vb A\vb x_t$ ao de $n$ equações escalares desacopladas: com $\vb y_t = \vb P\inv\vb x_t$, $y_{i,t+1} = \lambda_iy_{i,t}$, e $\vb x_t = \sum_ic_i\lambda_i^t\vb p_i$ — a generalização do @thm-mat-g08-sistemas. Nem toda matriz é diagonalizável: $\vb N = \begin{pmatrix}0 & 1 \\ 0 & 0\end{pmatrix}$ tem o autovalor 0 com multiplicidade algébrica 2 e geométrica 1. O caso geral pede uma ferramenta mais robusta.
+
+## Triangularização de Schur e potências de matrizes {#sec-mat-m02-schur}
+
+Uma matriz $\vb U$ complexa é **unitária** se $\vb U^{\mathsf H}\vb U = \Id$, isto é, se suas colunas são ortonormais em $\mathbb C^n$; uma matriz real com essa propriedade é **ortogonal** ($\vb Q\T\vb Q = \Id$).
+
+::: {#thm-mat-m02-schur}
+## Triangularização de Schur
+Para toda matriz $\vb A$, $n \times n$, existe $\vb U$ unitária tal que $\vb T = \vb U^{\mathsf H}\vb A\vb U$ é triangular superior; a diagonal de $\vb T$ contém os autovalores de $\vb A$. Se $\vb A$ é real e todos os seus autovalores são reais, $\vb U$ pode ser tomada real (ortogonal).
+:::
+
+::: {.proof}
+Por indução em $n$; para $n = 1$ não há o que provar. Seja $\lambda_1$ um autovalor e $\vb u_1$ um autovetor unitário. Pelo processo de Gram–Schmidt (@thm-mat-m10-gram-schmidt, cuja prova vale em $\mathbb C^n$), completamos $\vb u_1$ a uma base ortonormal $\vb u_1, \vb w_2, \dots, \vb w_n$; seja $\vb U_1 = [\vb u_1\ \vb W]$, unitária. Como $\vb A\vb u_1 = \lambda_1\vb u_1$ e $\vb W^{\mathsf H}\vb u_1 = \vb 0$,
+$$
+\vb U_1^{\mathsf H}\vb A\vb U_1 = \begin{pmatrix}\lambda_1 & \vb u_1^{\mathsf H}\vb A\vb W \\ \vb 0 & \vb B\end{pmatrix}, \qquad \vb B = \vb W^{\mathsf H}\vb A\vb W .
+$$
+Pela hipótese de indução, $\vb U_2^{\mathsf H}\vb B\vb U_2$ é triangular superior para alguma $\vb U_2$ unitária, $(n - 1) \times (n - 1)$. Então $\vb U = \vb U_1\diag(1, \vb U_2)$ é unitária e $\vb U^{\mathsf H}\vb A\vb U$ é triangular superior. A matriz triangular $\vb T$ é semelhante a $\vb A$ e $p_{\vb T}(\lambda) = \prod_i(\lambda - t_{ii})$; pela @prp-mat-m02-polinomio (b), a diagonal de $\vb T$ lista os autovalores de $\vb A$.
+
+No caso real com autovalores reais, o núcleo da matriz real $\vb A - \lambda_1\Id$ contém um vetor real não nulo, e o processo de Gram–Schmidt em $\R^n$ produz $\vb U_1$ real; $\vb B$ é então real e seus autovalores — os autovalores restantes de $\vb A$, pela fórmula $p_{\vb A}(\lambda) = (\lambda - \lambda_1)p_{\vb B}(\lambda)$ — são reais, de modo que a indução se faz em $\R$.
+:::
+
+A triangularização de Schur existe sempre e é **numericamente estável** (usa só transformações unitárias, que preservam normas); é o que os programas calculam para obter autovalores de matrizes gerais. Duas consequências teóricas importantes seguem.
+
+::: {#thm-mat-m02-cayley-hamilton}
+## Teorema de Cayley–Hamilton
+Toda matriz anula seu polinômio característico: $p_{\vb A}(\vb A) = \vb 0$.
+:::
+
+::: {.proof}
+Como $\vb A^k = \vb U\vb T^k\vb U^{\mathsf H}$, temos $p_{\vb A}(\vb A) = \vb U p_{\vb A}(\vb T)\vb U^{\mathsf H}$, e basta provar que $p_{\vb A}(\vb T) = \prod_i(\vb T - t_{ii}\Id) = \vb 0$. Seja $V_k$ o subespaço gerado por $\vb e_1, \dots, \vb e_k$, com $V_0 = \{\vb 0\}$. Como $\vb T$ é triangular superior, $\vb TV_k \subseteq V_k$; além disso, a $k$-ésima coluna de $\vb T - t_{kk}\Id$ tem a entrada diagonal nula, de modo que $(\vb T - t_{kk}\Id)V_k \subseteq V_{k-1}$. Os fatores comutam (são polinômios em $\vb T$), e podemos aplicá-los na ordem $k = n, n - 1, \dots, 1$: o produto leva $\mathbb C^n = V_n$ em $V_{n-1}$, depois em $V_{n-2}$, e assim por diante até $V_0 = \{\vb 0\}$.
+:::
+
+Para $n = 2$, o teorema diz que $\vb A^2 = (\tr\vb A)\vb A - (\det\vb A)\Id$: toda potência de $\vb A$ é combinação linear de $\Id$ e $\vb A$. Em geral, $\vb A^n$ — e, por indução, toda potência — é combinação linear de $\Id, \vb A, \dots, \vb A^{n-1}$, o que dá à recorrência $\vb x_{t+1} = \vb A\vb x_t$ a forma de uma equação em diferenças escalar de ordem $n$ para cada coordenada.
+
+::: {#thm-mat-m02-raio}
+## Raio espectral e potências
+Seja $\vb A$ uma matriz $n \times n$.
+
+(a) Para todo $\varepsilon > 0$, existe uma norma em $\mathbb C^n$ cuja norma de operador associada satisfaz $\norm{\vb A} \leq \rho(\vb A) + \varepsilon$. Para toda norma de operador, $\rho(\vb A) \leq \norm{\vb A}$.
+(b) $\vb A^t \to \vb 0$ quando $t \to \infty$ se, e somente se, $\rho(\vb A) < 1$.
+(c) **Fórmula de Gelfand:** para qualquer norma no espaço das matrizes, $\norm{\vb A^t}^{1/t} \to \rho(\vb A)$.
+:::
+
+::: {.proof}
+Para (a), seja $\vb T = \vb U^{\mathsf H}\vb A\vb U$ a forma de Schur e $\vb D_\delta = \diag(1, \delta, \delta^2, \dots, \delta^{n-1})$, com $\delta > 0$. A matriz $\vb D_\delta\inv\vb T\vb D_\delta$ tem entradas $t_{ij}\delta^{j-i}$: a diagonal é a de $\vb T$, e as entradas acima da diagonal tendem a zero quando $\delta \to 0$. Para $\delta$ pequeno, a maior soma absoluta de linha de $\vb D_\delta\inv\vb T\vb D_\delta$ é no máximo $\max_i\abs{t_{ii}} + \varepsilon = \rho(\vb A) + \varepsilon$. Defina $\norm{\vb x}_* = \norm{\vb D_\delta\inv\vb U^{\mathsf H}\vb x}_\infty$, uma norma porque $\vb D_\delta\inv\vb U^{\mathsf H}$ é invertível. Com $\vb y = \vb D_\delta\inv\vb U^{\mathsf H}\vb x$,
+$$
+\norm{\vb A\vb x}_* = \norm{\vb D_\delta\inv\vb U^{\mathsf H}\vb A\vb U\vb D_\delta\vb y}_\infty = \norm{\vb D_\delta\inv\vb T\vb D_\delta\vb y}_\infty \leq (\rho(\vb A) + \varepsilon)\norm{\vb y}_\infty = (\rho(\vb A) + \varepsilon)\norm{\vb x}_*,
+$$
+pela fórmula da norma de operador em $\norm\cdot_\infty$ (maior soma absoluta de linha, @sec-mat-m10). Para a segunda afirmação, se $\vb A\vb v = \lambda\vb v$ com $\vb v \neq \vb 0$, então $\abs\lambda\norm{\vb v} = \norm{\vb A\vb v} \leq \norm{\vb A}\norm{\vb v}$.
+
+Para (b), se $\rho(\vb A) < 1$, tome $\varepsilon$ com $\rho(\vb A) + \varepsilon < 1$ e a norma de (a): $\norm{\vb A^t}_* \leq \norm{\vb A}_*^t \to 0$, e todas as normas em dimensão finita são equivalentes (@thm-mat-m10-equivalencia, aplicado a $\mathbb C^{n \times n}$ visto como espaço real de dimensão $2n^2$). Se $\rho(\vb A) \geq 1$, há um autovalor $\abs\lambda \geq 1$ com autovetor $\vb v$, e $\vb A^t\vb v = \lambda^t\vb v$ não tende a zero.
+
+Para (c), seja $\norm\cdot_{op}$ a norma de operador associada a uma norma qualquer de $\mathbb C^n$; por equivalência, existem $0 < c \leq C$ com $c\norm{\vb M}_{op} \leq \norm{\vb M} \leq C\norm{\vb M}_*$ para toda matriz $\vb M$. Por (a), aplicado a $\vb A^t$, cujos autovalores são as potências $\lambda_i^t$ (pela forma de Schur, $\vb T^t$ é triangular com diagonal $t_{ii}^t$), $\norm{\vb A^t}_{op} \geq \rho(\vb A^t) = \rho(\vb A)^t$. Logo
+$$
+c^{1/t}\rho(\vb A) \leq \norm{\vb A^t}^{1/t} \leq \big(C\norm{\vb A^t}_*\big)^{1/t} \leq C^{1/t}\norm{\vb A}_* \leq C^{1/t}(\rho(\vb A) + \varepsilon),
+$$
+usando $\norm{\vb A^t}_* \leq \norm{\vb A}_*^t$ (a constante $C$ depende de $\varepsilon$, mas não de $t$). Como $c^{1/t}, C^{1/t} \to 1$ e $\varepsilon$ é arbitrário, $\norm{\vb A^t}^{1/t} \to \rho(\vb A)$.
+:::
+
+O raio espectral governa o comportamento **assintótico** de $\vb A^t$, mas não o de curto prazo. Uma matriz como $\begin{pmatrix}0{,}5 & 1{,}5 \\ 0 & 0{,}6\end{pmatrix}$ tem $\rho = 0{,}6$, de modo que $\vb A^t \to \vb 0$, mas $\norm{\vb A}_2 \approx 1{,}7$: a norma de $\vb A^t\vb x$ pode crescer por alguns períodos antes de decair. Esse **crescimento transitório** só acontece com matrizes **não normais** (as que não comutam com a transposta conjugada); para matrizes simétricas, $\norm{\vb A}_2 = \rho(\vb A)$ (@sec-mat-m02-decomposicoes). O interativo da @sec-mat-m02-interativo ilustra o fenômeno.
+
+::: {#cor-mat-m02-neumann}
+## Série de Neumann matricial
+A série $\sum_{k \geq 0}\vb A^k$ converge se, e somente se, $\rho(\vb A) < 1$, e então $\Id - \vb A$ é invertível e $(\Id - \vb A)\inv = \sum_{k \geq 0}\vb A^k$.
+:::
+
+::: {.proof}
+Se $\rho(\vb A) < 1$, a norma do @thm-mat-m02-raio (a), com $\rho(\vb A) + \varepsilon < 1$, dá $\norm{\vb A}_* < 1$, e o @thm-mat-m10-neumann (cuja prova vale para normas complexas) conclui. Se a série converge, seus termos tendem a zero, e pelo @thm-mat-m02-raio (b), $\rho(\vb A) < 1$.
+:::
+
+O @thm-mat-g05-leontief é um caso particular: se $\vb A \geq \vb 0$ tem somas de coluna menores que 1, então $\norm{\vb A}_1 < 1$ (a norma de operador em $\norm\cdot_1$ é a maior soma absoluta de coluna) e $\rho(\vb A) \leq \norm{\vb A}_1 < 1$.
+
+Para descrever exatamente o comportamento de $\vb A^t$ quando $\vb A$ não é diagonalizável, usa-se a forma de Jordan, que admitimos (@horn2013).
+
+::: {#thm-mat-m02-jordan}
+## Forma canônica de Jordan
+Toda matriz $\vb A$, $n \times n$, é semelhante a uma matriz bloco-diagonal $\vb J = \diag(\vb J_1, \dots, \vb J_m)$, em que cada **bloco de Jordan** é $\vb J_i = \lambda_i\Id + \vb N$, de tamanho $k_i$, com $\vb N$ tendo uns logo acima da diagonal e zeros nas demais posições. A forma é única a menos da ordem dos blocos; o número de blocos com autovalor $\lambda$ é sua multiplicidade geométrica, e a soma de seus tamanhos, a algébrica.
+:::
+
+Como $\vb N$ é nilpotente ($\vb N^k = \vb 0$ para um bloco de tamanho $k$) e comuta com $\lambda\Id$, o binômio de Newton dá
+$$
+\vb J_i^t = \sum_{j=0}^{k_i - 1}\binom tj\lambda_i^{t-j}\vb N^j ,
+$$
+de modo que as entradas de $\vb A^t$ são combinações de termos $t^j\lambda^t$, com $j$ menor que o tamanho do maior bloco de $\lambda$. É a origem das soluções $(c_1 + c_2t)\lambda^t$ das equações em diferenças com raízes repetidas (@sec-mat-g08, @exr-mat-m02-jordan). A forma de Jordan é instável numericamente — uma perturbação arbitrariamente pequena torna os autovalores distintos e a matriz diagonalizável —, e por isso é uma ferramenta teórica, não computacional.
+
+## Matrizes simétricas e o teorema espectral {#sec-mat-m02-espectral}
+
+::: {#thm-mat-m02-espectral}
+## Teorema espectral
+Seja $\vb A$ uma matriz real simétrica $n \times n$. Então:
+
+(a) todos os autovalores de $\vb A$ são reais;
+(b) autovetores associados a autovalores distintos são ortogonais;
+(c) existe $\vb Q$ ortogonal com $\vb Q\T\vb A\vb Q = \vb\Lambda = \diag(\lambda_1, \dots, \lambda_n)$; equivalentemente, $\vb A = \sum_{i=1}^n\lambda_i\vb q_i\vb q_i\T$, com $\vb q_1, \dots, \vb q_n$ uma base ortonormal de autovetores.
+:::
+
+::: {.proof}
+Para (a), seja $\vb A\vb v = \lambda\vb v$ com $\vb v \in \mathbb C^n$ não nulo. O número $\vb v^{\mathsf H}\vb A\vb v$ é real: seu conjugado é $\vb v\T\vb A\bar{\vb v}$, que, por ser um escalar, é igual à sua transposta $\bar{\vb v}\T\vb A\T\vb v = \vb v^{\mathsf H}\vb A\vb v$. Como $\vb v^{\mathsf H}\vb A\vb v = \lambda\vb v^{\mathsf H}\vb v$ e $\vb v^{\mathsf H}\vb v = \sum_i\abs{v_i}^2 > 0$, $\lambda$ é real. Para (b), se $\vb A\vb u = \lambda\vb u$ e $\vb A\vb w = \mu\vb w$, então $\lambda\vb u\T\vb w = (\vb A\vb u)\T\vb w = \vb u\T\vb A\vb w = \mu\vb u\T\vb w$, e $\lambda \neq \mu$ força $\vb u\T\vb w = 0$. Para (c), por (a) e pelo @thm-mat-m02-schur, existe $\vb Q$ ortogonal com $\vb T = \vb Q\T\vb A\vb Q$ triangular superior e real. Mas $\vb T\T = \vb Q\T\vb A\T\vb Q = \vb T$: uma matriz simétrica e triangular é diagonal. A forma $\vb A = \vb Q\vb\Lambda\vb Q\T = \sum_i\lambda_i\vb q_i\vb q_i\T$ é a mesma igualdade escrita coluna a coluna.
+:::
+
+A decomposição espectral $\vb A = \sum_i\lambda_i\vb q_i\vb q_i\T$ escreve $\vb A$ como combinação de projeções sobre retas ortogonais. Ela define **funções de matrizes**: $f(\vb A) = \vb Q\diag(f(\lambda_1), \dots, f(\lambda_n))\vb Q\T$ — por exemplo, $\vb A^t$, $\vb A\inv$ (se os $\lambda_i \neq 0$) ou a raiz quadrada $\vb A^{1/2}$ (se os $\lambda_i \geq 0$). O teorema se estende às matrizes **normais** ($\vb A\vb A^{\mathsf H} = \vb A^{\mathsf H}\vb A$), que são exatamente as diagonalizáveis por uma matriz unitária (@horn2013).
+
+::: {#prp-mat-m02-rayleigh}
+## Quociente de Rayleigh e o teorema de Ky Fan
+Seja $\vb A$ simétrica com autovalores $\lambda_1 \geq \lambda_2 \geq \cdots \geq \lambda_n$ e autovetores ortonormais $\vb q_1, \dots, \vb q_n$.
+
+(a) Para todo $\vb x$, $\lambda_n\norm{\vb x}^2 \leq \vb x\T\vb A\vb x \leq \lambda_1\norm{\vb x}^2$; em particular, $\lambda_1 = \max_{\norm{\vb x} = 1}\vb x\T\vb A\vb x$, atingido em $\vb x = \vb q_1$, e $\lambda_n = \min_{\norm{\vb x} = 1}\vb x\T\vb A\vb x$.
+(b) Para $1 \leq k \leq n$, o máximo de $\tr(\vb V\T\vb A\vb V)$ sobre as matrizes $\vb V$, $n \times k$, de colunas ortonormais é $\lambda_1 + \cdots + \lambda_k$, atingido em $\vb V = [\vb q_1 \cdots \vb q_k]$.
+:::
+
+::: {.proof}
+Para (a), com $\vb y = \vb Q\T\vb x$, temos $\norm{\vb y} = \norm{\vb x}$ e $\vb x\T\vb A\vb x = \vb y\T\vb\Lambda\vb y = \sum_i\lambda_iy_i^2$, que está entre $\lambda_n\sum_iy_i^2$ e $\lambda_1\sum_iy_i^2$; as igualdades valem em $\vb y = \vb e_n$ e $\vb y = \vb e_1$. Para (b), seja $\vb W = \vb Q\T\vb V$, também de colunas ortonormais. Então $\tr(\vb V\T\vb A\vb V) = \tr(\vb W\T\vb\Lambda\vb W) = \sum_i\lambda_ih_i$, com $h_i = \sum_jw_{ij}^2$, o quadrado da norma da linha $i$ de $\vb W$. Temos $\sum_ih_i = \tr(\vb W\T\vb W) = k$ e $0 \leq h_i \leq 1$: completando as colunas de $\vb W$ a uma matriz ortogonal $n \times n$, a linha $i$ desta tem norma 1, e a de $\vb W$ é parte dela. Então, como $h_i - 1 \leq 0$ e $\lambda_i \geq \lambda_k$ para $i \leq k$, e $h_i \geq 0$ e $\lambda_i \leq \lambda_k$ para $i > k$,
+$$
+\sum_i\lambda_ih_i - \sum_{i \leq k}\lambda_i = \sum_{i \leq k}\lambda_i(h_i - 1) + \sum_{i>k}\lambda_ih_i \leq \lambda_k\Big(\sum_{i \leq k}(h_i - 1) + \sum_{i>k}h_i\Big) = \lambda_k\Big(\sum_ih_i - k\Big) = 0 .
+$$
+O valor $\lambda_1 + \cdots + \lambda_k$ é atingido em $\vb W = [\vb e_1 \cdots \vb e_k]$.
+:::
+
+O item (b) é o fundamento da **análise de componentes principais**: se $\vb A$ é a matriz de covariância de um vetor aleatório, $\vb q_1\T\vb x$ é a combinação linear normalizada de maior variância, e o subespaço gerado por $\vb q_1, \dots, \vb q_k$ é o subespaço de dimensão $k$ que captura a maior variância total (@sec-mat-m02-aplicacao).
+
+## Formas quadráticas e definição {#sec-mat-m02-formas}
+
+Uma **forma quadrática** em $\R^n$ é $Q(\vb x) = \vb x\T\vb A\vb x$ com $\vb A$ simétrica (toda matriz $\vb B$ dá a mesma forma que sua parte simétrica $(\vb B + \vb B\T)/2$). As noções de forma positiva definida, semidefinida e indefinida estão na @def-mat-g07-definida.
+
+::: {#thm-mat-m02-definida}
+## Definição e autovalores
+Uma matriz simétrica é positiva definida se, e somente se, todos os seus autovalores são positivos; positiva semidefinida se, e somente se, são não negativos; e indefinida se, e somente se, tem autovalores de sinais opostos. (Analogamente para os casos negativos.)
+:::
+
+::: {.proof}
+Pela @prp-mat-m02-rayleigh (a), $\vb x\T\vb A\vb x = \sum_i\lambda_iy_i^2$ com $\vb y = \vb Q\T\vb x$, que percorre $\R^n \setminus \{\vb 0\}$ quando $\vb x$ percorre. A expressão é positiva para todo $\vb y \neq \vb 0$ se, e somente se, todos os $\lambda_i > 0$ (para a necessidade, tome $\vb y = \vb e_i$); não negativa se, e somente se, todos os $\lambda_i \geq 0$; e assume os dois sinais se, e somente se, há autovalores de sinais opostos.
+:::
+
+Em consequência, uma matriz positiva definida é invertível, com $\det\vb A = \prod_i\lambda_i > 0$, e sua inversa também é positiva definida (autovalores $1/\lambda_i$). O critério seguinte, que dispensa o cálculo dos autovalores, foi usado no @sec-mat-g07.
+
+::: {#thm-mat-m02-sylvester}
+## Critério de Sylvester
+Seja $\vb A$ simétrica $n \times n$ e $D_k$ o determinante da submatriz $\vb A_k$ formada pelas $k$ primeiras linhas e colunas. Então $\vb A$ é positiva definida se, e somente se, $D_k > 0$ para $k = 1, \dots, n$; e negativa definida se, e somente se, $(-1)^kD_k > 0$ para todo $k$.
+:::
+
+::: {.proof}
+Se $\vb A$ é positiva definida, cada $\vb A_k$ também é — para $\vb z \in \R^k$ não nulo, $\vb z\T\vb A_k\vb z = \vb x\T\vb A\vb x > 0$ com $\vb x = (\vb z, \vb 0)$ —, e pelo @thm-mat-m02-definida e pela @prp-mat-m02-polinomio (a), $D_k = \det\vb A_k > 0$.
+
+A recíproca é por indução em $n$; o caso $n = 1$ é imediato. Suponha $D_1, \dots, D_n > 0$. Pela hipótese de indução, $\vb A_{n-1}$ é positiva definida. Se $\vb A$ não fosse positiva definida, teria algum autovalor não positivo; como o produto dos autovalores é $D_n > 0$, nenhum é nulo e o número de negativos é par — logo há pelo menos dois, com autovetores ortonormais $\vb u$ e $\vb w$. O subespaço gerado por $\vb u$ e $\vb w$ tem dimensão 2 e, portanto, contém um vetor não nulo $\vb z = a\vb u + b\vb w$ com última coordenada nula. Por um lado, $\vb z\T\vb A\vb z = a^2\lambda_u + b^2\lambda_w < 0$; por outro, escrevendo $\vb z = (\tilde{\vb z}, 0)$, $\vb z\T\vb A\vb z = \tilde{\vb z}\T\vb A_{n-1}\tilde{\vb z} > 0$. Contradição.
+
+Para o caso negativo, aplique o resultado a $-\vb A$, cujos menores líderes são $(-1)^kD_k$.
+:::
+
+O critério **não** se estende aos menores líderes com desigualdades fracas: $\vb A = \diag(0, -1)$ tem $D_1 = D_2 = 0$, mas é negativa semidefinida, não positiva. Para a semidefinição, é preciso olhar **todos** os menores principais — os determinantes das submatrizes $\vb A_J$ formadas pelas linhas e colunas de um conjunto de índices $J$.
+
+::: {#prp-mat-m02-semidefinida}
+## Matrizes positivas semidefinidas
+Para $\vb A$ simétrica, são equivalentes:
+
+(a) $\vb A$ é positiva semidefinida;
+(b) $\vb A = \vb B\T\vb B$ para alguma matriz $\vb B$ (que pode ser tomada simétrica positiva semidefinida: $\vb B = \vb A^{1/2}$);
+(c) todos os menores principais de $\vb A$ são não negativos.
+:::
+
+::: {.proof}
+De (a) para (b): pelo @thm-mat-m02-definida, $\vb A = \vb Q\vb\Lambda\vb Q\T$ com $\lambda_i \geq 0$; tome $\vb A^{1/2} = \vb Q\vb\Lambda^{1/2}\vb Q\T$, simétrica, com $\vb A^{1/2}\vb A^{1/2} = \vb A$. De (b) para (a): $\vb x\T\vb B\T\vb B\vb x = \norm{\vb B\vb x}^2 \geq 0$. De (a) para (c): cada $\vb A_J$ é positiva semidefinida (restrinja $\vb x$ às coordenadas em $J$), e seu determinante é o produto de autovalores não negativos.
+
+De (c) para (a): para $\varepsilon > 0$ e $J$ um conjunto de índices,
+$$
+\det(\vb A_J + \varepsilon\Id) = \sum_{K \subseteq J}\varepsilon^{\abs J - \abs K}\det\vb A_K,
+$$
+com a convenção $\det\vb A_\varnothing = 1$. De fato, cada coluna de $\vb A_J + \varepsilon\Id$ é a coluna correspondente de $\vb A_J$ mais $\varepsilon$ vezes um vetor canônico; pela linearidade do determinante em cada coluna, $\det(\vb A_J + \varepsilon\Id)$ é a soma de $2^{\abs J}$ determinantes, um para cada conjunto $L \subseteq J$ de colunas trocadas por $\varepsilon\vb e_j$, e a expansão de Laplace (@prp-mat-g05-laplace) ao longo dessas colunas reduz cada um a $\varepsilon^{\abs L}\det\vb A_{J \setminus L}$. Por (c), todas as parcelas são não negativas e a de $K = \varnothing$ é $\varepsilon^{\abs J} > 0$. Em particular, os menores líderes de $\vb A + \varepsilon\Id$ são positivos e, pelo @thm-mat-m02-sylvester, $\vb A + \varepsilon\Id$ é positiva definida: $\vb x\T\vb A\vb x > -\varepsilon\norm{\vb x}^2$ para todo $\vb x \neq \vb 0$ e todo $\varepsilon > 0$. Logo $\vb x\T\vb A\vb x \geq 0$.
+:::
+
+Toda matriz de covariância é positiva semidefinida — $\vb a\T\Var(\vb X)\vb a = \Var(\vb a\T\vb X) \geq 0$ —, e é positiva definida se, e somente se, nenhuma combinação linear não trivial das coordenadas é constante. A matriz de segundas derivadas de uma função côncava é negativa semidefinida (@thm-mat-g07-concavidade). Para formas quadráticas restritas a um subespaço — as condições de segunda ordem com restrições —, o critério correspondente usa a matriz hessiana orlada (@thm-mat-g07-orlada; @sec-mat-m04).
+
+## Decomposições: Cholesky, QR e valores singulares {#sec-mat-m02-decomposicoes}
+
+::: {#thm-mat-m02-cholesky}
+## Decomposição de Cholesky
+Se $\vb A$ é simétrica positiva definida, existe uma única matriz $\vb L$ triangular inferior com diagonal positiva tal que $\vb A = \vb L\vb L\T$.
+:::
+
+::: {.proof}
+Por indução em $n$; para $n = 1$, $L = \sqrt{a_{11}}$. Escreva
+$$
+\vb A = \begin{pmatrix}a_{11} & \vb b\T \\ \vb b & \vb C\end{pmatrix}, \qquad \vb L = \begin{pmatrix}\ell_{11} & \vb 0\T \\ \vb l & \vb L_2\end{pmatrix} .
+$$
+A igualdade $\vb L\vb L\T = \vb A$ equivale a $\ell_{11}^2 = a_{11}$, $\ell_{11}\vb l = \vb b$ e $\vb L_2\vb L_2\T = \vb C - \vb l\vb l\T$. Como $a_{11} = \vb e_1\T\vb A\vb e_1 > 0$, as duas primeiras equações têm a única solução $\ell_{11} = \sqrt{a_{11}}$ e $\vb l = \vb b/\ell_{11}$. Resta ver que o **complemento de Schur** $\vb S = \vb C - \vb b\vb b\T/a_{11}$ é positivo definido, para aplicar a hipótese de indução (que dá $\vb L_2$, única). Para $\vb y \neq \vb 0$, tome $\vb x = (-\vb b\T\vb y/a_{11}, \vb y)$; um cálculo direto dá $\vb x\T\vb A\vb x = \vb y\T\vb C\vb y - (\vb b\T\vb y)^2/a_{11} = \vb y\T\vb S\vb y$, que é positivo porque $\vb x \neq \vb 0$.
+:::
+
+A recíproca vale: se $\vb L$ é invertível, $\vb x\T\vb L\vb L\T\vb x = \norm{\vb L\T\vb x}^2 > 0$ para $\vb x \neq \vb 0$. A decomposição custa cerca de $n^3/3$ operações e tem três usos constantes: resolver $\vb A\vb x = \vb b$ por dois sistemas triangulares; calcular $\log\det\vb A = 2\sum_i\log\ell_{ii}$ (nas verossimilhanças gaussianas); e **simular** um vetor $\Normal(\vb\mu, \vb\Sigma)$ como $\vb\mu + \vb L\vb Z$, com $\vb Z$ normal padrão (@sec-est-g03), porque $\Var(\vb L\vb Z) = \vb L\vb L\T$. Em macroeconomia, a identificação "recursiva" de um VAR é uma decomposição de Cholesky da covariância dos resíduos (@sec-ecm-m11).
+
+::: {#thm-mat-m02-qr}
+## Decomposição QR
+Seja $\vb X$ uma matriz $n \times k$ de posto $k$. Existe uma única fatoração $\vb X = \vb Q\vb R$, com $\vb Q$, $n \times k$, de colunas ortonormais e $\vb R$, $k \times k$, triangular superior com diagonal positiva.
+:::
+
+::: {.proof}
+Aplique o processo de Gram–Schmidt (@thm-mat-m10-gram-schmidt) às colunas $\vb x_1, \dots, \vb x_k$, obtendo $\vb q_1, \dots, \vb q_k$ ortonormais com $\vb x_j$ no subespaço gerado por $\vb q_1, \dots, \vb q_j$: $\vb x_j = \sum_{i \leq j}r_{ij}\vb q_i$, com $r_{ij} = \vb q_i\T\vb x_j$ e $r_{jj} = \norm{\vb u_j} > 0$, na notação do teorema. Isso é $\vb X = \vb Q\vb R$. Para a unicidade, se $\vb X = \vb Q\vb R$, então $\vb X\T\vb X = \vb R\T\vb Q\T\vb Q\vb R = \vb R\T\vb R$, uma decomposição de Cholesky da matriz positiva definida $\vb X\T\vb X$; pelo @thm-mat-m02-cholesky, $\vb R\T$ é única, e $\vb Q = \vb X\vb R\inv$.
+:::
+
+Com $\vb X = \vb Q\vb R$, as equações normais $\vb X\T\vb X\vb\beta = \vb X\T\vb y$ do método de mínimos quadrados viram $\vb R\vb\beta = \vb Q\T\vb y$, um sistema triangular. Essa é a forma como os programas calculam regressões: formar $\vb X\T\vb X$ eleva ao quadrado o **número de condição** — a razão entre o maior e o menor valor singular, que mede quanto erros de arredondamento se amplificam —, e a fatoração QR evita isso (@sec-mat-m02-laboratorio). O processo de Gram–Schmidt clássico é numericamente instável; na prática, usam-se reflexões de Householder, que produzem a mesma fatoração (@golub2013).
+
+::: {#thm-mat-m02-svd}
+## Decomposição em valores singulares (SVD)
+Seja $\vb A$ uma matriz real $m \times n$ de posto $r$. Existem matrizes ortogonais $\vb U$ ($m \times m$) e $\vb V$ ($n \times n$) e números $\sigma_1 \geq \cdots \geq \sigma_r > 0$ tais que
+$$
+\vb A = \vb U\vb\Sigma\vb V\T = \sum_{i=1}^r\sigma_i\vb u_i\vb v_i\T,
+$$
+em que $\vb\Sigma$ é $m \times n$, com $\Sigma_{ii} = \sigma_i$ para $i \leq r$ e as demais entradas nulas. Os $\sigma_i$ — os **valores singulares** — são as raízes quadradas dos autovalores positivos de $\vb A\T\vb A$.
+:::
+
+::: {.proof}
+A matriz $\vb A\T\vb A$ é simétrica e positiva semidefinida ($\vb x\T\vb A\T\vb A\vb x = \norm{\vb A\vb x}^2$). Pelo teorema espectral, existe uma base ortonormal $\vb v_1, \dots, \vb v_n$ com $\vb A\T\vb A\vb v_i = \sigma_i^2\vb v_i$, $\sigma_1 \geq \cdots \geq \sigma_n \geq 0$. O núcleo de $\vb A\T\vb A$ é o de $\vb A$ — se $\vb A\T\vb A\vb x = \vb 0$, então $\norm{\vb A\vb x}^2 = \vb x\T\vb A\T\vb A\vb x = 0$ —, de modo que $\posto(\vb A\T\vb A) = r$ (@thm-mat-g05-posto-dimensao) e exatamente $r$ dos $\sigma_i$ são positivos. Para $i \leq r$, defina $\vb u_i = \vb A\vb v_i/\sigma_i$; então $\vb u_i\T\vb u_j = \vb v_i\T\vb A\T\vb A\vb v_j/(\sigma_i\sigma_j) = \delta_{ij}$, e completamos $\vb u_1, \dots, \vb u_r$ a uma base ortonormal de $\R^m$. Para $i > r$, $\norm{\vb A\vb v_i}^2 = \sigma_i^2 = 0$. Logo $\vb A\vb v_i = \sigma_i\vb u_i$ para todo $i$ (com $\sigma_i = 0$ para $i > r$), isto é, $\vb A\vb V = \vb U\vb\Sigma$, e $\vb A = \vb U\vb\Sigma\vb V\T$.
+:::
+
+Geometricamente, toda transformação linear é uma rotação (ou reflexão) $\vb V\T$, seguida de dilatações $\sigma_i$ ao longo dos eixos, seguida de outra rotação $\vb U$: a esfera unitária é levada num elipsoide com semieixos $\sigma_i\vb u_i$. A SVD existe para toda matriz, inclusive retangular, e é a decomposição mais informativa — e mais cara — da álgebra linear numérica.
+
+::: {#prp-mat-m02-normas}
+## Valores singulares e normas
+Seja $\vb A = \vb U\vb\Sigma\vb V\T$. Então $\norm{\vb A}_2 \defeq \max_{\norm{\vb x}_2 = 1}\norm{\vb A\vb x}_2 = \sigma_1$ e $\norm{\vb A}_F \defeq (\sum_{i,j}a_{ij}^2)^{1/2} = (\sum_i\sigma_i^2)^{1/2}$. Se $\vb A$ é simétrica, seus valores singulares são os módulos de seus autovalores, e $\norm{\vb A}_2 = \rho(\vb A)$.
+:::
+
+::: {.proof}
+$\norm{\vb A\vb x}^2 = \vb x\T\vb A\T\vb A\vb x \leq \sigma_1^2\norm{\vb x}^2$ pela @prp-mat-m02-rayleigh (a), com igualdade em $\vb x = \vb v_1$. Para a norma de Frobenius, $\norm{\vb A}_F^2 = \tr(\vb A\T\vb A) = \sum_i\sigma_i^2$ pela @prp-mat-m02-polinomio (a). Se $\vb A = \vb Q\vb\Lambda\vb Q\T$, então $\vb A\T\vb A = \vb Q\vb\Lambda^2\vb Q\T$ tem autovalores $\lambda_i^2$.
+:::
+
+::: {#thm-mat-m02-eckart-young}
+## Aproximação de posto baixo (Eckart–Young)
+Seja $\vb A = \sum_{i=1}^r\sigma_i\vb u_i\vb v_i\T$ e, para $k < r$, $\vb A_k = \sum_{i=1}^k\sigma_i\vb u_i\vb v_i\T$. Para toda matriz $\vb B$ de posto no máximo $k$,
+$$
+\norm{\vb A - \vb B}_2 \geq \sigma_{k+1} = \norm{\vb A - \vb A_k}_2 .
+$$
+O mesmo vale na norma de Frobenius: $\norm{\vb A - \vb B}_F^2 \geq \sum_{i>k}\sigma_i^2 = \norm{\vb A - \vb A_k}_F^2$.
+:::
+
+::: {.proof}
+$\vb A - \vb A_k = \sum_{i>k}\sigma_i\vb u_i\vb v_i\T$ é uma SVD, e a @prp-mat-m02-normas dá $\norm{\vb A - \vb A_k}_2 = \sigma_{k+1}$. Seja $\vb B$ de posto no máximo $k$; seu núcleo tem dimensão pelo menos $n - k$, e o subespaço gerado por $\vb v_1, \dots, \vb v_{k+1}$ tem dimensão $k + 1$. Como as dimensões somam mais que $n$, os dois subespaços têm um vetor unitário $\vb z$ em comum. Então
+$$
+\norm{(\vb A - \vb B)\vb z}^2 = \norm{\vb A\vb z}^2 = \Big\lVert\sum_{i \leq k+1}\sigma_i(\vb v_i\T\vb z)\vb u_i\Big\rVert^2 = \sum_{i \leq k+1}\sigma_i^2(\vb v_i\T\vb z)^2 \geq \sigma_{k+1}^2\sum_{i \leq k+1}(\vb v_i\T\vb z)^2 = \sigma_{k+1}^2 .
+$$
+A versão de Frobenius admitimos (@golub2013).
+:::
+
+O teorema justifica comprimir uma matriz de dados pelos seus primeiros valores singulares — o princípio por trás dos modelos de fatores e da análise de componentes principais (@sec-ecm-d08). A SVD também dá a **pseudoinversa** $\vb A^+ = \vb V\vb\Sigma^+\vb U\T$, em que $\vb\Sigma^+$ inverte os $\sigma_i$ positivos: $\vb A^+\vb b$ é, entre as soluções de mínimos quadrados de $\vb A\vb x \approx \vb b$, a de menor norma, e coincide com $(\vb A\T\vb A)\inv\vb A\T\vb b$ quando $\vb A$ tem posto coluna completo.
+
+## Projeções ortogonais {#sec-mat-m02-projecoes}
+
+O teorema da projeção (@thm-mat-m10-projecao, @cor-mat-m10-subespaco) garante que, para cada subespaço $L$ de $\R^n$, todo $\vb y$ tem uma única projeção ortogonal $\vb y_L \in L$, caracterizada por $\vb y - \vb y_L \perp L$, e que a aplicação $\vb y \mapsto \vb y_L$ é linear. Sua matriz é a **matriz de projeção** sobre $L$.
+
+::: {#thm-mat-m02-projecao}
+## Matrizes de projeção
+(a) Se $\vb X$ é $n \times k$ de posto $k$, a matriz de projeção ortogonal sobre o espaço coluna de $\vb X$ é $\vb P = \vb X(\vb X\T\vb X)\inv\vb X\T$.
+(b) Uma matriz $\vb P$, $n \times n$, é a matriz de projeção ortogonal sobre seu espaço coluna se, e somente se, $\vb P = \vb P\T = \vb P^2$.
+(c) Nesse caso, os autovalores de $\vb P$ pertencem a $\{0, 1\}$, $\tr\vb P = \posto\vb P$, e $\Id - \vb P$ é a projeção ortogonal sobre o complemento ortogonal do espaço coluna de $\vb P$.
+:::
+
+::: {.proof}
+Para (a), $\vb X\T\vb X$ é invertível porque $\vb X\T\vb X\vb b = \vb 0$ implica $\norm{\vb X\vb b}^2 = 0$, logo $\vb b = \vb 0$. Para cada $\vb y$, $\vb P\vb y = \vb X[(\vb X\T\vb X)\inv\vb X\T\vb y]$ está no espaço coluna de $\vb X$, e $\vb X\T(\vb y - \vb P\vb y) = \vb X\T\vb y - \vb X\T\vb y = \vb 0$: o resíduo é ortogonal a todas as colunas, logo ao espaço que geram. Pela caracterização da projeção, $\vb P\vb y = \vb y_L$.
+
+Para (b), seja $L$ o espaço coluna de $\vb P$. Se $\vb P$ é a projeção sobre $L$, então $\vb P^2 = \vb P$, porque a projeção de um elemento de $L$ é ele mesmo. Para quaisquer $\vb x, \vb y$, como $\vb P\vb x \in L$ e $\vb y - \vb P\vb y \perp L$, temos $(\vb P\vb x)\T\vb y = (\vb P\vb x)\T\vb P\vb y$; pelo mesmo argumento, $\vb x\T\vb P\vb y = (\vb P\vb x)\T\vb P\vb y$. Logo $\vb x\T\vb P\T\vb y = \vb x\T\vb P\vb y$ para todos $\vb x, \vb y$, e $\vb P\T = \vb P$. Reciprocamente, se $\vb P = \vb P\T = \vb P^2$, então, para todo $\vb y$, $\vb P\vb y \in L$ e, para todo elemento $\vb P\vb z$ de $L$, $(\vb P\vb z)\T(\vb y - \vb P\vb y) = \vb z\T(\vb P - \vb P^2)\vb y = 0$; pela caracterização, $\vb P\vb y = \vb y_L$.
+
+Para (c), se $\vb P\vb v = \lambda\vb v$ com $\vb v \neq \vb 0$, então $\lambda\vb v = \vb P^2\vb v = \lambda^2\vb v$, e $\lambda \in \{0, 1\}$. Como $\vb P$ é simétrica, é diagonalizável (@thm-mat-m02-espectral), seu posto é o número de autovalores não nulos — iguais a 1 — e o traço, a soma dos autovalores, é esse número. Por fim, $\Id - \vb P$ é simétrica e idempotente, e seu espaço coluna é formado pelos vetores $\vb y - \vb P\vb y$, ortogonais a $L$; todo $\vb w \perp L$ satisfaz $\vb P\vb w = \vb 0$ (pois $\vb P\vb w \in L$ e $\norm{\vb P\vb w}^2 = \vb w\T\vb P\vb w = 0$), de modo que $\vb w = (\Id - \vb P)\vb w$: o espaço coluna de $\Id - \vb P$ é exatamente $L^\perp$.
+:::
+
+Em econometria, $\vb P = \vb X(\vb X\T\vb X)\inv\vb X\T$ é a matriz que leva $\vb y$ nos valores ajustados por mínimos quadrados, e $\vb M = \Id - \vb P$ é a "fabricante de resíduos". A identidade $\tr\vb M = n - k$ é a origem da correção de graus de liberdade na estimativa da variância do erro (@exr-mat-m02-traco); a ortogonalidade $\vb P\vb M = \vb 0$ está por trás do teorema de Frisch–Waugh–Lovell (@sec-ecm-m01). Com $\vb X = \vb Q\vb R$, $\vb P = \vb Q\vb Q\T$.
+
+## Cálculo matricial {#sec-mat-m02-calculo}
+
+Para $f: \R^n \to \R$ diferenciável, o gradiente $\nabla f(\vb x)$ é o vetor coluna das derivadas parciais (@sec-mat-g06). Para $f$ definida num aberto de matrizes $m \times n$, escrevemos $\partial f/\partial\vb X$ para a matriz das derivadas parciais $\partial f/\partial x_{ij}$, de modo que $f(\vb X + \vb H) = f(\vb X) + \tr\big((\partial f/\partial\vb X)\T\vb H\big) + o(\norm{\vb H})$.
+
+::: {#prp-mat-m02-derivadas}
+## Regras do cálculo matricial
+(a) $\nabla_{\vb x}(\vb a\T\vb x) = \vb a$.
+(b) $\nabla_{\vb x}(\vb x\T\vb A\vb x) = (\vb A + \vb A\T)\vb x$, e a hessiana é $\vb A + \vb A\T$; se $\vb A$ é simétrica, $2\vb A\vb x$ e $2\vb A$.
+(c) $\dfrac{\partial}{\partial\vb X}\tr(\vb A\vb X) = \vb A\T$.
+(d) Se $\det\vb X > 0$, $\dfrac{\partial}{\partial\vb X}\log\det\vb X = (\vb X\inv)\T$.
+(e) Se $\vb X(s)$ é uma família diferenciável de matrizes invertíveis, $\dfrac{\dd}{\dd s}\vb X\inv = -\vb X\inv\dfrac{\dd\vb X}{\dd s}\vb X\inv$.
+:::
+
+::: {.proof}
+Para (a), $\vb a\T\vb x = \sum_ia_ix_i$. Para (b), $\vb x\T\vb A\vb x = \sum_{i,j}a_{ij}x_ix_j$, e $\partial/\partial x_k = \sum_ja_{kj}x_j + \sum_ia_{ik}x_i$, a $k$-ésima coordenada de $(\vb A + \vb A\T)\vb x$; derivando outra vez, obtém-se a hessiana. Para (c), $\tr(\vb A\vb X) = \sum_{i,j}a_{ij}x_{ji}$, e $\partial/\partial x_{ji} = a_{ij}$. Para (d), expandindo pela linha $i$ (@prp-mat-g05-laplace), $\det\vb X = \sum_jx_{ij}C_{ij}$, com o cofator $C_{ij} = (-1)^{i+j}\det\vb X_{ij}$ independente das entradas da linha $i$; logo $\partial\det\vb X/\partial x_{ij} = C_{ij}$ e, pela @prp-mat-g05-cramer, $\partial\log\det\vb X/\partial x_{ij} = C_{ij}/\det\vb X = (\vb X\inv)_{ji}$. Para (e), derive $\vb X\vb X\inv = \Id$ pela regra do produto: $\frac{\dd\vb X}{\dd s}\vb X\inv + \vb X\frac{\dd}{\dd s}\vb X\inv = \vb 0$.
+:::
+
+Essas regras resolvem, em uma linha, problemas que coordenada a coordenada seriam penosos. Mínimos quadrados: $S(\vb\beta) = (\vb y - \vb X\vb\beta)\T(\vb y - \vb X\vb\beta) = \vb y\T\vb y - 2\vb y\T\vb X\vb\beta + \vb\beta\T\vb X\T\vb X\vb\beta$ tem gradiente $-2\vb X\T\vb y + 2\vb X\T\vb X\vb\beta$ e hessiana $2\vb X\T\vb X$, positiva definida se $\vb X$ tem posto coluna completo; a condição de primeira ordem são as equações normais. A estimação de máxima verossimilhança da covariância de uma normal multivariada (@exr-mat-m02-mle) e a carteira de variância mínima (@exr-mat-m02-carteira) são outros exemplos. A referência completa é @magnus2019.
+
+## Matrizes não negativas e estocásticas {#sec-mat-m02-nao-negativas}
+
+Matrizes com entradas não negativas aparecem como matrizes de insumo-produto, de transição de cadeias de Markov e de redes. Escrevemos $\vb A \geq \vb 0$ (entrada a entrada) e $\vb A > \vb 0$ se todas as entradas são positivas. Uma matriz $\vb P \geq \vb 0$ é **estocástica** se cada linha soma 1, isto é, $\vb P\mathbf 1 = \mathbf 1$.
+
+::: {#prp-mat-m02-estocastica}
+## Espectro de matrizes estocásticas
+Se $\vb P$ é estocástica, então 1 é autovalor de $\vb P$ (com autovetor à direita $\mathbf 1$), todos os autovalores satisfazem $\abs\lambda \leq 1$, e $\rho(\vb P) = 1$. O mesmo vale para $\vb P\T$, de modo que existe $\vb\pi \neq \vb 0$ com $\vb\pi\T\vb P = \vb\pi\T$.
+:::
+
+::: {.proof}
+$\vb P\mathbf 1 = \mathbf 1$ por definição. A norma de operador de $\vb P$ em $\norm\cdot_\infty$ é a maior soma absoluta de linha, igual a 1; pelo @thm-mat-m02-raio (a), $\rho(\vb P) \leq 1$, e como 1 é autovalor, $\rho(\vb P) = 1$. A matriz $\vb P\T$ tem os mesmos autovalores (o mesmo polinômio característico, pois $\det\vb M\T = \det\vb M$).
+:::
+
+Que $\vb\pi$ possa ser escolhido com entradas **não negativas** — uma distribuição estacionária — e seja único quando a cadeia é irredutível é parte do teorema seguinte, que admitimos (@horn2013); no @sec-est-d01, a existência e a unicidade são provadas por argumentos probabilísticos.
+
+::: {#thm-mat-m02-perron}
+## Teorema de Perron–Frobenius
+(a) Se $\vb A > \vb 0$, então $\rho(\vb A)$ é um autovalor de $\vb A$, de multiplicidade algébrica 1, com um autovetor de entradas positivas, e todo outro autovalor satisfaz $\abs\lambda < \rho(\vb A)$. Nenhum outro autovalor tem autovetor não negativo.
+(b) Se $\vb A \geq \vb 0$ é **irredutível** — para cada par $(i, j)$, alguma potência $\vb A^m$ tem entrada $(i, j)$ positiva —, as conclusões de (a) valem, exceto que pode haver outros autovalores com $\abs\lambda = \rho(\vb A)$; isso não ocorre se alguma potência de $\vb A$ é estritamente positiva.
+:::
+
+Aplicado a uma matriz estocástica irredutível e aperiódica, o teorema dá a distribuição estacionária positiva e única, e diz que todos os demais autovalores têm módulo menor que 1 — o segundo maior deles governa a velocidade de convergência, como no @sec-est-d01. Em insumo-produto, o autovetor de Perron dá os **preços de produção** e as proporções de crescimento equilibrado (von Neumann, Sraffa); em redes, a **centralidade de autovetor** e o PageRank.
+
+## Pontes {#sec-mat-m02-pontes}
+
+- **Sistemas dinâmicos (@sec-mat-m06, @sec-mat-g08).** Estabilidade de $\vb x_{t+1} = \vb A\vb x_t$ por $\rho(\vb A) < 1$; formas de Jordan e soluções com raízes repetidas; pontos de sela e condições de Blanchard–Kahn pela contagem de autovalores fora do círculo unitário.
+- **Otimização (@sec-mat-g07, @sec-mat-m03, @sec-mat-m04).** Condições de segunda ordem pelo critério de Sylvester; hessianas orladas para problemas com restrições.
+- **Econometria (@sec-ecm-m01, @sec-ecm-m11, @sec-ecm-d08).** Mínimos quadrados como projeção; QR no cálculo de regressões; Cholesky na identificação recursiva de VARs; componentes principais e modelos de fatores.
+- **Finanças (@sec-fin-m01, @sec-fin-m05).** Carteiras de variância mínima e fronteira eficiente; modelos de fatores para matrizes de covariância de retornos.
+- **Probabilidade (@sec-est-g03, @sec-est-d01, @sec-est-d02).** Covariâncias positivas semidefinidas; simulação de normais correlacionadas; espectro de matrizes de transição; a covariância de um VAR estacionário pela série de Neumann.
+- **Espaços de funções (@sec-mat-d04).** O teorema espectral para operadores compactos autoadjuntos generaliza o caso matricial.
+
+## Interativo {#sec-mat-m02-interativo}
+
+::: {.content-visible when-format="html"}
+**O que uma matriz $2 \times 2$ faz com o plano.** Escolha as entradas de $\vb A$. O primeiro gráfico mostra o círculo unitário (cinza) e sua imagem (azul), uma elipse com semieixos $\sigma_1\vb u_1$ e $\sigma_2\vb u_2$ (verde); as retas tracejadas vermelhas são as direções dos autovetores, quando os autovalores são reais. O segundo gráfico mostra $\norm{\vb A^t\vb x_0}$, em escala logarítmica, para $\vb x_0 = (1; 0{,}5)$, junto com $\rho(\vb A)^t$ e $\norm{\vb A}_2^t$. A matriz inicial é não normal: $\rho < 1$, mas a norma cresce antes de cair.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof a11M02 = controle("a₁₁", [-2, 2], {valor: 0.5, passo: 0.05, casas: 2})
+viewof a12M02 = controle("a₁₂", [-2, 2], {valor: 1.5, passo: 0.05, casas: 2})
+viewof a21M02 = controle("a₂₁", [-2, 2], {valor: 0, passo: 0.05, casas: 2})
+viewof a22M02 = controle("a₂₂", [-2, 2], {valor: 0.6, passo: 0.05, casas: 2})
+viewof simM02 = alternador("forçar simetria (a₂₁ = a₁₂)", {valor: false})
+```
+
+```{ojs}
+//| echo: false
+md`${espM02.texto} ρ(A) = **${fmtM02(espM02.rho)}**; ‖A‖₂ = σ₁ = **${fmtM02(espM02.s1)}**; σ₂ = ${fmtM02(espM02.s2)}; det A = ${fmtM02(espM02.det)}. ${espM02.rho < 1 ? "Como ρ(A) < 1, Aᵗ → 0." : "Como ρ(A) ≥ 1, Aᵗ não tende a zero."}`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 440, grid: true,
+  x: {label: null, domain: [-3, 3]}, y: {label: null, domain: [-2, 2]},
+  marks: [
+    Plot.line(circM02, {x: "x", y: "y", stroke: "#9AA5B1"}),
+    Plot.line(circM02, {x: "ax", y: "ay", stroke: "#2F5D8A", strokeWidth: 2, clip: true}),
+    Plot.line(espM02.retas, {x: "x", y: "y", z: "k", stroke: "#8C2F39", strokeDasharray: "5,4", clip: true}),
+    Plot.arrow(espM02.eixos, {x1: 0, y1: 0, x2: "x", y2: "y", stroke: "#3A7D44", strokeWidth: 2, clip: true})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 260, grid: true,
+  x: {label: "t"}, y: {label: "norma", type: "log"},
+  color: {legend: true, domain: ["‖Aᵗx₀‖", "ρ(A)ᵗ", "‖A‖₂ᵗ"], range: ["#2F5D8A", "#8C2F39", "#C98B2B"]},
+  marks: [
+    Plot.line(trajM02, {x: "t", y: "v", stroke: "serie"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+fmtM02 = v => v.toFixed(3).replace(".", ",")
+AM02 = [[a11M02, a12M02], [simM02 ? a12M02 : a21M02, a22M02]]
+circM02 = d3.range(0, 201).map(i => {
+  const th = 2 * Math.PI * i / 200, x = Math.cos(th), y = Math.sin(th)
+  return {x, y, ax: AM02[0][0] * x + AM02[0][1] * y, ay: AM02[1][0] * x + AM02[1][1] * y}
+})
+espM02 = {
+  const [[a, b], [c, d]] = AM02
+  const tr = a + d, det = a * d - b * c, disc = tr * tr - 4 * det
+  let texto, rho, retas = []
+  if (disc >= 0) {
+    const l1 = (tr + Math.sqrt(disc)) / 2, l2 = (tr - Math.sqrt(disc)) / 2
+    rho = Math.max(Math.abs(l1), Math.abs(l2))
+    texto = `Autovalores reais: λ₁ = ${fmtM02(l1)}, λ₂ = ${fmtM02(l2)}.`
+    ;[l1, l2].forEach((l, k) => {
+      let v = Math.abs(b) > 1e-9 ? [b, l - a] : (Math.abs(c) > 1e-9 ? [l - d, c] : (k === 0 ? [1, 0] : [0, 1]))
+      if (Math.abs(b) <= 1e-9 && Math.abs(c) <= 1e-9 && Math.abs(a - d) > 1e-9) v = (Math.abs(l - a) < 1e-9) ? [1, 0] : [0, 1]
+      const n = Math.hypot(v[0], v[1]) || 1
+      retas.push({x: -4 * v[0] / n, y: -4 * v[1] / n, k}, {x: 4 * v[0] / n, y: 4 * v[1] / n, k})
+    })
+  } else {
+    rho = Math.sqrt(det)
+    texto = `Autovalores complexos: ${fmtM02(tr / 2)} ± ${fmtM02(Math.sqrt(-disc) / 2)}i (rotação com dilatação).`
+  }
+  const p = a * a + c * c, q = a * b + c * d, r = b * b + d * d
+  const m = (p + r) / 2, s = Math.sqrt(((p - r) / 2) ** 2 + q * q)
+  const s1 = Math.sqrt(m + s), s2 = Math.sqrt(Math.max(m - s, 0))
+  const ang = 0.5 * Math.atan2(2 * q, p - r)
+  const v1 = [Math.cos(ang), Math.sin(ang)], v2 = [-Math.sin(ang), Math.cos(ang)]
+  const img = v => [a * v[0] + b * v[1], c * v[0] + d * v[1]]
+  const eixos = [img(v1), img(v2)].map(([x, y]) => ({x, y}))
+  return {texto, rho, s1, s2, det, retas, eixos}
+}
+trajM02 = {
+  const out = []
+  let x = [1, 0.5]
+  const n0 = Math.hypot(x[0], x[1])
+  for (let t = 0; t <= 30; t++) {
+    out.push({t, v: Math.max(Math.hypot(x[0], x[1]), 1e-12), serie: "‖Aᵗx₀‖"})
+    out.push({t, v: Math.max(n0 * Math.pow(espM02.rho, t), 1e-12), serie: "ρ(A)ᵗ"})
+    out.push({t, v: Math.max(n0 * Math.pow(espM02.s1, t), 1e-12), serie: "‖A‖₂ᵗ"})
+    x = [AM02[0][0] * x[0] + AM02[0][1] * x[1], AM02[1][0] * x[0] + AM02[1][1] * x[1]]
+  }
+  return out
+}
+```
+:::
+
+**Componentes principais em duas dimensões.** Uma nuvem de 300 pontos tem desvios-padrão e correlação escolhidos por você. A reta vermelha é a direção $\vb u(\theta) = (\cos\theta, \operatorname{sen}\theta)$; a azul, o primeiro componente principal. O segundo gráfico mostra a variância amostral das projeções, $\vb u(\theta)\T\vb S\vb u(\theta)$, como função de $\theta$: o máximo é o maior autovalor de $\vb S$, atingido na direção do primeiro autovetor, e o mínimo é o menor autovalor (@prp-mat-m02-rayleigh).
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof s1M02 = controle("desvio-padrão de x₁", [0.2, 2], {valor: 1, passo: 0.05, casas: 2})
+viewof s2M02 = controle("desvio-padrão de x₂", [0.2, 2], {valor: 0.7, passo: 0.05, casas: 2})
+viewof rhoM02 = controle("correlação", [-0.95, 0.95], {valor: 0.6, passo: 0.05, casas: 2})
+viewof thM02 = controle("ângulo θ da direção (graus)", [0, 180], {valor: 0, passo: 1, casas: 0})
+```
+
+```{ojs}
+//| echo: false
+md`Variância na direção θ: **${fmtM02(pcaM02.vth)}**. Autovalores de S: λ₁ = ${fmtM02(pcaM02.l1)}, λ₂ = ${fmtM02(pcaM02.l2)}; o primeiro componente explica ${(100 * pcaM02.l1 / (pcaM02.l1 + pcaM02.l2)).toFixed(1).replace(".", ",")}% da variância total, na direção θ = ${pcaM02.th1.toFixed(0)}°.`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 390, grid: true,
+  x: {label: "x₁", domain: [-6, 6]}, y: {label: "x₂", domain: [-3.5, 3.5]},
+  marks: [
+    Plot.dot(pcaM02.pts, {x: "x", y: "y", r: 2, fill: "#9AA5B1", clip: true}),
+    Plot.line(pcaM02.retaPC, {x: "x", y: "y", stroke: "#2F5D8A", strokeWidth: 2, clip: true}),
+    Plot.line(pcaM02.retaTh, {x: "x", y: "y", stroke: "#8C2F39", strokeWidth: 2, clip: true})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 220, grid: true,
+  x: {label: "θ (graus)", domain: [0, 180]}, y: {label: "variância", zero: true},
+  marks: [
+    Plot.line(pcaM02.curva, {x: "th", y: "v", stroke: "#2F5D8A", strokeWidth: 2}),
+    Plot.ruleY([pcaM02.l1, pcaM02.l2], {stroke: "#9AA5B1", strokeDasharray: "4,3"}),
+    Plot.dot([{th: thM02, v: pcaM02.vth}], {x: "th", y: "v", r: 6, fill: "#8C2F39"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+normaisM02 = {
+  let s = 20261226
+  const u = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+  return d3.range(300).map(() => {
+    const r = Math.sqrt(-2 * Math.log(u() + 1e-12)), a = 2 * Math.PI * u()
+    return [r * Math.cos(a), r * Math.sin(a)]
+  })
+}
+pcaM02 = {
+  const pts = normaisM02.map(([z1, z2]) => ({x: s1M02 * z1, y: s2M02 * (rhoM02 * z1 + Math.sqrt(1 - rhoM02 ** 2) * z2)}))
+  const mx = d3.mean(pts, d => d.x), my = d3.mean(pts, d => d.y)
+  const sxx = d3.mean(pts, d => (d.x - mx) ** 2), syy = d3.mean(pts, d => (d.y - my) ** 2)
+  const sxy = d3.mean(pts, d => (d.x - mx) * (d.y - my))
+  const vdir = th => { const c = Math.cos(th), s = Math.sin(th); return c * c * sxx + 2 * c * s * sxy + s * s * syy }
+  const m = (sxx + syy) / 2, r = Math.sqrt(((sxx - syy) / 2) ** 2 + sxy ** 2)
+  const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy)
+  const th1 = ((ang * 180 / Math.PI) + 180) % 180
+  const reta = th => [{x: mx - 9 * Math.cos(th), y: my - 9 * Math.sin(th)}, {x: mx + 9 * Math.cos(th), y: my + 9 * Math.sin(th)}]
+  const thr = thM02 * Math.PI / 180
+  return {pts, l1: m + r, l2: m - r, th1, vth: vdir(thr),
+    retaPC: reta(ang), retaTh: reta(thr),
+    curva: d3.range(0, 181).map(g => ({th: g, v: vdir(g * Math.PI / 180)}))}
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — o efeito de uma matriz $2 \times 2$ sobre o círculo unitário, com autovetores, valores singulares e a trajetória de $\vb A^t\vb x_0$, e os componentes principais de uma nuvem de pontos em duas dimensões — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-mat-m02-laboratorio}
+
+### Diagonalização, Cayley–Hamilton e potências
+
+Calculamos $\vb A^{20}$ pela diagonalização e diretamente, verificamos o teorema de Cayley–Hamilton e examinamos uma matriz com autovalores complexos.
+
+```{python}
+import numpy as np
+from scipy import linalg
+
+np.set_printoptions(precision=4, suppress=True)
+A = np.array([[0.9, 0.2, 0.0],
+              [0.1, 0.7, 0.3],
+              [0.0, 0.1, 0.6]])
+lam, P = np.linalg.eig(A)
+A20 = P @ np.diag(lam ** 20) @ np.linalg.inv(P)
+print("autovalores:", np.round(lam, 4))
+print("erro de A^20 pela diagonalizacao:",
+      f"{np.max(np.abs(A20 - np.linalg.matrix_power(A, 20))):.1e}")
+coef = np.poly(A)
+pA = sum(c * np.linalg.matrix_power(A, 3 - i)
+         for i, c in enumerate(coef))
+print(f"Cayley-Hamilton: max |p(A)| = {np.max(np.abs(pA)):.1e}")
+R = np.array([[0.8, -0.5], [0.5, 0.8]])
+lr = np.linalg.eigvals(R)
+print("rotacao com dilatacao: autovalores", np.round(lr, 4))
+print(f"modulo dos autovalores: {abs(lr[0]):.4f}")
+```
+
+### Schur, raio espectral e crescimento transitório
+
+Para a matriz não normal do texto, comparamos $\norm{\vb A^t}_2$ com $\rho(\vb A)^t$ e verificamos a fórmula de Gelfand.
+
+```{python}
+B = np.array([[0.5, 1.5], [0.0, 0.6]])
+T, U = linalg.schur(B)
+rho = np.max(np.abs(np.linalg.eigvals(B)))
+print(f"rho = {rho:.3f}; ||B||_2 = {np.linalg.norm(B, 2):.3f}")
+print("forma de Schur T:\n", T)
+for t in [1, 2, 3, 5, 10, 30, 100]:
+    nt = np.linalg.norm(np.linalg.matrix_power(B, t), 2)
+    print(f"t = {t:>3}: ||B^t|| = {nt:.3e}; rho^t = {rho ** t:.3e}; "
+          f"||B^t||^(1/t) = {nt ** (1 / t):.4f}")
+```
+
+### Teorema espectral, Rayleigh e Sylvester
+
+```{python}
+rng = np.random.default_rng(42)
+M = rng.normal(size=(5, 5))
+S = M @ M.T + 0.5 * np.eye(5)
+lam, Q = np.linalg.eigh(S)
+print("Q'Q = I?", np.allclose(Q.T @ Q, np.eye(5)),
+      "| Q diag(lam) Q' = S?", np.allclose(Q @ np.diag(lam) @ Q.T, S))
+x = rng.normal(size=(5, 100_000))
+rq = np.einsum("ij,ij->j", x, S @ x) / np.einsum("ij,ij->j", x, x)
+print(f"quociente de Rayleigh em 100 mil direcoes: "
+      f"[{rq.min():.3f}, {rq.max():.3f}]")
+print(f"autovalores extremos: [{lam[0]:.3f}, {lam[-1]:.3f}]")
+menores = [np.linalg.det(S[:k, :k]) for k in range(1, 6)]
+print("menores lideres:", np.round(menores, 3))
+C = np.diag([0.0, -1.0])
+mc = [float(np.linalg.det(C[:k, :k])) for k in (1, 2)]
+print(f"diag(0, -1): menores lideres {mc}; "
+      f"autovalores {np.linalg.eigvalsh(C)}")
+```
+
+### Cholesky e a simulação de normais correlacionadas
+
+```{python}
+Sigma = np.array([[1.0, 0.6, 0.3],
+                  [0.6, 2.0, -0.4],
+                  [0.3, -0.4, 1.5]])
+L = np.linalg.cholesky(Sigma)
+print("L =\n", L)
+Z = rng.standard_normal(size=(3, 200_000))
+X = L @ Z
+print("covariancia amostral de LZ:\n", np.cov(X))
+print(f"log det: {np.linalg.slogdet(Sigma)[1]:.6f} = "
+      f"2 sum log l_ii = {2 * np.log(np.diag(L)).sum():.6f}")
+```
+
+### QR contra equações normais
+
+Uma regressão polinomial de grau alto tem colunas quase colineares. Resolvemos pelas equações normais e pela fatoração QR e comparamos com os coeficientes verdadeiros.
+
+```{python}
+u = np.linspace(0, 1, 200)
+Xp = np.vander(u, 11, increasing=True)
+beta = rng.normal(size=11)
+y = Xp @ beta
+b_ne = np.linalg.solve(Xp.T @ Xp, Xp.T @ y)
+Qx, Rx = np.linalg.qr(Xp)
+b_qr = linalg.solve_triangular(Rx, Qx.T @ y)
+print(f"condicao de X: {np.linalg.cond(Xp):.2e}; "
+      f"de X'X: {np.linalg.cond(Xp.T @ Xp):.2e}")
+print(f"erro relativo: equacoes normais "
+      f"{np.linalg.norm(b_ne - beta) / np.linalg.norm(beta):.1e}; "
+      f"QR {np.linalg.norm(b_qr - beta) / np.linalg.norm(beta):.1e}")
+```
+
+### SVD, aproximação de posto baixo e projeções
+
+Verificamos o teorema de Eckart–Young numa matriz aleatória, as propriedades da matriz de projeção e a regra de derivação de $\log\det$ por diferenças finitas.
+
+```{python}
+G = rng.normal(size=(40, 12)) @ np.diag(0.7 ** np.arange(12))
+Ug, sg, Vt = np.linalg.svd(G, full_matrices=False)
+for k in [1, 3, 6]:
+    Gk = Ug[:, :k] @ np.diag(sg[:k]) @ Vt[:k]
+    print(f"k = {k}: ||G - G_k||_2 = {np.linalg.norm(G - Gk, 2):.4f}; "
+          f"sigma_(k+1) = {sg[k]:.4f}")
+Xr = rng.normal(size=(50, 4))
+Pm = Xr @ np.linalg.solve(Xr.T @ Xr, Xr.T)
+print("P simetrica e idempotente?", np.allclose(Pm, Pm.T),
+      np.allclose(Pm @ Pm, Pm), f"| traco = {np.trace(Pm):.4f}")
+h = 1e-6
+grad = np.zeros_like(Sigma)
+for i in range(3):
+    for j in range(3):
+        E = np.zeros_like(Sigma)
+        E[i, j] = h
+        grad[i, j] = (np.linalg.slogdet(Sigma + E)[1]
+                      - np.linalg.slogdet(Sigma - E)[1]) / (2 * h)
+erro = np.max(np.abs(grad - np.linalg.inv(Sigma).T))
+print(f"d log det / dX contra inv(X)': erro maximo {erro:.1e}")
+```
+
+## Aplicação: componentes principais da inflação brasileira {#sec-mat-m02-aplicacao}
+
+O IPCA agrega nove grupos de preços, cujas variações mensais o IBGE divulga, com os respectivos pesos, na tabela 7060 do SIDRA (desde janeiro de 2020). Quanto da variação dos nove grupos é comum? Padronizamos as variações mensais de cada grupo (média zero, variância um), de modo que a matriz $\vb S$ de covariância das séries padronizadas é a **matriz de correlação**, e calculamos seus autovalores e autovetores — pela SVD da matriz de dados, como recomendam os métodos numéricos. Pela @prp-mat-m02-rayleigh (b), os $k$ primeiros autovetores geram o subespaço que captura a maior fração da variância total, e, pelo @thm-mat-m02-eckart-young, a reconstrução dos dados pelos $k$ primeiros componentes é a melhor aproximação de posto $k$. Reconstruímos as variações dos grupos com um e dois componentes, agregamos com os pesos do IPCA e comparamos a inflação acumulada em 12 meses com o índice cheio: os componentes comuns funcionam como uma medida de **núcleo**, que filtra choques específicos de cada grupo.
+
+```{python}
+import unicodedata
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+CAMINHO = ("t/7060/n1/all/v/63,66/p/all/c315/"
+           "7169,7170,7445,7486,7558,7625,7660,7712,7766,7786")
+NOMES = {"7170": "Alimentação e bebidas", "7445": "Habitação",
+         "7486": "Artigos de residência", "7558": "Vestuário",
+         "7625": "Transportes", "7660": "Saúde e cuidados pessoais",
+         "7712": "Despesas pessoais", "7766": "Educação",
+         "7786": "Comunicação"}
+try:
+    tab = dados.sidra(CAMINHO)
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    col_g = [c for c in tab if c.startswith("Geral, grupo")
+             and c.endswith("(Código)")][0]
+    tab["mes"] = pd.to_datetime(tab["Mês (Código)"], format="%Y%m")
+
+    def painel(v):
+        sel = tab[tab["Variável (Código)"] == v]
+        return sel.pivot(index="mes", columns=col_g, values="Valor")
+
+    var, peso = painel("63").dropna(), painel("66")
+    peso = peso.loc[var.index]
+    grupos = list(NOMES)
+    Y = var[grupos].to_numpy()
+    media, dp = Y.mean(axis=0), Y.std(axis=0)
+    Zp = (Y - media) / dp
+    Uz, sz, Vzt = np.linalg.svd(Zp, full_matrices=False)
+    autoval = sz ** 2 / len(Zp)
+    fracao = autoval / autoval.sum()
+    w = peso[grupos].to_numpy() / 100
+
+    def reconstroi(k):
+        Zk = Uz[:, :k] @ np.diag(sz[:k]) @ Vzt[:k]
+        return pd.Series(((media + dp * Zk) * w).sum(axis=1)
+                         / w.sum(axis=1), index=var.index)
+
+    def acum12(s):
+        return 100 * ((1 + s / 100).rolling(12).apply(np.prod) - 1)
+
+    cheio = acum12(var["7169"])
+    pc1, pc2 = acum12(reconstroi(1)), acum12(reconstroi(2))
+    carga = pd.Series(Vzt[0] * np.sign(Vzt[0].sum()),
+                      index=[NOMES[g] for g in grupos])
+    print(f"periodo: {var.index[0]:%m/%Y} a {var.index[-1]:%m/%Y} "
+          f"({len(var)} meses)")
+    print("fracao da variancia por componente (%):")
+    print("  ", np.round(100 * fracao, 1))
+    print("cargas do 1o componente:")
+    for nome, c in carga.sort_values(ascending=False).items():
+        ascii_ = unicodedata.normalize("NFKD", nome).encode(
+            "ascii", "ignore").decode()
+        print(f"  {ascii_:<26} {c:+.3f}")
+```
+
+```{python}
+if disponivel:
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4),
+                            gridspec_kw={"width_ratios": [1, 1.6]})
+    axs[0].bar(np.arange(1, 10), 100 * fracao,
+               color=graficos.PALETA["azul"])
+    axs[0].plot(np.arange(1, 10), 100 * np.cumsum(fracao), "o-",
+                color=graficos.PALETA["vinho"], ms=4, label="acumulada")
+    axs[0].set_xlabel("componente")
+    axs[0].set_ylabel("% da variância")
+    axs[0].legend(frameon=False)
+    axs[1].plot(cheio, color=graficos.PALETA["cinza"], lw=2,
+                label="IPCA cheio")
+    axs[1].plot(pc1, color=graficos.PALETA["azul"],
+                label="1 componente")
+    axs[1].plot(pc2, color=graficos.PALETA["vinho"], ls="--",
+                label="2 componentes")
+    axs[1].set_ylabel("acumulado em 12 meses (%)")
+    axs[1].legend(frameon=False)
+    graficos.fonte(axs[0], "IBGE, SIDRA, tabela 7060. "
+                   "Elaboração própria.")
+    fig.tight_layout()
+    plt.show()
+
+    br = lambda v, c=1: f"{v:.{c}f}".replace(".", ",")
+    dif = (cheio - pc1).dropna()
+    maior = carga.idxmax()
+    menor = carga.abs().idxmin()
+    f1, f2 = br(100 * fracao[0]), br(100 * fracao[:2].sum())
+    resumo = (f"O primeiro componente explica {f1}% da variância "
+              f"das nove séries padronizadas, e os dois primeiros, "
+              f"{f2}%. Todas as cargas do primeiro componente "
+              + ("têm o mesmo sinal, como num fator comum de inflação; "
+                 if (carga > 0).all() else "não têm o mesmo sinal; ")
+              + f"a maior é a do grupo {maior}, e a de menor módulo, a "
+              f"do grupo {menor}. A diferença entre o IPCA "
+              f"acumulado em 12 "
+              f"meses e a reconstrução por um componente tem "
+              f"desvio-padrão de "
+              f"{br(dif.std(), 2)} ponto percentual"
+              + ("s" if dif.std() >= 2 else "")
+              + f" e chega a {br(dif.abs().max(), 2)} "
+              + ("pontos percentuais" if dif.abs().max() >= 2
+                 else "ponto percentual")
+              + " no mês de maior distância.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+Três ressalvas. A amostra é curta e inclui choques muito particulares — a pandemia, a desoneração de combustíveis e energia em 2022 —, que pesam na estimativa da matriz de correlação; com poucos meses e nove séries, os autovetores são estimados com bastante imprecisão. O grupo Educação tem uma sazonalidade forte (os reajustes de mensalidades se concentram em fevereiro), que não é comum aos demais e aparece num componente próprio; uma análise cuidadosa dessazonalizaria as séries antes. E a padronização dá a todos os grupos a mesma importância na definição dos componentes, enquanto o IPCA os pondera pelos pesos de consumo. Os núcleos por componentes principais usados na prática por bancos centrais trabalham com centenas de subitens e janelas móveis; a ideia matemática é a mesma (@stock2002; @sec-ecm-d08).
+
+## Exercícios resolvidos {#sec-mat-m02-exercicios}
+
+::: {#exr-mat-m02-triangular}
+(a) Mostre que os autovalores de uma matriz triangular são as entradas da diagonal. (b) Se $\vb A\vb v = \lambda\vb v$, mostre que $\vb v$ é autovetor de $\vb A^k$, de $\vb A + c\Id$ e, se $\vb A$ é invertível, de $\vb A\inv$, e encontre os autovalores. (c) Mostre que $\vb A$ e $\vb A\T$ têm os mesmos autovalores, mas não necessariamente os mesmos autovetores.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), $\lambda\Id - \vb T$ é triangular, e seu determinante é o produto da diagonal, $\prod_i(\lambda - t_{ii})$. Para (b), $\vb A^k\vb v = \lambda^k\vb v$ por indução; $(\vb A + c\Id)\vb v = (\lambda + c)\vb v$; e, se $\vb A$ é invertível, $\lambda \neq 0$ (senão $\vb v$ estaria no núcleo) e $\vb A\inv\vb v = \lambda^{-1}\vb v$, aplicando $\vb A\inv$ a $\vb A\vb v = \lambda\vb v$. Para (c), $\det(\lambda\Id - \vb A\T) = \det((\lambda\Id - \vb A)\T) = \det(\lambda\Id - \vb A)$. Mas $\vb A = \begin{pmatrix}1 & 1 \\ 0 & 2\end{pmatrix}$ tem autovetor $(1, 0)$ para $\lambda = 1$, enquanto $\vb A\T$ tem $(1, -1)$. Para matrizes estocásticas, essa é a diferença entre o autovetor à direita $\mathbf 1$ e o autovetor à esquerda $\vb\pi$.
+:::
+
+::: {#exr-mat-m02-jordan}
+Seja $\vb A = \begin{pmatrix}\lambda & 1 \\ 0 & \lambda\end{pmatrix}$, $\lambda \neq 0$. (a) Mostre que $\vb A$ não é diagonalizável. (b) Calcule $\vb A^t$. (c) Mostre que a equação $y_{t+2} = 2\lambda y_{t+1} - \lambda^2y_t$ tem soluções $y_t = (c_1 + c_2t)\lambda^t$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), o único autovalor é $\lambda$, com multiplicidade algébrica 2, e $\vb A - \lambda\Id = \vb N = \begin{pmatrix}0 & 1 \\ 0 & 0\end{pmatrix}$ tem núcleo de dimensão 1: as multiplicidades diferem (@thm-mat-m02-diagonalizacao). Para (b), $\vb N^2 = \vb 0$ e $\vb N$ comuta com $\lambda\Id$, de modo que $\vb A^t = (\lambda\Id + \vb N)^t = \lambda^t\Id + t\lambda^{t-1}\vb N = \begin{pmatrix}\lambda^t & t\lambda^{t-1} \\ 0 & \lambda^t\end{pmatrix}$. Para (c), o polinômio característico da equação é $z^2 - 2\lambda z + \lambda^2 = (z - \lambda)^2$; em forma de sistema, $(y_{t+1}, y_t)$ evolui por uma matriz companheira com autovalor duplo $\lambda$, que não é diagonalizável (senão seria $\lambda\Id$), logo é semelhante a $\vb A$, e as coordenadas de $\vb A^t$ são combinações de $\lambda^t$ e $t\lambda^t$. Diretamente: $y_t = t\lambda^t$ satisfaz $2\lambda(t + 1)\lambda^{t+1} - \lambda^2t\lambda^t = (t + 2)\lambda^{t+2}$. É o caso de raízes repetidas do @thm-mat-g08-segunda.
+:::
+
+::: {#exr-mat-m02-reversivel}
+Seja $\vb P$ uma matriz estocástica e $\vb\pi > \vb 0$ com $\pi_ip_{ij} = \pi_jp_{ji}$ para todos $i, j$ (cadeia reversível). Seja $\vb D = \diag(\vb\pi)$. Mostre que $\vb S = \vb D^{1/2}\vb P\vb D^{-1/2}$ é simétrica e conclua que $\vb P$ é diagonalizável com autovalores reais em $[-1, 1]$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$s_{ij} = \sqrt{\pi_i}p_{ij}/\sqrt{\pi_j} = \pi_ip_{ij}/\sqrt{\pi_i\pi_j}$, simétrico em $(i, j)$ pela reversibilidade. Pelo @thm-mat-m02-espectral, $\vb S = \vb Q\vb\Lambda\vb Q\T$ com $\vb\Lambda$ real; então $\vb P = \vb D^{-1/2}\vb S\vb D^{1/2} = (\vb D^{-1/2}\vb Q)\vb\Lambda(\vb D^{-1/2}\vb Q)\inv$ é diagonalizável, com os mesmos autovalores reais, e eles estão em $[-1, 1]$ pela @prp-mat-m02-estocastica. Os autovetores de $\vb P$ são ortogonais no produto interno $\inner fg_\pi = \sum_i\pi_if_ig_i$, como afirmado no @sec-est-d01.
+:::
+
+::: {#exr-mat-m02-sylvester}
+Para que valores de $a$ a matriz $\vb A = \begin{pmatrix}1 & a & 0 \\ a & 1 & a \\ 0 & a & 1\end{pmatrix}$ é positiva definida? E positiva semidefinida?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Os menores líderes são $D_1 = 1$, $D_2 = 1 - a^2$ e $D_3 = 1 - 2a^2$ (expandindo pela primeira linha: $1\cdot(1 - a^2) - a\cdot a = 1 - 2a^2$). Pelo @thm-mat-m02-sylvester, $\vb A$ é positiva definida se, e somente se, $\abs a < 1/\sqrt2$. Os autovalores são $1$ e $1 \pm a\sqrt2$ (o vetor $(1, 0, -1)$ é autovetor de 1, e $(1, \pm\sqrt2, 1)$ de $1 \pm a\sqrt2$), de modo que $\vb A$ é semidefinida se, e somente se, $\abs a \leq 1/\sqrt2$. Para $\abs a = 1/\sqrt2$, um autovalor é nulo, e os menores principais são todos não negativos, de acordo com a @prp-mat-m02-semidefinida.
+:::
+
+::: {#exr-mat-m02-cholesky}
+(a) Calcule a decomposição de Cholesky de $\begin{pmatrix}4 & 2 \\ 2 & 5\end{pmatrix}$. (b) Mostre que, se $Z_1, Z_2$ são normais padrão independentes, $X_1 = Z_1$ e $X_2 = \rho Z_1 + \sqrt{1 - \rho^2}Z_2$ têm correlação $\rho$, e identifique a decomposição de Cholesky envolvida.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), $\ell_{11} = \sqrt4 = 2$, $\ell_{21} = 2/2 = 1$ e $\ell_{22} = \sqrt{5 - 1} = 2$: $\vb L = \begin{pmatrix}2 & 0 \\ 1 & 2\end{pmatrix}$, e $\vb L\vb L\T = \begin{pmatrix}4 & 2 \\ 2 & 5\end{pmatrix}$. Para (b), $\Var(X_2) = \rho^2 + 1 - \rho^2 = 1$ e $\Cov(X_1, X_2) = \rho$. Em forma matricial, $\vb X = \vb L\vb Z$ com $\vb L = \begin{pmatrix}1 & 0 \\ \rho & \sqrt{1 - \rho^2}\end{pmatrix}$, o fator de Cholesky da matriz de correlação $\begin{pmatrix}1 & \rho \\ \rho & 1\end{pmatrix}$ — é o que o interativo de componentes principais usa para gerar a nuvem de pontos.
+:::
+
+::: {#exr-mat-m02-carteira}
+Uma carteira de $n$ ativos com retornos de covariância $\vb\Sigma$ (positiva definida) tem pesos $\vb w$, com $\mathbf 1\T\vb w = 1$. Encontre a carteira de variância mínima.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Minimizamos $\vb w\T\vb\Sigma\vb w$ sujeito a $\mathbf 1\T\vb w = 1$. O lagrangiano $\vb w\T\vb\Sigma\vb w - \mu(\mathbf 1\T\vb w - 1)$ tem gradiente $2\vb\Sigma\vb w - \mu\mathbf 1$ (@prp-mat-m02-derivadas); a condição de primeira ordem dá $\vb w = (\mu/2)\vb\Sigma\inv\mathbf 1$, e a restrição fixa $\mu/2 = 1/(\mathbf 1\T\vb\Sigma\inv\mathbf 1)$. Logo
+$$
+\vb w^* = \frac{\vb\Sigma\inv\mathbf 1}{\mathbf 1\T\vb\Sigma\inv\mathbf 1}, \qquad \vb w^{*\top}\vb\Sigma\vb w^* = \frac{1}{\mathbf 1\T\vb\Sigma\inv\mathbf 1} .
+$$
+É um mínimo global porque o objetivo é estritamente convexo ($\vb\Sigma$ é positiva definida) e a restrição é linear (@sec-mat-m09). $\vb\Sigma\inv$ existe e é positiva definida pelo @thm-mat-m02-definida, de modo que $\mathbf 1\T\vb\Sigma\inv\mathbf 1 > 0$. A fronteira eficiente completa está no @sec-fin-m01.
+:::
+
+::: {#exr-mat-m02-traco}
+No modelo $\vb y = \vb X\vb\beta + \vb\varepsilon$, com $\vb X$ fixa de posto $k$, $\E\vb\varepsilon = \vb 0$ e $\Var(\vb\varepsilon) = \sigma^2\Id_n$, seja $\vb e = \vb M\vb y$ o vetor de resíduos de mínimos quadrados, com $\vb M = \Id - \vb X(\vb X\T\vb X)\inv\vb X\T$. Mostre que $\E(\vb e\T\vb e) = \sigma^2(n - k)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Como $\vb M\vb X = \vb 0$, $\vb e = \vb M\vb\varepsilon$. Pelo @thm-mat-m02-projecao, $\vb M$ é simétrica e idempotente, logo $\vb e\T\vb e = \vb\varepsilon\T\vb M\vb\varepsilon$. Um escalar é igual ao seu traço, e $\tr(\vb A\vb B) = \tr(\vb B\vb A)$; então $\E(\vb\varepsilon\T\vb M\vb\varepsilon) = \E\tr(\vb M\vb\varepsilon\vb\varepsilon\T) = \tr(\vb M\E[\vb\varepsilon\vb\varepsilon\T]) = \sigma^2\tr\vb M$. Pelo item (c) do teorema, $\tr\vb M = n - \tr\vb P = n - \posto\vb X = n - k$. Por isso $s^2 = \vb e\T\vb e/(n - k)$ é não viesado.
+:::
+
+::: {#exr-mat-m02-mle}
+Sejam $\vb x_1, \dots, \vb x_T$ independentes, $\Normal(\vb 0, \vb\Sigma)$ em $\R^n$, com $T \geq n$ e $\vb S = \frac1T\sum_t\vb x_t\vb x_t\T$ invertível. Mostre que o estimador de máxima verossimilhança de $\vb\Sigma$ é $\vb S$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+A log-verossimilhança é, a menos de constantes, $\ell(\vb\Sigma) = -\frac T2\log\det\vb\Sigma - \frac12\sum_t\vb x_t\T\vb\Sigma\inv\vb x_t = -\frac T2\big[\log\det\vb\Sigma + \tr(\vb\Sigma\inv\vb S)\big]$. É mais simples parametrizar por $\vb K = \vb\Sigma\inv$: $\ell = \frac T2[\log\det\vb K - \tr(\vb K\vb S)]$. Pela @prp-mat-m02-derivadas (c) e (d), $\partial\ell/\partial\vb K = \frac T2[\vb K^{-\top} - \vb S\T] = \frac T2[\vb\Sigma - \vb S]$ (as matrizes são simétricas), que se anula em $\vb\Sigma = \vb S$. Para ver que é o máximo, com $\vb S^{1/2}$ a raiz simétrica e $\vb B = \vb S^{1/2}\vb K\vb S^{1/2}$ de autovalores $\mu_i > 0$, $\log\det\vb K - \tr(\vb K\vb S) = \sum_i(\log\mu_i - \mu_i) - \log\det\vb S$, e cada parcela $\log\mu - \mu$ é máxima em $\mu = 1$, isto é, em $\vb B = \Id$, $\vb K = \vb S\inv$.
+:::
+
+::: {#exr-mat-m02-leontief}
+Seja $\vb A \geq \vb 0$ uma matriz de insumo-produto. (a) Mostre que, se $\rho(\vb A) < 1$, então $(\Id - \vb A)\inv \geq \vb 0$ e a produção $\vb x = (\Id - \vb A)\inv\vb d$ é não negativa para toda demanda final $\vb d \geq \vb 0$. (b) Mostre que $\rho(\vb A) \leq \min\{\norm{\vb A}_1, \norm{\vb A}_\infty\}$ e dê um exemplo em que $\rho(\vb A) < 1$ embora uma coluna some mais que 1.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), pelo @cor-mat-m02-neumann, $(\Id - \vb A)\inv = \sum_k\vb A^k$, uma soma de matrizes não negativas. Para (b), $\norm\cdot_1$ e $\norm\cdot_\infty$ são normas de operador (maior soma absoluta de coluna e de linha), e o @thm-mat-m02-raio (a) dá $\rho \leq \norm{\vb A}$ para ambas. Exemplo: $\vb A = \begin{pmatrix}0 & 1{,}2 \\ 0{,}5 & 0\end{pmatrix}$ tem a segunda coluna somando 1,2, mas $\rho(\vb A) = \sqrt{0{,}6} \approx 0{,}77 < 1$: o setor 2 usa mais de um real de insumos do setor 1 por real produzido, mas o sistema como um todo é produtivo, porque o setor 1 usa pouco do setor 2. A condição do @thm-mat-g05-leontief é suficiente, não necessária; a necessária e suficiente é $\rho(\vb A) < 1$, que, para matrizes não negativas, equivale às condições de Hawkins–Simon.
+:::
+
+## Flashcards {#sec-mat-m02-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## Como traço e determinante se relacionam com os autovalores?
+$\tr\vb A = \sum_i\lambda_i$ e $\det\vb A = \prod_i\lambda_i$ (com multiplicidade algébrica), pelos coeficientes do polinômio característico.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando uma matriz é diagonalizável?
+Quando tem $n$ autovetores linearmente independentes; equivalentemente, quando as multiplicidades geométrica e algébrica coincidem para todo autovalor. Autovalores distintos bastam.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz a triangularização de Schur?
+Toda matriz é unitariamente semelhante a uma triangular superior, $\vb A = \vb U\vb T\vb U^{\mathsf H}$, com os autovalores na diagonal; real ortogonal se os autovalores são reais.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Cayley–Hamilton?
+$p_{\vb A}(\vb A) = \vb 0$. Para $n = 2$: $\vb A^2 = (\tr\vb A)\vb A - (\det\vb A)\Id$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando $\vb A^t \to \vb 0$? O que é a fórmula de Gelfand?
+Se, e somente se, $\rho(\vb A) < 1$. Gelfand: $\norm{\vb A^t}^{1/t} \to \rho(\vb A)$ em qualquer norma. A curto prazo pode haver crescimento transitório (matrizes não normais).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando $\sum_k\vb A^k$ converge?
+Se, e somente se, $\rho(\vb A) < 1$; a soma é $(\Id - \vb A)\inv$. Generaliza a inversa de Leontief.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema espectral?
+Matriz real simétrica: autovalores reais, autovetores ortogonais, $\vb A = \vb Q\vb\Lambda\vb Q\T = \sum_i\lambda_i\vb q_i\vb q_i\T$ com $\vb Q$ ortogonal.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o quociente de Rayleigh? E o teorema de Ky Fan?
+$\lambda_{\min}\norm{\vb x}^2 \leq \vb x\T\vb A\vb x \leq \lambda_{\max}\norm{\vb x}^2$. Ky Fan: $\max\tr(\vb V\T\vb A\vb V) = \lambda_1 + \cdots + \lambda_k$ sobre $\vb V$ com $k$ colunas ortonormais — base dos componentes principais.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como reconhecer uma matriz positiva definida?
+Autovalores positivos; ou menores principais líderes positivos (Sylvester). Negativa definida: $(-1)^kD_k > 0$. Semidefinida: **todos** os menores principais $\geq 0$, não só os líderes.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é a decomposição de Cholesky e para que serve?
+$\vb A = \vb L\vb L\T$, $\vb L$ triangular inferior com diagonal positiva, única para $\vb A$ positiva definida. Usos: sistemas lineares, $\log\det$, simular $\Normal(\vb\mu, \vb\Sigma)$ como $\vb\mu + \vb L\vb Z$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é a decomposição QR e por que se usa em regressões?
+$\vb X = \vb Q\vb R$ (Gram–Schmidt): colunas ortonormais vezes triangular superior. Resolve mínimos quadrados por $\vb R\vb\beta = \vb Q\T\vb y$ sem formar $\vb X\T\vb X$, que eleva ao quadrado o número de condição.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é a SVD e o que ela diz sobre normas?
+$\vb A = \vb U\vb\Sigma\vb V\T$, com $\sigma_i^2$ autovalores de $\vb A\T\vb A$. $\norm{\vb A}_2 = \sigma_1$, $\norm{\vb A}_F^2 = \sum\sigma_i^2$. Eckart–Young: truncar em $k$ termos é a melhor aproximação de posto $k$, com erro $\sigma_{k+1}$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como reconhecer uma matriz de projeção ortogonal?
+$\vb P = \vb P\T = \vb P^2$. Autovalores 0 ou 1, $\tr\vb P = \posto\vb P$. Sobre o espaço coluna de $\vb X$: $\vb P = \vb X(\vb X\T\vb X)\inv\vb X\T$; $\vb M = \Id - \vb P$, $\tr\vb M = n - k$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as regras básicas do cálculo matricial?
+$\nabla(\vb a\T\vb x) = \vb a$; $\nabla(\vb x\T\vb A\vb x) = (\vb A + \vb A\T)\vb x$; $\partial\tr(\vb A\vb X)/\partial\vb X = \vb A\T$; $\partial\log\det\vb X/\partial\vb X = \vb X^{-\top}$; $\dd(\vb X\inv) = -\vb X\inv(\dd\vb X)\vb X\inv$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que se sabe sobre o espectro de matrizes estocásticas e positivas?
+Estocástica: 1 é autovalor e $\abs\lambda \leq 1$. Perron–Frobenius: matriz positiva tem $\rho(\vb A)$ como autovalor simples com autovetor positivo, e os demais têm módulo menor.
+:::
+
+## Ficha-resumo {#sec-mat-m02-ficha}
+
+::: {.ficha-resumo}
+**Autovalores.** $\vb A\vb v = \lambda\vb v$, raízes de $\det(\lambda\Id - \vb A)$; $\tr = \sum\lambda_i$, $\det = \prod\lambda_i$; semelhança preserva espectro; reais têm pares conjugados. Autovalores distintos $\Rightarrow$ autovetores LI.
+
+**Diagonalização.** $\vb A = \vb P\vb\Lambda\vb P\inv \iff n$ autovetores LI $\iff$ mult. geométrica = algébrica. $\vb A^t = \vb P\vb\Lambda^t\vb P\inv$. Contraexemplo: $\begin{pmatrix}0 & 1 \\ 0 & 0\end{pmatrix}$.
+
+**Schur e potências.** $\vb A = \vb U\vb T\vb U^{\mathsf H}$ sempre. Cayley–Hamilton $p_{\vb A}(\vb A) = \vb 0$. $\rho \leq \norm{\vb A}$; existe norma com $\norm{\vb A} \leq \rho + \varepsilon$; $\vb A^t \to \vb 0 \iff \rho < 1$; Gelfand $\norm{\vb A^t}^{1/t} \to \rho$; Neumann $\sum\vb A^k = (\Id - \vb A)\inv \iff \rho < 1$. Jordan: termos $t^j\lambda^t$.
+
+**Espectral.** Simétrica: $\vb A = \vb Q\vb\Lambda\vb Q\T$, autovalores reais. Rayleigh: $\lambda_{\min} \leq \vb x\T\vb A\vb x/\norm{\vb x}^2 \leq \lambda_{\max}$; Ky Fan: $\max\tr(\vb V\T\vb A\vb V) = \sum_{i \leq k}\lambda_i$.
+
+**Definição.** PD $\iff \lambda_i > 0 \iff D_k > 0$ (Sylvester); ND $\iff (-1)^kD_k > 0$. PSD $\iff \lambda_i \geq 0 \iff \vb A = \vb B\T\vb B \iff$ todos os menores principais $\geq 0$.
+
+**Decomposições.** Cholesky $\vb A = \vb L\vb L\T$ (PD; simulação, $\log\det$). QR $\vb X = \vb Q\vb R$ (Gram–Schmidt; regressões estáveis). SVD $\vb A = \vb U\vb\Sigma\vb V\T$: $\norm{\vb A}_2 = \sigma_1$; Eckart–Young $\min_{\posto\vb B \leq k}\norm{\vb A - \vb B}_2 = \sigma_{k+1}$; pseudoinversa.
+
+**Projeções.** $\vb P = \vb X(\vb X\T\vb X)\inv\vb X\T$; projeção ortogonal $\iff \vb P = \vb P\T = \vb P^2$; autovalores 0/1; $\tr\vb P = \posto\vb P$; $\E\vb e\T\vb e = \sigma^2(n - k)$.
+
+**Cálculo matricial.** $\nabla\vb a\T\vb x = \vb a$; $\nabla\vb x\T\vb A\vb x = (\vb A + \vb A\T)\vb x$; $\partial\tr(\vb A\vb X) = \vb A\T$; $\partial\log\det\vb X = \vb X^{-\top}$; $\dd\vb X\inv = -\vb X\inv\dd\vb X\,\vb X\inv$.
+
+**Não negativas.** Estocástica: $\rho = 1$, $\abs\lambda \leq 1$. Perron–Frobenius: autovalor dominante simples com autovetor positivo.
+:::
+
+## Notas bibliográficas {#sec-mat-m02-notas}
+
+@strang2016 é a introdução mais clara à álgebra linear aplicada, com ênfase geométrica e nas decomposições; @delafuente2000 cobre o material com aplicações à economia (estabilidade de sistemas, formas quadráticas, insumo-produto). @horn2013 é a referência avançada para tudo o que este capítulo admitiu — a forma de Jordan, matrizes normais, Perron–Frobenius e as desigualdades de autovalores. @golub2013 e @trefethen1997 tratam a álgebra linear numérica: a estabilidade de Schur, QR por Householder, o cálculo da SVD, números de condição. @magnus2019 é a referência para o cálculo matricial em estatística e econometria. O uso de componentes principais para extrair fatores de muitas séries macroeconômicas segue @stock2002.

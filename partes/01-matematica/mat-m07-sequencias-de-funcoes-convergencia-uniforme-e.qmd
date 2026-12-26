@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M07`
+[Mestrado]{.nivel .nivel-M} · [rascunho]{.status} · `MAT-M07`
 
 **Pré-requisitos:** @sec-mat-m10 (*Espaços normados e com produto interno*); @sec-mat-g04 (*Integração e aplicações*)
 
@@ -10,15 +10,738 @@
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mat-m07-motivacao}
 
-1. Convergência pontual e uniforme
-2. Continuidade, integração e derivação no limite
-3. Séries de funções, teste M de Weierstrass e séries de potências
-4. O espaço das funções contínuas limitadas com a norma do supremo e sua completude
-5. Teorema de Dini
-6. Equicontinuidade e o teorema de Arzelà–Ascoli
-7. Teorema de aproximação de Weierstrass
-8. Aplicação: o operador de Bellman como contração em funções limitadas
+Muitos objetos da economia são funções obtidas como limites de outras funções. A função valor de um problema de programação dinâmica é o limite da sequência $v_{n+1} = Tv_n$ gerada pelo operador de Bellman; a política ótima é o limite das políticas associadas. Os métodos numéricos aproximam funções desconhecidas — uma função consumo, uma função preço — por polinômios ou splines. E teoremas de existência em espaços de dimensão infinita, como os de equilíbrios com infinitos períodos, dependem de um critério de compacidade para famílias de funções.
+
+Em todos esses casos, a pergunta central é **em que sentido** as funções convergem e **quais propriedades** passam ao limite. A convergência ponto a ponto é fraca demais: o limite de funções contínuas pode ser descontínuo, e integrais e derivadas não comutam com o limite. A convergência **uniforme** — a convergência na métrica do supremo do @sec-mat-m01 — preserva a continuidade e as integrais, e dá ao espaço das funções contínuas limitadas a completude de que a programação dinâmica precisa.
+
+O capítulo desenvolve:
+
+1. convergência pontual e uniforme, com os contraexemplos que motivam a distinção;
+2. continuidade, integração e derivação no limite;
+3. séries de funções, o teste M de Weierstrass e as séries de potências;
+4. o espaço $C_b(S)$ e o teorema do ponto fixo de Banach;
+5. o teorema de Dini;
+6. equicontinuidade e o teorema de Arzelà–Ascoli;
+7. o teorema de aproximação de Weierstrass;
+8. o operador de Bellman como contração (condições de Blackwell).
+
+## Convergência pontual e uniforme {#sec-mat-m07-uniforme}
+
+Ao longo do capítulo, $S$ é um espaço métrico (frequentemente um intervalo $[a, b]$ ou um compacto de $\R^n$) e as funções são reais.
+
+::: {#def-mat-m07-convergencia}
+## Convergência pontual e uniforme
+Sejam $f_n, f: S \to \R$. A sequência $(f_n)$ **converge pontualmente** para $f$ se $f_n(x) \to f(x)$ para cada $x \in S$. Ela **converge uniformemente** se
+$$
+\norm{f_n - f}_\infty \defeq \sup_{x \in S}\abs{f_n(x) - f(x)} \to 0 .
+$$
 :::
+
+Na convergência pontual, o índice $N$ a partir do qual $\abs{f_n(x) - f(x)} < \varepsilon$ pode depender de $x$; na uniforme, um único $N$ serve para todo $x$. Geometricamente, a partir de $N$ o gráfico de $f_n$ fica inteiro dentro de uma faixa de largura $2\varepsilon$ em torno do gráfico de $f$. Para funções limitadas, a convergência uniforme é exatamente a convergência na métrica do supremo do espaço $B(S)$ (@sec-mat-m01), que é completo (@thm-mat-m01-completos). Daí vem o critério de Cauchy: $(f_n)$ converge uniformemente se, e somente se, para todo $\varepsilon > 0$ existe $N$ com $\norm{f_n - f_m}_\infty < \varepsilon$ para $n, m \geq N$.
+
+::: {#exm-mat-m07-contraexemplos}
+## Três contraexemplos
+(a) **O limite pode ser descontínuo.** Em $[0, 1]$, $f_n(x) = x^n$ converge pontualmente para $f(x) = 0$ se $x < 1$ e $f(1) = 1$. A convergência não é uniforme: $\norm{f_n - f}_\infty \geq \sup_{x<1}x^n = 1$. Em $[0, a]$ com $a < 1$, é uniforme, pois $\norm{f_n}_\infty = a^n \to 0$.
+
+(b) **A integral pode não passar ao limite.** Em $[0, 1]$, $f_n(x) = n^2xe^{-nx}$ converge pontualmente para zero (para $x > 0$, a exponencial domina), mas $\int_0^1f_n \to 1$ (@exr-mat-m07-integral). A massa se concentra num pico cada vez mais alto e estreito perto da origem.
+
+(c) **A derivada pode não passar ao limite.** $f_n(x) = \operatorname{sen}(nx)/\sqrt n$ converge uniformemente para zero em $\R$, mas $f_n'(x) = \sqrt n\cos(nx)$ não converge em nenhum ponto em que $\cos(nx)$ não tenda a zero — por exemplo, em $x = 0$, onde $f_n'(0) = \sqrt n \to \infty$.
+:::
+
+## Continuidade, integração e derivação no limite {#sec-mat-m07-limites}
+
+::: {#thm-mat-m07-continuidade}
+## O limite uniforme de funções contínuas é contínuo
+Se $f_n: S \to \R$ são contínuas em $x_0$ e $f_n \to f$ uniformemente, então $f$ é contínua em $x_0$.
+:::
+
+::: {.proof}
+Dado $\varepsilon > 0$, tome $n$ com $\norm{f_n - f}_\infty < \varepsilon/3$ e, pela continuidade de $f_n$, $\delta > 0$ com $\abs{f_n(x) - f_n(x_0)} < \varepsilon/3$ se $d(x, x_0) < \delta$. Então, para esses $x$,
+$$
+\abs{f(x) - f(x_0)} \leq \abs{f(x) - f_n(x)} + \abs{f_n(x) - f_n(x_0)} + \abs{f_n(x_0) - f(x_0)} < \varepsilon .
+$$
+:::
+
+O argumento "$\varepsilon/3$" troca a ordem de dois limites, $\lim_{x \to x_0}\lim_nf_n(x) = \lim_n\lim_{x \to x_0}f_n(x)$, e a uniformidade é o que permite a troca. No @exm-mat-m07-contraexemplos (a), os dois limites iterados em $x_0 = 1$ dão 0 e 1.
+
+::: {#thm-mat-m07-integral}
+## Integração no limite
+Se $f_n: [a, b] \to \R$ são integráveis (no sentido de Riemann) e $f_n \to f$ uniformemente, então $f$ é integrável e $\int_a^bf_n \to \int_a^bf$.
+:::
+
+::: {.proof}
+Seja $\varepsilon_n = \norm{f_n - f}_\infty$. Para qualquer partição $P$, as somas superiores e inferiores (@def-mat-g04-darboux) satisfazem $U(f, P) \leq U(f_n, P) + \varepsilon_n(b - a)$ e $L(f, P) \geq L(f_n, P) - \varepsilon_n(b - a)$, porque $f_n - \varepsilon_n \leq f \leq f_n + \varepsilon_n$. Logo $U(f, P) - L(f, P) \leq U(f_n, P) - L(f_n, P) + 2\varepsilon_n(b - a)$. Dado $\varepsilon$, escolha $n$ com $2\varepsilon_n(b - a) < \varepsilon/2$ e $P$ com $U(f_n, P) - L(f_n, P) < \varepsilon/2$; pelo @thm-mat-g04-criterio, $f$ é integrável. Por fim, $\abs{\int f_n - \int f} \leq \int\abs{f_n - f} \leq \varepsilon_n(b - a) \to 0$.
+:::
+
+::: {#thm-mat-m07-derivada}
+## Derivação no limite
+Sejam $f_n: [a, b] \to \R$ de classe $C^1$ tais que $f_n' \to g$ uniformemente e $f_n(x_0)$ converge para algum $x_0 \in [a, b]$. Então $f_n$ converge uniformemente para uma função $f$ de classe $C^1$, e $f' = g$.
+:::
+
+::: {.proof}
+Pelo teorema fundamental do cálculo (@thm-mat-g04-tfc2), $f_n(x) = f_n(x_0) + \int_{x_0}^xf_n'(t)\,\dd t$. Seja $c = \lim f_n(x_0)$ e $f(x) = c + \int_{x_0}^xg(t)\,\dd t$; $g$ é contínua pelo @thm-mat-m07-continuidade. Então
+$$
+\abs{f_n(x) - f(x)} \leq \abs{f_n(x_0) - c} + \abs{x - x_0}\norm{f_n' - g}_\infty \leq \abs{f_n(x_0) - c} + (b - a)\norm{f_n' - g}_\infty \to 0,
+$$
+uniformemente em $x$. Pelo teorema fundamental do cálculo (@thm-mat-g04-tfc1), $f' = g$.
+:::
+
+O teorema vale sem a hipótese $C^1$ — basta que as $f_n$ sejam deriváveis —, com uma prova pelo teorema do valor médio (@rudin1976); a versão acima cobre os usos deste livro. O ponto é que a hipótese recai sobre as **derivadas**: a convergência uniforme das próprias funções não basta, como mostra o @exm-mat-m07-contraexemplos (c).
+
+## Séries de funções e séries de potências {#sec-mat-m07-series}
+
+Uma série $\sum_kg_k(x)$ converge uniformemente se a sequência de somas parciais $s_n = \sum_{k \leq n}g_k$ converge uniformemente. Os três teoremas anteriores se aplicam às somas parciais: uma série uniformemente convergente de funções contínuas tem soma contínua e pode ser integrada termo a termo.
+
+::: {#thm-mat-m07-teste-m}
+## Teste M de Weierstrass
+Se $\abs{g_k(x)} \leq M_k$ para todo $x \in S$ e $\sum_kM_k < \infty$, então $\sum_kg_k$ converge uniformemente (e absolutamente) em $S$.
+:::
+
+::: {.proof}
+Para $m > n$, $\abs{s_m(x) - s_n(x)} \leq \sum_{k=n+1}^mM_k$ para todo $x$, e o lado direito tende a zero quando $n \to \infty$, porque a série $\sum M_k$ converge. Pelo critério de Cauchy uniforme, $(s_n)$ converge uniformemente.
+:::
+
+::: {#thm-mat-m07-potencias}
+## Séries de potências
+Seja $\sum_ka_kx^k$ uma série de potências com raio de convergência $R > 0$ (@thm-mat-g02-raio). Então:
+
+(a) a série converge uniformemente em $[-r, r]$ para todo $r < R$, e sua soma $f$ é contínua em $(-R, R)$;
+(b) a série derivada $\sum_kka_kx^{k-1}$ tem o mesmo raio $R$, $f$ é derivável em $(-R, R)$ e $f'(x) = \sum_kka_kx^{k-1}$; em particular, $f$ é de classe $C^\infty$;
+(c) $\int_0^xf(t)\,\dd t = \sum_ka_kx^{k+1}/(k + 1)$ para $\abs x < R$.
+:::
+
+::: {.proof}
+Para (a), tome $r < s < R$. Pela definição do raio (@def-mat-g02-potencias), existe $C$ com $\abs{a_k}s^k \leq C$ para todo $k$, e $\abs{a_kx^k} \leq \abs{a_k}r^k \leq C(r/s)^k$ em $[-r, r]$; o @thm-mat-m07-teste-m dá a convergência uniforme, e o @thm-mat-m07-continuidade, a continuidade em todo ponto de $(-r, r)$ — logo em $(-R, R)$. Para (b), se $r < s < R$, então $\abs{ka_k}r^k \leq Ck(r/s)^k$ é limitado, porque $k(r/s)^k \to 0$; e se $(ka_kr^k)$ é limitada, $(a_kr^k)$ também é. Logo a série derivada tem o mesmo raio $R$; por (a), ela converge uniformemente em cada $[-r, r]$, e o @thm-mat-m07-derivada, aplicado às somas parciais, dá $f' = \sum ka_kx^{k-1}$. Iterando, $f$ tem derivadas de todas as ordens. Para (c), aplique o @thm-mat-m07-integral às somas parciais em $[0, x]$.
+:::
+
+O teorema justifica as manipulações de séries usadas desde o @sec-mat-g02: por exemplo, integrando $\frac{1}{1 + t} = \sum_k(-t)^k$ termo a termo, $\log(1 + x) = \sum_{k \geq 1}(-1)^{k+1}x^k/k$ para $\abs x < 1$; e derivando a série geométrica, $\sum_kkx^{k-1} = (1 - x)^{-2}$ — a fórmula que dá a duração de uma perpetuidade. O teste M também produz objetos surpreendentes: a função de Weierstrass $\sum_k2^{-k}\cos(13^k\pi x)$ é contínua (pelo teste M, com $M_k = 2^{-k}$), mas não é derivável em ponto algum — um antecessor determinístico das trajetórias brownianas do @sec-est-d04.
+
+## O espaço $C_b(S)$ e o teorema do ponto fixo de Banach {#sec-mat-m07-cb}
+
+Seja $C_b(S)$ o conjunto das funções contínuas e limitadas $f: S \to \R$, com a norma $\norm f_\infty = \sup_S\abs f$.
+
+::: {#thm-mat-m07-cb}
+## $C_b(S)$ é um espaço de Banach
+$C_b(S)$ é um subespaço fechado de $B(S)$; em particular, é um espaço de Banach. O mesmo vale para o subespaço das funções limitadas e uniformemente contínuas. Se $S$ é compacto, $C_b(S) = C(S)$.
+:::
+
+::: {.proof}
+$C_b(S)$ é um subespaço vetorial de $B(S)$, e é fechado pelo @thm-mat-m07-continuidade: o limite uniforme de funções contínuas é contínuo. Pelo @thm-mat-m01-completos (b) e (c), é completo. Para as uniformemente contínuas, o argumento $\varepsilon/3$ da prova do @thm-mat-m07-continuidade, com $\delta$ independente de $x_0$, mostra que o limite uniforme também é uniformemente contínuo. Se $S$ é compacto, toda função contínua é limitada (@thm-mat-m01-weierstrass).
+:::
+
+::: {#thm-mat-m07-banach}
+## Teorema do ponto fixo de Banach
+Seja $(X, d)$ um espaço métrico completo e $T: X \to X$ uma **contração**: existe $\beta \in [0, 1)$ com $d(Tx, Ty) \leq \beta\,d(x, y)$ para todos $x, y$. Então $T$ tem um único ponto fixo $x^*$, e, para qualquer $x_0 \in X$, a sequência $x_{n+1} = Tx_n$ converge para $x^*$, com
+$$
+d(x_n, x^*) \leq \beta^n d(x_0, x^*) \qquad\text{e}\qquad d(x_n, x^*) \leq \frac{\beta^n}{1 - \beta}d(x_1, x_0) .
+$$
+:::
+
+::: {.proof}
+Por indução, $d(x_{k+1}, x_k) \leq \beta^kd(x_1, x_0)$. Para $m > n$, pela desigualdade triangular,
+$$
+d(x_m, x_n) \leq \sum_{k=n}^{m-1}\beta^kd(x_1, x_0) \leq \frac{\beta^n}{1 - \beta}d(x_1, x_0),
+$$
+de modo que $(x_n)$ é de Cauchy e converge para algum $x^*$, pela completude. Uma contração é contínua (lipschitziana), logo $x^* = \lim x_{n+1} = \lim Tx_n = Tx^*$. Se $y^*$ também é ponto fixo, $d(x^*, y^*) = d(Tx^*, Ty^*) \leq \beta d(x^*, y^*)$, o que força $d(x^*, y^*) = 0$. A primeira cota vem de $d(x_n, x^*) = d(Tx_{n-1}, Tx^*) \leq \beta d(x_{n-1}, x^*)$; a segunda, de fazer $m \to \infty$ na desigualdade acima.
+:::
+
+O teorema generaliza o @thm-mat-g02-ponto-fixo, provado em $\R$, e o @sec-mat-m05 o estende em outras direções. A segunda cota é **computável**: ela diz, a partir da distância entre as duas primeiras iteradas, quantas iterações garantem uma precisão desejada — o critério de parada da iteração da função valor. Um corolário útil: se $T$ é uma contração e leva um subconjunto **fechado** $F \subseteq X$ em si mesmo, então o ponto fixo está em $F$, porque a sequência iniciada em $F$ permanece em $F$ e o limite também. É assim que se mostra que a função valor é contínua, côncava ou crescente (@sec-mat-m07-bellman).
+
+## O teorema de Dini {#sec-mat-m07-dini}
+
+A convergência uniforme é mais forte que a pontual, mas, com compacidade e monotonicidade, uma implica a outra.
+
+::: {#thm-mat-m07-dini}
+## Teorema de Dini
+Seja $S$ compacto e $f_n, f: S \to \R$ contínuas, com $f_n(x) \geq f_{n+1}(x)$ e $f_n(x) \to f(x)$ para todo $x$. Então $f_n \to f$ uniformemente.
+:::
+
+::: {.proof}
+Seja $g_n = f_n - f$, contínua, com $g_n \geq g_{n+1} \geq 0$ e $g_n \to 0$ pontualmente. Dado $\varepsilon > 0$, os conjuntos $K_n = \{x : g_n(x) \geq \varepsilon\}$ são fechados (pré-imagem de um fechado por uma função contínua), logo compactos, e decrescentes, porque $g_{n+1} \leq g_n$. Se todos fossem não vazios, escolhendo $x_n \in K_n$, uma subsequência convergiria para algum $x \in S$ (@thm-mat-m01-compacidade); como $x_k \in K_m$ para $k \geq m$ e $K_m$ é fechado, $x \in K_m$ para todo $m$, isto é, $g_m(x) \geq \varepsilon$ para todo $m$ — contradizendo $g_m(x) \to 0$. Logo existe $N$ com $K_N = \varnothing$, e então $0 \leq g_n < \varepsilon$ em $S$ para todo $n \geq N$.
+:::
+
+As três hipóteses são necessárias. Sem compacidade: $x^n$ decresce para zero em $[0, 1)$, mas não uniformemente. Sem continuidade do limite: $x^n$ decresce em $[0, 1]$ para uma função descontínua. Sem monotonicidade: um pico de altura 1 que se desloca para a origem e se estreita converge pontualmente para zero sem convergir uniformemente (@exr-mat-m07-dini). Em programação dinâmica, as iteradas de Bellman a partir de $v_0 = 0$ (com retornos não negativos) crescem pontualmente para a função valor; se ela é contínua num domínio compacto, o teorema de Dini garante a convergência uniforme sem nenhuma hipótese de desconto.
+
+## Equicontinuidade e o teorema de Arzelà–Ascoli {#sec-mat-m07-arzela}
+
+Em $\R^n$, uma sequência limitada tem uma subsequência convergente (Bolzano–Weierstrass). Em $C[0, 1]$, isso falha: as funções $f_n(x) = \operatorname{sen}(n\pi x)$ são limitadas por 1, mas nenhuma subsequência converge uniformemente (@exr-mat-m07-lipschitz). O que falta é controlar as oscilações de **todas** as funções da família ao mesmo tempo.
+
+::: {#def-mat-m07-equicontinua}
+## Equicontinuidade
+Uma família $\mathcal F$ de funções $S \to \R$ é **equicontínua** em $x_0$ se, para todo $\varepsilon > 0$, existe $\delta > 0$ tal que $\abs{f(x) - f(x_0)} < \varepsilon$ para **todas** as $f \in \mathcal F$ e todo $x$ com $d(x, x_0) < \delta$. Ela é **uniformemente equicontínua** se $\delta$ pode ser escolhido independentemente de $x_0$. Ela é **pontualmente limitada** se $\sup_{f \in \mathcal F}\abs{f(x)} < \infty$ para cada $x$, e **uniformemente limitada** se $\sup_{f \in \mathcal F}\norm f_\infty < \infty$.
+:::
+
+O exemplo mais importante: uma família de funções **lipschitzianas com a mesma constante** $L$ é uniformemente equicontínua (tome $\delta = \varepsilon/L$). Funções côncavas definidas num intervalo aberto, uniformemente limitadas, são lipschitzianas com constante comum em cada subintervalo compacto (@sec-mat-m09) — o que torna o teorema seguinte natural em economia.
+
+::: {#lem-mat-m07-uniforme}
+## Equicontinuidade em compactos é uniforme
+Se $S$ é compacto e $\mathcal F$ é equicontínua em todo ponto de $S$, então $\mathcal F$ é uniformemente equicontínua.
+:::
+
+::: {.proof}
+Suponha que não. Existem $\varepsilon > 0$ e, para cada $n$, pontos $x_n, y_n$ com $d(x_n, y_n) < 1/n$ e uma $f_n \in \mathcal F$ com $\abs{f_n(x_n) - f_n(y_n)} \geq \varepsilon$. Por compacidade, uma subsequência $x_{n_k} \to x$, e então $y_{n_k} \to x$. Pela equicontinuidade em $x$, existe $\delta$ com $\abs{f(z) - f(x)} < \varepsilon/2$ para toda $f \in \mathcal F$ e $d(z, x) < \delta$; para $k$ grande, $x_{n_k}$ e $y_{n_k}$ estão a menos de $\delta$ de $x$, e $\abs{f_{n_k}(x_{n_k}) - f_{n_k}(y_{n_k})} < \varepsilon$, absurdo.
+:::
+
+::: {#thm-mat-m07-arzela}
+## Teorema de Arzelà–Ascoli
+Seja $S$ um espaço métrico compacto e $\mathcal F \subseteq C(S)$. São equivalentes:
+
+(a) toda sequência em $\mathcal F$ tem uma subsequência que converge uniformemente (isto é, o fecho de $\mathcal F$ em $C(S)$ é compacto);
+(b) $\mathcal F$ é uniformemente limitada e equicontínua.
+
+Além disso, em (b) basta pedir limitação pontual.
+:::
+
+::: {.proof}
+*(b) implica (a).* Pelo @lem-mat-m07-uniforme, $\mathcal F$ é uniformemente equicontínua. Um espaço métrico compacto tem um subconjunto enumerável denso $D = \{d_1, d_2, \dots\}$: para cada $k$, uma cobertura finita por bolas de raio $1/k$ dá um conjunto finito $D_k$ de centros, e $D = \bigcup_kD_k$. Seja $(f_n)$ uma sequência em $\mathcal F$. A sequência real $(f_n(d_1))$ é limitada (limitação pontual), logo tem uma subsequência convergente (@thm-mat-g02-bolzano); dela, extraia uma subsequência convergente em $d_2$, e assim por diante. A **subsequência diagonal** — o $j$-ésimo termo da $j$-ésima subsequência —, que denotamos $(g_j)$, converge em todo ponto de $D$, porque, a partir do $k$-ésimo termo, é uma subsequência da $k$-ésima extração.
+
+Mostramos que $(g_j)$ é uniformemente de Cauchy. Dado $\varepsilon > 0$, tome $\delta$ da equicontinuidade uniforme e $k$ com $1/k < \delta$. Como $D_k$ é finito e $(g_j)$ converge em cada um de seus pontos, existe $N$ com $\abs{g_i(d) - g_j(d)} < \varepsilon$ para todo $d \in D_k$ e $i, j \geq N$. Para $x \in S$, escolha $d \in D_k$ com $d(x, d) < 1/k < \delta$; então
+$$
+\abs{g_i(x) - g_j(x)} \leq \abs{g_i(x) - g_i(d)} + \abs{g_i(d) - g_j(d)} + \abs{g_j(d) - g_j(x)} < 3\varepsilon .
+$$
+Pela completude de $C(S)$ (@thm-mat-m07-cb), $(g_j)$ converge uniformemente.
+
+*(a) implica (b).* Se $\mathcal F$ não fosse uniformemente limitada, haveria $f_n \in \mathcal F$ com $\norm{f_n}_\infty \geq n$, e nenhuma subsequência poderia convergir uniformemente. Se não fosse equicontínua em algum $x_0$, haveria $\varepsilon > 0$, $f_n \in \mathcal F$ e $x_n \to x_0$ com $\abs{f_n(x_n) - f_n(x_0)} \geq \varepsilon$; uma subsequência convergiria uniformemente para uma $f$ contínua, e, para $k$ grande, $\abs{f_{n_k}(x_{n_k}) - f_{n_k}(x_0)} \leq 2\norm{f_{n_k} - f}_\infty + \abs{f(x_{n_k}) - f(x_0)} < \varepsilon$, absurdo.
+:::
+
+::: {#cor-mat-m07-lipschitz}
+## Famílias lipschitzianas
+Seja $S$ compacto. Toda sequência de funções $f_n: S \to \R$, lipschitzianas com a mesma constante $L$ e com $\abs{f_n(x_0)} \leq M$ em algum ponto $x_0$, tem uma subsequência que converge uniformemente para uma função $L$-lipschitziana.
+:::
+
+::: {.proof}
+A família é uniformemente equicontínua e uniformemente limitada, porque $\abs{f_n(x)} \leq M + L\operatorname{diam}S$. Pelo @thm-mat-m07-arzela, há uma subsequência uniformemente convergente; a desigualdade $\abs{f_n(x) - f_n(y)} \leq Ld(x, y)$ passa ao limite pontual.
+:::
+
+O teorema de Arzelà–Ascoli é a versão em dimensão infinita do teorema de Bolzano–Weierstrass, e aparece sempre que se quer extrair um limite de uma família de funções: na prova do teorema de existência de Peano para equações diferenciais (@sec-mat-m06), na do teorema de Schauder (@sec-mat-m05), na existência de equilíbrios em modelos dinâmicos e na consistência de estimadores não paramétricos.
+
+## O teorema de aproximação de Weierstrass {#sec-mat-m07-weierstrass}
+
+::: {#thm-mat-m07-weierstrass}
+## Aproximação de Weierstrass
+Toda função contínua $f: [a, b] \to \R$ é limite uniforme de polinômios.
+:::
+
+::: {.proof}
+Pela mudança de variável $x = a + (b - a)u$, basta tratar $[0, 1]$. Defina os **polinômios de Bernstein**
+$$
+B_nf(u) = \sum_{k=0}^nf\Big(\frac kn\Big)\binom nku^k(1 - u)^{n-k} = \E\Big[f\Big(\frac{S_n}{n}\Big)\Big], \qquad S_n \sim \mathrm{Binomial}(n, u) .
+$$
+Seja $\varepsilon > 0$. Pela continuidade uniforme de $f$ em $[0, 1]$ (teorema de Heine–Cantor, @sec-mat-m01), existe $\delta$ com $\abs{f(s) - f(u)} < \varepsilon$ se $\abs{s - u} < \delta$. Seja $M = \norm f_\infty$. Separando os eventos $\{\abs{S_n/n - u} < \delta\}$ e seu complementar,
+$$
+\abs{B_nf(u) - f(u)} \leq \E\Big\lvert f\Big(\frac{S_n}{n}\Big) - f(u)\Big\rvert \leq \varepsilon + 2M\,\Prob\Big(\Big\lvert\frac{S_n}{n} - u\Big\rvert \geq \delta\Big) \leq \varepsilon + \frac{2Mu(1 - u)}{n\delta^2} \leq \varepsilon + \frac{M}{2n\delta^2},
+$$
+pela desigualdade de Chebyshev (@cor-est-g04-chebyshev), com $\Var(S_n/n) = u(1 - u)/n \leq 1/(4n)$. O último termo não depende de $u$ e é menor que $\varepsilon$ para $n$ grande; logo $\norm{B_nf - f}_\infty < 2\varepsilon$.
+:::
+
+A prova é probabilística: $B_nf(u)$ é o valor esperado de $f$ na frequência de sucessos de $n$ ensaios com probabilidade $u$, que se concentra em $u$ pela lei dos grandes números. Ela é construtiva, mas a convergência é lenta — da ordem de $1/n$ para funções suaves; os métodos numéricos usam polinômios de Chebyshev ou splines, que aproximam muito melhor (@sec-cmp-m02). Duas consequências: $C[a, b]$ é **separável** (os polinômios de coeficientes racionais formam um subconjunto enumerável denso, @exr-mat-m07-separavel); e uma função contínua em $[a, b]$ cujas integrais contra todos os polinômios se anulam é nula. A generalização de Stone–Weierstrass — uma álgebra de funções contínuas num compacto que separa pontos e contém as constantes é densa — admitimos (@rudin1976).
+
+## O operador de Bellman como contração {#sec-mat-m07-bellman}
+
+Considere o problema
+$$
+v(x_0) = \sup\Big\{\sum_{t=0}^\infty\beta^tF(x_t, x_{t+1}) : x_{t+1} \in \Gamma(x_t)\ \text{para todo } t\Big\},
+$$
+com estado $x_t \in S$, correspondência de restrições $\Gamma$ (não vazia), retorno $F$ limitado e fator de desconto $\beta \in (0, 1)$. A **equação de Bellman** é $v = Tv$, com
+$$
+(Tw)(x) = \sup_{y \in \Gamma(x)}\big\{F(x, y) + \beta w(y)\big\} .
+$$
+
+::: {#thm-mat-m07-blackwell}
+## Condições suficientes de Blackwell
+Seja $T: B(S) \to B(S)$ tal que (a) **monotonicidade**: $w \leq u$ implica $Tw \leq Tu$; (b) **desconto**: existe $\beta \in [0, 1)$ com $T(w + c) \leq Tw + \beta c$ para toda constante $c \geq 0$. Então $T$ é uma contração de módulo $\beta$.
+:::
+
+::: {.proof}
+Para $w, u \in B(S)$, $w \leq u + \norm{w - u}_\infty$. Por (a) e (b), $Tw \leq T(u + \norm{w - u}_\infty) \leq Tu + \beta\norm{w - u}_\infty$. Trocando os papéis, $Tu \leq Tw + \beta\norm{w - u}_\infty$. Logo $\norm{Tw - Tu}_\infty \leq \beta\norm{w - u}_\infty$.
+:::
+
+::: {#thm-mat-m07-bellman}
+## A função valor como ponto fixo
+Se $F$ é limitado, o operador de Bellman leva $B(S)$ em $B(S)$ e é uma contração de módulo $\beta$; ele tem um único ponto fixo $v^* \in B(S)$, e $\norm{T^nw - v^*}_\infty \leq \beta^n\norm{w - v^*}_\infty$ para toda $w \in B(S)$. Se, além disso, $S \subseteq \R^n$, $F$ é contínuo e $\Gamma$ é contínua com valores compactos, então $T$ leva $C_b(S)$ em $C_b(S)$, e $v^*$ é contínua.
+:::
+
+::: {.proof}
+$\abs{Tw(x)} \leq \norm F_\infty + \beta\norm w_\infty$, logo $Tw \in B(S)$. A monotonicidade é imediata (o supremo de uma expressão maior é maior), e $T(w + c) = Tw + \beta c$. Pelo @thm-mat-m07-blackwell, $T$ é uma contração; pelo @thm-mat-m01-completos (b) e pelo @thm-mat-m07-banach, tem um único ponto fixo, com a cota indicada. Com $F$ e $\Gamma$ contínuos e $\Gamma$ compacta, o teorema do máximo de Berge (@sec-mat-m04) garante que $Tw$ é contínua sempre que $w$ é contínua; como $C_b(S)$ é fechado em $B(S)$ (@thm-mat-m07-cb), o corolário do teorema de Banach dá $v^* \in C_b(S)$.
+:::
+
+O mesmo argumento transfere outras propriedades para $v^*$: se $T$ leva funções côncavas em funções côncavas (o que acontece se $F$ é côncava e o gráfico de $\Gamma$ é convexo), ou funções crescentes em crescentes, então $v^*$ é côncava ou crescente, porque esses conjuntos são fechados em $C_b(S)$. Que o ponto fixo da equação de Bellman é de fato a função valor do problema sequencial — o **princípio da otimalidade** — e que as políticas que atingem o supremo são ótimas são teoremas do @sec-mat-d02. A cota $\beta^n$ diz que a iteração converge depressa com desconto forte e devagar com desconto fraco: com $\beta = 0{,}99$ (dados trimestrais), reduzir o erro por um fator de $10^6$ exige cerca de $\log 10^{-6}/\log 0{,}99 \approx 1\,375$ iterações.
+
+## Pontes {#sec-mat-m07-pontes}
+
+- **Programação dinâmica (@sec-mat-d02, @sec-mat-d03).** O @thm-mat-m07-bellman é o ponto de partida; o princípio da otimalidade, a existência de políticas e a equação de Euler vêm depois. O @thm-mat-m07-derivada aparece nos argumentos de diferenciabilidade da função valor.
+- **Métodos numéricos (@sec-cmp-m02, @sec-cmp-d01).** Aproximação de funções por polinômios e splines; iteração da função valor e o critério de parada pela segunda cota de Banach.
+- **Pontos fixos (@sec-mat-m05).** Banach em outras formas; Schauder usa Arzelà–Ascoli para levar Brouwer à dimensão infinita.
+- **Sistemas dinâmicos (@sec-mat-m06).** A prova de Picard–Lindelöf é uma aplicação do teorema de Banach num espaço de funções contínuas; a de Peano, de Arzelà–Ascoli.
+- **Probabilidade (@sec-est-m03, @sec-est-d04).** Glivenko–Cantelli é convergência uniforme de funções de distribuição; as trajetórias brownianas são limites uniformes de funções lineares por partes (construção de Lévy).
+- **Espaços de funções (@sec-mat-d04).** $L^p$ como completamentos, operadores em espaços de funções.
+
+## Interativo {#sec-mat-m07-interativo}
+
+::: {.content-visible when-format="html"}
+**Convergência pontual × uniforme.** Escolha uma sequência de funções e o índice $n$. A curva vermelha é $f_n$; a azul, o limite pontual $f$; a faixa cinza tem largura $\pm\varepsilon$ em torno de $f$. A convergência é uniforme quando, para $n$ grande, o gráfico de $f_n$ cabe inteiro na faixa. O texto mostra $\norm{f_n - f}_\infty$ e as integrais de $f_n$ e de $f$.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof famM07 = seletor("sequência", ["xⁿ em [0, 1]", "xⁿ em [0; 0,9]", "pico n²x e^(−nx)", "sen(nx)/√n", "Bernstein de |x − 1/2|"])
+viewof nM07 = controle("n", [1, 80], {valor: 5, passo: 1, casas: 0})
+viewof epsM07 = controle("ε (largura da faixa)", [0.02, 0.5], {valor: 0.1, passo: 0.01, casas: 2})
+```
+
+```{ojs}
+//| echo: false
+md`‖fₙ − f‖∞ = **${fmtM07(supM07, 4)}** ${supM07 < epsM07 ? "(o gráfico está dentro da faixa)" : "(o gráfico sai da faixa)"}. Integral de fₙ: ${fmtM07(intM07[0], 4)}; integral de f: ${fmtM07(intM07[1], 4)}.`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 300, grid: true,
+  x: {label: "x", domain: domM07}, y: {label: null},
+  marks: [
+    Plot.areaY(pontosM07, {x: "x", y1: d => d.f - epsM07, y2: d => d.f + epsM07, fill: "#9AA5B1", fillOpacity: 0.3}),
+    Plot.line(pontosM07, {x: "x", y: "f", stroke: "#2F5D8A", strokeWidth: 2}),
+    Plot.line(pontosM07, {x: "x", y: "fn", stroke: "#8C2F39", strokeWidth: 1.8})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+fmtM07 = (v, c) => v.toFixed(c).replace(".", ",")
+binomM07 = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r }
+defM07 = ({
+  "xⁿ em [0, 1]": {dom: [0, 1], fn: (x, n) => Math.pow(x, n), f: x => (x < 1 ? 0 : 1)},
+  "xⁿ em [0; 0,9]": {dom: [0, 0.9], fn: (x, n) => Math.pow(x, n), f: x => 0},
+  "pico n²x e^(−nx)": {dom: [0, 1], fn: (x, n) => n * n * x * Math.exp(-n * x), f: x => 0},
+  "sen(nx)/√n": {dom: [0, 2 * Math.PI], fn: (x, n) => Math.sin(n * x) / Math.sqrt(n), f: x => 0},
+  "Bernstein de |x − 1/2|": {dom: [0, 1], fn: (x, n) => d3.sum(d3.range(n + 1), k => Math.abs(k / n - 0.5) * binomM07(n, k) * Math.pow(x, k) * Math.pow(1 - x, n - k)), f: x => Math.abs(x - 0.5)}
+})[famM07]
+domM07 = defM07.dom
+pontosM07 = d3.range(0, 1001).map(i => {
+  const x = domM07[0] + (domM07[1] - domM07[0]) * i / 1000
+  return {x, f: defM07.f(x), fn: defM07.fn(x, nM07)}
+})
+supM07 = d3.max(pontosM07, d => Math.abs(d.fn - d.f))
+intM07 = {
+  const h = (domM07[1] - domM07[0]) / 1000
+  return [d3.sum(pontosM07, d => d.fn) * h, d3.sum(pontosM07, d => d.f) * h]
+}
+```
+:::
+
+**A iteração de Bellman.** No modelo de crescimento com utilidade logarítmica, depreciação total e produção $k^\alpha$, a função valor é $v^*(k) = A + B\log k$, com $B = \alpha/(1 - \alpha\beta)$ (@exr-mat-m07-crescimento). Partindo de $v_0 = 0$, mostramos as iteradas $v_n = T^nv_0$ calculadas numa grade de capital (cinza, as anteriores; vermelha, a atual) e a função valor exata (azul). O texto compara o erro com a cota $\beta^n\norm{v_0 - v^*}_\infty$ do teorema de Banach. Para $n$ grande, o erro deixa de cair e se estabiliza no erro de discretização da grade — o ponto fixo do operador restrito à grade não é exatamente $v^*$ —, que a cota não captura.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof betaM07 = controle("β (fator de desconto)", [0.5, 0.98], {valor: 0.9, passo: 0.01, casas: 2})
+viewof iterM07 = controle("número de iterações n", [0, 150], {valor: 10, passo: 1, casas: 0})
+```
+
+```{ojs}
+//| echo: false
+md`Erro máximo na grade: **${fmtM07(vfiM07.erro, 4)}**; cota de Banach βⁿ‖v₀ − v*‖∞ = ${fmtM07(vfiM07.cota, 4)}. Política ótima: k' = αβk^α, com αβ = ${fmtM07(0.35 * betaM07, 3)}.`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 300, grid: true,
+  x: {label: "capital k"}, y: {label: "valor"},
+  marks: [
+    Plot.line(vfiM07.antigas, {x: "k", y: "v", z: "n", stroke: "#9AA5B1", strokeOpacity: 0.5}),
+    Plot.line(vfiM07.atual, {x: "k", y: "v", stroke: "#8C2F39", strokeWidth: 2}),
+    Plot.line(vfiM07.exata, {x: "k", y: "v", stroke: "#2F5D8A", strokeWidth: 2, strokeDasharray: "6,3"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+vfiM07 = {
+  const a = 0.35, b = betaM07, m = 120
+  const kss = Math.pow(a * b, 1 / (1 - a))
+  const grade = d3.range(m).map(i => kss * (0.2 + 1.8 * i / (m - 1)))
+  const B = a / (1 - a * b)
+  const A = (Math.log(1 - a * b) + a * b / (1 - a * b) * Math.log(a * b)) / (1 - b)
+  const exata = grade.map(k => A + B * Math.log(k))
+  let v = grade.map(() => 0)
+  const antigas = []
+  for (let n = 1; n <= iterM07; n++) {
+    const nova = grade.map(k => {
+      const y = Math.pow(k, a)
+      let melhor = -Infinity
+      for (let j = 0; j < m; j++) {
+        const c = y - grade[j]
+        if (c > 0) melhor = Math.max(melhor, Math.log(c) + b * v[j])
+      }
+      return melhor
+    })
+    v = nova
+    if (n % Math.max(1, Math.floor(iterM07 / 8)) === 0 && n < iterM07) antigas.push(...grade.map((k, i) => ({k, v: v[i], n})))
+  }
+  const erro0 = d3.max(exata, e => Math.abs(e))
+  return {
+    atual: grade.map((k, i) => ({k, v: v[i]})),
+    exata: grade.map((k, i) => ({k, v: exata[i]})),
+    antigas,
+    erro: d3.max(grade, (k, i) => Math.abs(v[i] - exata[i])),
+    cota: Math.pow(b, iterM07) * erro0
+  }
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — a comparação entre convergência pontual e uniforme para várias sequências de funções e a iteração do operador de Bellman no modelo de crescimento — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-mat-m07-laboratorio}
+
+### Pontual não é uniforme
+
+Calculamos, numa grade fina, $\norm{f_n - f}_\infty$ e $\int_0^1f_n$ para as sequências do @exm-mat-m07-contraexemplos.
+
+```{python}
+import numpy as np
+
+x = np.linspace(0, 1, 200_001)
+for n in [5, 50, 500]:
+    sup_xn = np.max(np.abs(x[:-1] ** n))
+    sup_xn_09 = 0.9 ** n
+    pico = n ** 2 * x * np.exp(-n * x)
+    integral = np.trapezoid(pico, x)
+    print(f"n = {n:>3}: sup x^n em [0,1) {sup_xn:.3f}; "
+          f"em [0; 0,9] {sup_xn_09:.1e}")
+    print(f"         integral do pico {integral:.4f}")
+```
+
+### Séries de potências: diferenciar e integrar termo a termo
+
+Somamos as séries de $\log(1 + x)$ e de $\sum_kkx^{k-1}$ e comparamos com as funções fechadas; a convergência é uniforme em $[-r, r]$ para $r < 1$, mas se deteriora perto da borda do raio.
+
+```{python}
+def soma_log(x, n):
+    k = np.arange(1, n + 1)
+    return np.sum((-1.0) ** (k + 1) * x[:, None] ** k / k, axis=1)
+
+
+def soma_derivada(x, n):
+    k = np.arange(1, n + 1)
+    return np.sum(k * x[:, None] ** (k - 1), axis=1)
+
+
+for r in [0.5, 0.9, 0.99]:
+    xs = np.linspace(-r, r, 2001)
+    e1 = np.max(np.abs(soma_log(xs, 200) - np.log1p(xs)))
+    e2 = np.max(np.abs(soma_derivada(xs, 200) - 1 / (1 - xs) ** 2))
+    print(f"r = {r}: erro de log(1+x) {e1:.2e}; "
+          f"erro de 1/(1-x)^2 {e2:.2e}")
+```
+
+### Polinômios de Bernstein
+
+O erro de $B_nf$ para $f(u) = \abs{u - 1/2}$ (contínua, não derivável em $1/2$) decai como $n^{-1/2}$; para $f(u) = \operatorname{sen}(2\pi u)$ (suave), como $n^{-1}$.
+
+```{python}
+from scipy import stats
+
+
+def bernstein(f, n, u):
+    k = np.arange(n + 1)
+    pesos = stats.binom.pmf(k[None, :], n, u[:, None])
+    return pesos @ f(k / n)
+
+
+u = np.linspace(0, 1, 1001)
+fs = {"|u - 1/2|": lambda t: np.abs(t - 0.5),
+      "sen(2 pi u)": lambda t: np.sin(2 * np.pi * t)}
+for nome, f in fs.items():
+    erros = [np.max(np.abs(bernstein(f, n, u) - f(u)))
+             for n in [10, 100, 1000]]
+    taxa = np.polyfit(np.log([10, 100, 1000]), np.log(erros), 1)[0]
+    print(f"{nome:<12} erros {np.round(erros, 4)}; expoente {taxa:.2f}")
+```
+
+### Dini e Arzelà–Ascoli em ação
+
+As funções $g_n(u) = u^{1/n}$ crescem para a função $\ind{u > 0}$ em $[0, 1]$: o limite é descontínuo e a convergência não é uniforme — no ponto $u = e^{-n}$, $g_n$ vale $e^{-1}$ para todo $n$, longe do limite 1 (uma grade fixa não detectaria isso). Já $h_n(u) = (1 + u/n)^n$ cresce para $e^u$, contínua, e o teorema de Dini garante a convergência uniforme. Por fim, uma família de funções 2-lipschitzianas aleatórias tem subsequências uniformemente convergentes: medimos a menor distância uniforme entre pares numa amostra de 200 delas.
+
+```{python}
+for n in [10, 100, 1000]:
+    g_no_ponto = np.exp(-n / n)
+    h = (1 + u / n) ** n
+    print(f"n = {n:>4}: g_n(e^-n) = {g_no_ponto:.3f} (limite: 1); "
+          f"sup|h_n - e^u| = {np.max(np.abs(h - np.exp(u))):.2e}")
+
+rng = np.random.default_rng(7)
+passos = rng.uniform(-2, 2, size=(200, 100)) / 100
+funcoes = np.cumsum(passos, axis=1)
+dist = np.max(np.abs(funcoes[:, None, :] - funcoes[None, :, :]), axis=2)
+np.fill_diagonal(dist, np.inf)
+print(f"menor distancia uniforme entre duas das 200 funcoes: "
+      f"{dist.min():.3f}")
+amp = np.ptp(funcoes, 1).mean()
+print(f"amplitude tipica de uma funcao: {amp:.3f}")
+```
+
+## Aplicação: iteração da função valor com o juro real brasileiro {#sec-mat-m07-aplicacao}
+
+No modelo de crescimento ótimo com utilidade logarítmica, produção $k^\alpha$ e depreciação total, o fator de desconto $\beta$ determina a poupança ($k' = \alpha\beta k^\alpha$) e, pelo @thm-mat-m07-bellman, também a velocidade com que a iteração da função valor converge. Calibramos $\beta$ pelo juro real brasileiro: no estado estacionário de um modelo de agente representativo, $1/\beta = 1 + r$, e usamos a média do juro real ex post anual (meta Selic, SGS 432, deflacionada pelo IPCA acumulado em 12 meses, SGS 433) desde 2004. Com $\alpha = 0{,}35$ (participação do capital, um valor ilustrativo), iteramos o operador de Bellman numa grade e comparamos com a solução exata e com a cota do teorema de Banach.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+try:
+    selic = dados.sgs("selic_meta", inicio="2003-01-01")
+    ipca = dados.sgs("ipca", inicio="2003-01-01")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    s_m = selic.resample("ME").last()
+    infl12 = (1 + ipca / 100).rolling(12).apply(np.prod, raw=True) - 1
+    infl12.index = infl12.index.to_period("M").to_timestamp("M")
+    s_m.index = s_m.index.to_period("M").to_timestamp("M")
+    real = ((1 + s_m / 100) / (1 + infl12) - 1).dropna()
+    real = real.loc["2004-01-01":]
+    r_bar = real.mean()
+    beta = 1 / (1 + r_bar)
+    alfa = 0.35
+    kss = (alfa * beta) ** (1 / (1 - alfa))
+    grade = np.linspace(0.2 * kss, 2 * kss, 400)
+    Bc = alfa / (1 - alfa * beta)
+    Ac = (np.log(1 - alfa * beta) + alfa * beta / (1 - alfa * beta)
+          * np.log(alfa * beta)) / (1 - beta)
+    exata = Ac + Bc * np.log(grade)
+    c = grade[:, None] ** alfa - grade[None, :]
+    util = np.where(c > 0, np.log(np.maximum(c, 1e-300)), -np.inf)
+    v = np.zeros_like(grade)
+    erros = []
+    for n in range(1, 301):
+        v = np.max(util + beta * v[None, :], axis=1)
+        if n == 1:
+            d10 = np.max(np.abs(v))
+        erros.append(np.max(np.abs(v - exata)))
+    erros = np.array(erros)
+    politica = grade[np.argmax(util + beta * v[None, :], axis=1)]
+    cota = beta ** np.arange(1, 301) * np.max(np.abs(exata))
+    tol = 1e-6
+    n_tol = int(np.ceil(np.log(tol * (1 - beta) / d10) / np.log(beta)))
+    print(f"juro real medio {100 * r_bar:.2f}% ao ano; "
+          f"beta = {beta:.4f}")
+    print(f"erro apos 50, 150, 300 iteracoes: "
+          f"{erros[49]:.2e}, {erros[149]:.2e}, {erros[299]:.2e}")
+    erro_pol = np.max(np.abs(politica - alfa * beta * grade ** alfa))
+    print(f"erro da politica na grade: {erro_pol:.4f}")
+
+    fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.4))
+    ax[0].plot(real.index, 100 * real.to_numpy(),
+               color=graficos.PALETA["azul"])
+    ax[0].axhline(100 * r_bar, color=graficos.PALETA["vinho"], ls="--",
+                  label=f"média: {100 * r_bar:.1f}%".replace(".", ","))
+    ax[0].set_ylabel("juro real ex post (% a.a.)")
+    ax[0].legend(frameon=False)
+    ax[1].semilogy(np.arange(1, 301), erros,
+                   color=graficos.PALETA["azul"],
+                   label="erro da iteração")
+    ax[1].semilogy(np.arange(1, 301), cota, ls="--",
+                   color=graficos.PALETA["vinho"], label="cota βⁿ‖v*‖∞")
+    ax[1].set_xlabel("iteração n")
+    ax[1].legend(frameon=False)
+    graficos.fonte(ax[0], "BCB (meta Selic, série 432) e IBGE (IPCA, "
+                   "série 433), via SGS.")
+    plt.tight_layout()
+    plt.show()
+
+    br = lambda v, c=2: f"{v:.{c}f}".replace(".", ",")
+
+    def cient(v):
+        m, e = f"{v:.1e}".split("e")
+        return f"${m.replace('.', '{,}')} \\times 10^{{{int(e)}}}$"
+
+    resumo = (f"O juro real ex post médio de "
+              f"{real.index[0]:%m/%Y} a {real.index[-1]:%m/%Y} é "
+              f"{br(100 * r_bar)}% ao ano, o que dá "
+              f"$\\beta = {br(beta, 4).replace(',', '{,}')}$ em base "
+              f"anual. Com esse fator, a cota de Banach exige {n_tol} "
+              f"iterações para garantir um erro de $10^{{-6}}$ a "
+              f"partir "
+              f"da distância entre as duas primeiras iteradas; o erro "
+              f"efetivo cai a {cient(erros[149])} em 150 iterações. "
+              f"A taxa de poupança do modelo, $\\alpha\\beta$, é "
+              f"{br(alfa * beta, 3)}.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+Juros reais altos significam desconto forte: com $\beta$ menor, a iteração converge mais depressa, e a taxa de poupança ótima do modelo, $\alpha\beta$, é menor. A calibração usa uma relação de equilíbrio — $1 + r = 1/\beta$ num estado estacionário sem crescimento — que ignora o crescimento da renda, prêmios de risco e as particularidades da política monetária brasileira; o objetivo aqui é ver o @thm-mat-m07-bellman funcionar com um número plausível. Em modelos trimestrais, $\beta$ fica próximo de 0,99, e a lentidão da iteração motiva os métodos acelerados do @sec-cmp-d01 (iteração de política, grade endógena).
+
+## Exercícios resolvidos {#sec-mat-m07-exercicios}
+
+::: {#exr-mat-m07-integral}
+Mostre que $f_n(x) = n^2xe^{-nx}$ converge pontualmente para zero em $[0, 1]$, que $\int_0^1f_n \to 1$ e que a convergência não é uniforme.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para $x > 0$, $n^2xe^{-nx} \to 0$ porque a exponencial decresce mais depressa que qualquer potência de $n$ cresce; $f_n(0) = 0$. Pela substituição $u = nx$, $\int_0^1n^2xe^{-nx}\,\dd x = \int_0^nue^{-u}\,\dd u = 1 - (n + 1)e^{-n} \to 1$. Se a convergência fosse uniforme, o @thm-mat-m07-integral daria $\int f_n \to 0$. Diretamente: o máximo de $f_n$ é atingido em $x = 1/n$ e vale $n/e \to \infty$.
+:::
+
+::: {#exr-mat-m07-series}
+(a) Mostre que $\sum_{k \geq 1}x^k/k^2$ converge uniformemente em $[-1, 1]$. (b) Mostre que $\sum_{k \geq 0}x^k$ converge pontualmente, mas não uniformemente, em $(-1, 1)$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), $\abs{x^k/k^2} \leq 1/k^2$ em $[-1, 1]$, e $\sum1/k^2 < \infty$; aplique o @thm-mat-m07-teste-m. A soma é contínua em $[-1, 1]$, inclusive nos extremos, embora o raio de convergência seja 1. Para (b), a soma é $1/(1 - x)$. O resto $\sum_{k>n}x^k = x^{n+1}/(1 - x)$ não é limitado em $(-1, 1)$, logo seu supremo é infinito para todo $n$; a convergência é uniforme apenas em $[-r, r]$, $r < 1$, como no @thm-mat-m07-potencias.
+:::
+
+::: {#exr-mat-m07-dini}
+Mostre, com exemplos, que cada hipótese do teorema de Dini é necessária: (a) compacidade; (b) continuidade do limite; (c) monotonicidade.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+(a) $f_n(x) = x^n$ em $[0, 1)$ é contínua, decresce para $f = 0$ (contínua), mas $\sup_{[0,1)}x^n = 1$. (b) Em $[0, 1]$, $x^n$ decresce para a função que vale 1 em $x = 1$ e 0 nos demais pontos, descontínua; a convergência não é uniforme. (c) Em $[0, 1]$, seja $f_n$ o "triângulo" de altura 1 sobre $[1/(n + 1), 1/n]$, nulo fora dele: $f_n \to 0$ pontualmente (cada $x > 0$ está no suporte de no máximo dois $f_n$, e $f_n(0) = 0$), as funções e o limite são contínuos, o domínio é compacto, mas $\norm{f_n}_\infty = 1$. A sequência não é monótona.
+:::
+
+::: {#exr-mat-m07-lipschitz}
+(a) Mostre que o conjunto $\mathcal L$ das funções $f: [0, 1] \to [0, 1]$ que são 1-lipschitzianas é compacto em $C[0, 1]$. (b) Mostre que nenhuma subsequência de $f_n(x) = \operatorname{sen}(n\pi x)$ converge uniformemente em $[0, 1]$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Para (a), $\mathcal L$ é uniformemente limitada e uniformemente equicontínua; pelo @thm-mat-m07-arzela, toda sequência tem uma subsequência uniformemente convergente, e o limite está em $\mathcal L$ (as desigualdades $0 \leq f \leq 1$ e $\abs{f(x) - f(y)} \leq \abs{x - y}$ passam ao limite). Logo $\mathcal L$ é compacto (sequencialmente compacto num espaço métrico). Para (b), a família é limitada; se uma subsequência convergisse uniformemente, a família $\{f_{n_k}\}$ seria equicontínua, pela parte (a) implica (b) do teorema. Mas $f_n(1/(2n)) - f_n(0) = 1$ com $1/(2n) \to 0$: não há $\delta$ comum para $\varepsilon = 1/2$.
+:::
+
+::: {#exr-mat-m07-separavel}
+Mostre que $C[0, 1]$, com a norma do supremo, é separável, e que $B[0, 1]$ não é.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Os polinômios com coeficientes racionais formam um conjunto enumerável. Dada $f$ contínua e $\varepsilon > 0$, o @thm-mat-m07-weierstrass dá um polinômio $p$ com $\norm{f - p}_\infty < \varepsilon/2$; trocando cada coeficiente de $p = \sum_{k \leq n}c_kx^k$ por um racional $q_k$ com $\abs{c_k - q_k} < \varepsilon/(2(n + 1))$, o polinômio $q$ satisfaz $\norm{p - q}_\infty < \varepsilon/2$ em $[0, 1]$. Logo o conjunto é denso. Em $B[0, 1]$, as funções $\mathbf 1_{[0, t]}$, $t \in [0, 1]$, formam uma família não enumerável com distâncias mútuas iguais a 1; as bolas de raio $1/2$ em torno delas são disjuntas, e um subconjunto denso precisaria de um ponto em cada uma.
+:::
+
+::: {#exr-mat-m07-crescimento}
+No problema $v(k) = \max_{0 < k' < k^\alpha}\{\log(k^\alpha - k') + \beta v(k')\}$, com $\alpha, \beta \in (0, 1)$, procure uma solução da forma $v(k) = A + B\log k$. Encontre $B$, $A$ e a política ótima.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Com $v = A + B\log k$, a condição de primeira ordem de $\log(k^\alpha - k') + \beta(A + B\log k')$ em $k'$ é $\frac{1}{k^\alpha - k'} = \frac{\beta B}{k'}$, isto é, $k' = \frac{\beta B}{1 + \beta B}k^\alpha$ (a função é estritamente côncava em $k'$, logo é o máximo). Substituindo, $\log(k^\alpha - k') = \log\frac{1}{1 + \beta B} + \alpha\log k$ e $\log k' = \log\frac{\beta B}{1 + \beta B} + \alpha\log k$. Igualando os coeficientes de $\log k$: $B = \alpha + \alpha\beta B$, logo $B = \alpha/(1 - \alpha\beta)$ e $\beta B/(1 + \beta B) = \alpha\beta$: a política é $k' = \alpha\beta k^\alpha$, poupar a fração $\alpha\beta$ do produto. O termo constante dá $A(1 - \beta) = \log(1 - \alpha\beta) + \frac{\alpha\beta}{1 - \alpha\beta}\log(\alpha\beta)$. O retorno logarítmico não é limitado, de modo que o @thm-mat-m07-bellman não se aplica diretamente; restringindo o capital a um intervalo compacto $[\underline k, \bar k]$ que contenha o estado estacionário $(\alpha\beta)^{1/(1-\alpha)}$ e seja invariante para a política, o argumento se aplica, e a solução acima é o ponto fixo — que é o que o interativo e a aplicação verificam numericamente.
+:::
+
+::: {#exr-mat-m07-blackwell-falha}
+Dê um exemplo de operador monotônico em $B(\R)$ que não é contração, e mostre que $T w(x) = \max\{w(x), 0\}$ é não expansivo, mas não é contração.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$Tw = w + 1$ é monotônico e satisfaz $T(w + c) = Tw + c$: a condição de desconto vale apenas com $\beta = 1$, e $T$ não tem ponto fixo. Para $Tw = \max\{w, 0\}$, $\abs{\max\{a, 0\} - \max\{b, 0\}} \leq \abs{a - b}$, logo $\norm{Tw - Tu}_\infty \leq \norm{w - u}_\infty$; com $w = 2$ e $u = 1$ (constantes), $\norm{Tw - Tu}_\infty = 1 = \norm{w - u}_\infty$, de modo que nenhuma constante $\beta < 1$ serve — e $T$ tem infinitos pontos fixos (toda função não negativa). O desconto é o que transforma a monotonicidade em contração.
+:::
+
+## Flashcards {#sec-mat-m07-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual a diferença entre convergência pontual e uniforme?
+Pontual: $f_n(x) \to f(x)$ para cada $x$ ($N$ pode depender de $x$). Uniforme: $\sup_x\abs{f_n(x) - f(x)} \to 0$ (um $N$ para todo $x$) — é a convergência na métrica do supremo.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Que propriedades passam ao limite uniforme?
+Continuidade (argumento $\varepsilon/3$) e integrais em intervalos compactos. Derivadas não: é preciso convergência uniforme das derivadas (e convergência num ponto).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Dê um exemplo de limite pontual de contínuas que é descontínuo.
+$x^n$ em $[0, 1]$: limite 0 em $[0, 1)$ e 1 em $x = 1$. Uniforme em $[0, a]$, $a < 1$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teste M de Weierstrass?
+Se $\abs{g_k} \leq M_k$ e $\sum M_k < \infty$, então $\sum g_k$ converge uniformemente (e absolutamente).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se comportam as séries de potências dentro do raio de convergência?
+Convergem uniformemente em $[-r, r]$, $r < R$; a soma é $C^\infty$ e pode ser derivada e integrada termo a termo; a série derivada tem o mesmo raio.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que $C_b(S)$ é um espaço de Banach?
+É um subespaço fechado de $B(S)$ (o limite uniforme de contínuas é contínuo), e $B(S)$ é completo.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema do ponto fixo de Banach, e quais são as cotas?
+Contração $d(Tx, Ty) \leq \beta d(x, y)$, $\beta < 1$, em espaço completo: único ponto fixo, iteradas convergem, $d(x_n, x^*) \leq \beta^nd(x_0, x^*) \leq \frac{\beta^n}{1 - \beta}d(x_1, x_0)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Dini?
+$S$ compacto, $f_n$ contínuas, $f_n \downarrow f$ contínua pontualmente $\Rightarrow$ convergência uniforme. Compacidade, continuidade do limite e monotonicidade são necessárias.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é uma família equicontínua? Dê o exemplo principal.
+Para cada $\varepsilon$, um mesmo $\delta$ serve para todas as funções da família. Exemplo: funções lipschitzianas com constante comum ($\delta = \varepsilon/L$).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Arzelà–Ascoli?
+Em $C(S)$, $S$ compacto: uma família tem fecho compacto (toda sequência tem subsequência uniformemente convergente) se, e somente se, é uniformemente limitada e equicontínua.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual é a ideia da prova de Arzelà–Ascoli?
+Subsequência diagonal convergente num denso enumerável; equicontinuidade uniforme e uma rede finita transformam convergência em pontos de $D$ em convergência uniforme de Cauchy.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se prova o teorema de aproximação de Weierstrass com polinômios de Bernstein?
+$B_nf(u) = \E f(S_n/n)$, $S_n \sim$ Bin$(n, u)$; continuidade uniforme + Chebyshev: $\abs{B_nf - f} \leq \varepsilon + M/(2n\delta^2)$, uniformemente em $u$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as condições de Blackwell?
+Monotonicidade ($w \leq u \Rightarrow Tw \leq Tu$) e desconto ($T(w + c) \leq Tw + \beta c$, $\beta < 1$) implicam que $T$ é contração de módulo $\beta$ em $B(S)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se mostra que a função valor é contínua, côncava ou crescente?
+$T$ é contração em $B(S)$ e leva o subconjunto fechado das funções contínuas (côncavas, crescentes) em si mesmo; o ponto fixo pertence a esse subconjunto.
+:::
+
+## Ficha-resumo {#sec-mat-m07-ficha}
+
+::: {.ficha-resumo}
+**Convergência.** Pontual: $f_n(x) \to f(x)$ $\forall x$. Uniforme: $\norm{f_n - f}_\infty \to 0$ (métrica de $B(S)$; critério de Cauchy uniforme). Contraexemplos: $x^n$ (limite descontínuo), $n^2xe^{-nx}$ (integral), $\operatorname{sen}(nx)/\sqrt n$ (derivada).
+
+**Limites.** Uniforme preserva continuidade ($\varepsilon/3$) e integrais ($\abs{\int f_n - \int f} \leq (b - a)\norm{f_n - f}_\infty$). Derivadas: $f_n' \to g$ uniforme e $f_n(x_0)$ converge $\Rightarrow f_n \to f$ uniforme e $f' = g$.
+
+**Séries.** Teste M: $\abs{g_k} \leq M_k$, $\sum M_k < \infty$. Potências: uniforme em $[-r, r]$, $r < R$; derivar e integrar termo a termo; mesmo raio.
+
+**$C_b(S)$ e Banach.** $C_b(S)$ fechado em $B(S)$, Banach. Contração em espaço completo: único ponto fixo, $d(x_n, x^*) \leq \beta^nd(x_0, x^*) \leq \beta^nd(x_1, x_0)/(1 - \beta)$; subconjunto fechado invariante contém o ponto fixo.
+
+**Dini.** Compacto + contínuas + monótona + limite contínuo $\Rightarrow$ uniforme.
+
+**Arzelà–Ascoli.** $S$ compacto: $\overline{\mathcal F}$ compacto em $C(S) \iff \mathcal F$ uniformemente limitada e equicontínua. Lipschitz com constante comum $\Rightarrow$ equicontínua. Prova: diagonal num denso enumerável + equicontinuidade uniforme.
+
+**Weierstrass.** Polinômios densos em $C[a, b]$; Bernstein $B_nf(u) = \E f(S_n/n)$, Chebyshev. $C[a, b]$ separável; $B[0, 1]$ não.
+
+**Bellman.** $Tw(x) = \sup_{y \in \Gamma(x)}\{F(x, y) + \beta w(y)\}$. Blackwell (monotonicidade + desconto) $\Rightarrow$ contração. $F$ limitado: único $v^* \in B(S)$, $\norm{T^nw - v^*} \leq \beta^n\norm{w - v^*}$; com Berge, $v^* \in C_b(S)$. Crescimento log: $v = A + B\log k$, $B = \alpha/(1 - \alpha\beta)$, $k' = \alpha\beta k^\alpha$.
+:::
+
+## Notas bibliográficas {#sec-mat-m07-notas}
+
+@rudin1976 (capítulo 7) é a referência clássica para sequências e séries de funções: convergência uniforme, integração e derivação no limite, equicontinuidade, Arzelà–Ascoli e o teorema de Stone–Weierstrass. @ok2007 trata os mesmos temas com olhos de economista, incluindo o teorema de Banach, as condições de Blackwell e aplicações à programação dinâmica. @stokey1989 (capítulos 3 e 4) desenvolve a programação dinâmica a partir do teorema de Banach e das condições de Blackwell, com as propriedades da função valor obtidas pelo argumento do subconjunto fechado usado aqui. A prova probabilística do teorema de Weierstrass pelos polinômios de Bernstein é de Bernstein (1912); as condições de suficiência para contrações são de Blackwell (1965).
