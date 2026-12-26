@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Risco, retorno e diversificação* (FIN-G04); *Escolha sob incerteza* (MIC-M02); *Otimização com restrições de desigualdade e dualidade* (MAT-M03)
+**Pré-requisitos:** *Risco, retorno e diversificação* (FIN-G04); *Escolha sob incerteza* (MIC-M02); @sec-mat-m03 (*Otimização com restrições de desigualdade e dualidade*)
 :::
 
 **Leituras principais:** @back2017, @campbell2018

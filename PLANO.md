@@ -10,14 +10,14 @@ Legenda de status: ○ planejado · ◔ rascunho · ◑ em revisão · ● compl
 
 | Parte | Capítulos | G | M | D | Escritos | Completos |
 |:--|--:|--:|--:|--:|--:|--:|
-| Matemática | 22 | 8 | 10 | 4 | 14 | 0 |
+| Matemática | 22 | 8 | 10 | 4 | 15 | 0 |
 | Probabilidade e Estatística | 16 | 6 | 6 | 4 | 16 | 0 |
 | Computação | 11 | 3 | 4 | 4 | 0 | 0 |
 | Microfundamentos | 12 | 5 | 6 | 1 | 6 | 0 |
 | Econometria | 30 | 9 | 11 | 10 | 1 | 0 |
 | Macroeconomia | 33 | 10 | 13 | 10 | 1 | 0 |
 | Finanças | 24 | 8 | 9 | 7 | 0 | 0 |
-| **Total** | **148** | 49 | 59 | 40 | 38 | 0 |
+| **Total** | **148** | 49 | 59 | 40 | 39 | 0 |
 
 ## Trilhas de leitura
 
@@ -44,7 +44,7 @@ Matemática, probabilidade e computação até o nível de mestrado — o mínim
 17. ◔ [Álgebra linear II: autovalores, decomposições e formas quadráticas](partes/01-matematica/mat-m02-algebra-linear-ii-autovalores-decomposicoes-e-formas.qmd) `MAT-M02`
 18. ◔ [Conjuntos convexos e separação](partes/01-matematica/mat-m08-conjuntos-convexos-e-separacao.qmd) `MAT-M08`
 19. ◔ [Funções convexas e subdiferencial](partes/01-matematica/mat-m09-funcoes-convexas-e-subdiferencial.qmd) `MAT-M09`
-20. ○ [Otimização com restrições de desigualdade e dualidade](partes/01-matematica/mat-m03-convexidade-e-otimizacao-com-restricoes-de-desigualdade.qmd) `MAT-M03`
+20. ◔ [Otimização com restrições de desigualdade e dualidade](partes/01-matematica/mat-m03-convexidade-e-otimizacao-com-restricoes-de-desigualdade.qmd) `MAT-M03`
 21. ◔ [Esperança condicional](partes/02-probabilidade-estatistica/est-m02-esperanca-condicional.qmd) `EST-M02`
 22. ◔ [Modos de convergência e teoremas-limite](partes/02-probabilidade-estatistica/est-m03-modos-de-convergencia-e-teoremas-limite.qmd) `EST-M03`
 
@@ -126,7 +126,7 @@ Ferramentas de análise, álgebra linear, otimização e dinâmica usadas no res
 | MAT-M02 | M | [Álgebra linear II: autovalores, decomposições e formas quadráticas](partes/01-matematica/mat-m02-algebra-linear-ii-autovalores-decomposicoes-e-formas.qmd) | MAT-G05 | ◔ rascunho |
 | MAT-M08 | M | [Conjuntos convexos e separação](partes/01-matematica/mat-m08-conjuntos-convexos-e-separacao.qmd) | MAT-M10 | ◔ rascunho |
 | MAT-M09 | M | [Funções convexas e subdiferencial](partes/01-matematica/mat-m09-funcoes-convexas-e-subdiferencial.qmd) | MAT-M08, MAT-G06 | ◔ rascunho |
-| MAT-M03 | M | [Otimização com restrições de desigualdade e dualidade](partes/01-matematica/mat-m03-convexidade-e-otimizacao-com-restricoes-de-desigualdade.qmd) | MAT-G07, MAT-M09 | ○ planejado |
+| MAT-M03 | M | [Otimização com restrições de desigualdade e dualidade](partes/01-matematica/mat-m03-convexidade-e-otimizacao-com-restricoes-de-desigualdade.qmd) | MAT-G07, MAT-M09 | ◔ rascunho |
 | MAT-M04 | M | [Estática comparativa: função implícita, envelope e teorema do máximo](partes/01-matematica/mat-m04-estatica-comparativa-funcao-implicita-envelope-e-teorema-do.qmd) | MAT-M03 | ○ planejado |
 | MAT-M05 | M | [Correspondências e teoremas de ponto fixo](partes/01-matematica/mat-m05-correspondencias-e-teoremas-de-ponto-fixo.qmd) | MAT-M01, MAT-M04 | ○ planejado |
 | MAT-M06 | M | [Sistemas dinâmicos: estabilidade, linearização e diagramas de fase](partes/01-matematica/mat-m06-sistemas-dinamicos-estabilidade-linearizacao-e-diagramas-de.qmd) | MAT-G08, MAT-M02 | ○ planejado |

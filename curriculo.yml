@@ -161,6 +161,7 @@ partes:
         titulo: "Otimização com restrições de desigualdade e dualidade"
         nivel: M
         prereq: [MAT-G07, MAT-M09]
+        status: rascunho
         leituras: [sundaram1996, boyd2004, delafuente2000]
         topicos: ["O teorema de Fritz John", "Condições de Karush–Kuhn–Tucker", "Qualificações de restrições e condição de Slater", "Suficiência sob convexidade", "Ponto de sela do lagrangeano", "Dualidade fraca e forte", "Sensibilidade e a função perturbação"]
       - id: MAT-M04

@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M03`
+[Mestrado]{.nivel .nivel-M} · [rascunho]{.status} · `MAT-M03`
 
 **Pré-requisitos:** @sec-mat-g07 (*Otimização: sem restrições e com restrições de igualdade*); @sec-mat-m09 (*Funções convexas e subdiferencial*)
 
@@ -10,14 +10,766 @@
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mat-m03-motivacao}
 
-1. O teorema de Fritz John
-2. Condições de Karush–Kuhn–Tucker
-3. Qualificações de restrições e condição de Slater
-4. Suficiência sob convexidade
-5. Ponto de sela do lagrangeano
-6. Dualidade fraca e forte
-7. Sensibilidade e a função perturbação
+Quase todo problema de otimização em economia tem restrições de **desigualdade**: o consumidor não pode gastar mais que sua renda (mas pode gastar menos), consumos e insumos não podem ser negativos, uma firma não pode produzir acima da capacidade, uma família não pode tomar emprestado além de um limite. O método de Lagrange do @sec-mat-g07 trata restrições de igualdade; para desigualdades, é preciso saber **quais restrições estão ativas** no ótimo — e essa é, em geral, parte da resposta.
+
+As condições de Karush–Kuhn–Tucker (KKT) resolvem a questão com uma ideia simples: cada restrição de desigualdade recebe um multiplicador **não negativo**, que só pode ser positivo se a restrição estiver ativa (**folga complementar**). Os multiplicadores continuam sendo preços-sombra — o valor marginal de relaxar cada restrição —, e a sua não negatividade expressa que relaxar uma restrição de desigualdade nunca piora o ótimo.
+
+Por trás das condições KKT está a geometria do @sec-mat-m08: no ótimo, nenhuma direção viável é de melhora, e o lema de Farkas transforma essa impossibilidade num vetor de multiplicadores. Em problemas convexos, essa conexão vai mais longe: a **dualidade** associa a cada problema de maximização um problema de minimização nos multiplicadores, com o mesmo valor ótimo — o que, em programação linear, é a relação entre quantidades e preços.
+
+O capítulo desenvolve:
+
+1. o teorema de Fritz John, por um argumento de penalização;
+2. as condições KKT e as qualificações de restrições;
+3. a suficiência sob concavidade e quase-concavidade, e as condições de segunda ordem;
+4. o lagrangiano, pontos de sela e a dualidade fraca e forte (condição de Slater);
+5. a sensibilidade do valor ótimo e a interpretação dos multiplicadores;
+6. a dualidade em programação linear.
+
+## O problema e as qualificações de restrições {#sec-mat-m03-problema}
+
+Ao longo do capítulo, consideramos o problema
+$$
+\text{(P)}\qquad \max_{\vb x \in U} f(\vb x) \quad\text{sujeito a}\quad g_i(\vb x) \leq b_i\ (i = 1, \dots, m), \qquad h_j(\vb x) = c_j\ (j = 1, \dots, \ell),
+$$
+com $U \subseteq \R^n$ aberto e $f, g_i, h_j$ de classe $C^1$ em $U$. Problemas de minimização se tratam trocando $f$ por $-f$; restrições do tipo $g(\vb x) \geq b$, escrevendo $-g(\vb x) \leq -b$; e a não negatividade $x_k \geq 0$ é a restrição $-x_k \leq 0$.
+
+::: {#def-mat-m03-qualificacao}
+## Restrições ativas e qualificações de restrições
+Seja $\vb x^*$ viável para (P). O conjunto das **restrições ativas** é $A(\vb x^*) = \{i : g_i(\vb x^*) = b_i\}$. Dizemos que vale em $\vb x^*$:
+
+(a) a **condição de independência linear (LICQ)** se os gradientes $\nabla g_i(\vb x^*)$, $i \in A(\vb x^*)$, e $\nabla h_j(\vb x^*)$, $j = 1, \dots, \ell$, são linearmente independentes;
+(b) a **condição de Mangasarian–Fromovitz (MFCQ)** se os $\nabla h_j(\vb x^*)$ são linearmente independentes e existe $\vb d$ com $\nabla g_i(\vb x^*)\T\vb d < 0$ para $i \in A(\vb x^*)$ e $\nabla h_j(\vb x^*)\T\vb d = 0$ para todo $j$.
 :::
+
+A LICQ implica a MFCQ: com os gradientes independentes, o sistema linear $\nabla g_i(\vb x^*)\T\vb d = -1$ ($i \in A$), $\nabla h_j(\vb x^*)\T\vb d = 0$ tem solução (@thm-mat-g05-existencia-unicidade). A MFCQ diz que existe uma direção que entra estritamente no conjunto definido pelas desigualdades ativas sem sair (em primeira ordem) da variedade das igualdades.
+
+## O teorema de Fritz John {#sec-mat-m03-fritz-john}
+
+::: {#thm-mat-m03-fritz-john}
+## Teorema de Fritz John
+Se $\vb x^*$ é um máximo local de (P), existem $\lambda_0 \geq 0$, $\mu_1, \dots, \mu_m \geq 0$ e $\lambda_1, \dots, \lambda_\ell \in \R$, não todos nulos, com
+$$
+\lambda_0\nabla f(\vb x^*) = \sum_{i=1}^m\mu_i\nabla g_i(\vb x^*) + \sum_{j=1}^\ell\lambda_j\nabla h_j(\vb x^*) \qquad\text{e}\qquad \mu_i\big(b_i - g_i(\vb x^*)\big) = 0 \text{ para todo } i .
+$$
+:::
+
+::: {.proof}
+Usamos um argumento de penalização (devido a McShane), que dispensa o teorema da função implícita. Seja $\varepsilon > 0$ tal que a bola fechada $\bar B = \bar B(\vb x^*, \varepsilon)$ está contida em $U$ e $f(\vb x) \leq f(\vb x^*)$ para todo $\vb x \in \bar B$ viável. Escreva $t^+ = \max\{t, 0\}$ e, para $k \in \N$,
+$$
+F_k(\vb x) = f(\vb x) - \frac k2\sum_i\big[(g_i(\vb x) - b_i)^+\big]^2 - \frac k2\sum_j\big(h_j(\vb x) - c_j\big)^2 - \frac12\norm{\vb x - \vb x^*}^2 .
+$$
+A função $t \mapsto (t^+)^2$ é de classe $C^1$, com derivada $2t^+$, de modo que $F_k$ é $C^1$. Pelo teorema de Weierstrass (@thm-mat-m01-weierstrass), $F_k$ atinge o máximo em $\bar B$ num ponto $\vb x_k$.
+
+*Passo 1: $\vb x_k \to \vb x^*$.* Como $F_k(\vb x_k) \geq F_k(\vb x^*) = f(\vb x^*)$ e $f$ é limitada em $\bar B$ por alguma constante $M$,
+$$
+\frac k2\Big(\sum_i[(g_i(\vb x_k) - b_i)^+]^2 + \sum_j(h_j(\vb x_k) - c_j)^2\Big) \leq f(\vb x_k) - f(\vb x^*) \leq 2M,
+$$
+e as violações das restrições em $\vb x_k$ tendem a zero. Seja $\bar{\vb x}$ o limite de uma subsequência de $(\vb x_k)$. Por continuidade, $\bar{\vb x}$ é viável e está em $\bar B$; logo $f(\bar{\vb x}) \leq f(\vb x^*)$. Por outro lado, $f(\vb x_k) - \frac12\norm{\vb x_k - \vb x^*}^2 \geq F_k(\vb x_k) \geq f(\vb x^*)$, e, no limite, $f(\bar{\vb x}) - \frac12\norm{\bar{\vb x} - \vb x^*}^2 \geq f(\vb x^*) \geq f(\bar{\vb x})$, o que força $\bar{\vb x} = \vb x^*$. Como toda subsequência convergente tem limite $\vb x^*$ e $\bar B$ é compacta, $\vb x_k \to \vb x^*$.
+
+*Passo 2: condições de primeira ordem.* Para $k$ grande, $\vb x_k$ está no interior de $\bar B$, e $\nabla F_k(\vb x_k) = \vb 0$:
+$$
+\nabla f(\vb x_k) - \sum_i\alpha_{ik}\nabla g_i(\vb x_k) - \sum_j\beta_{jk}\nabla h_j(\vb x_k) - (\vb x_k - \vb x^*) = \vb 0,
+$$
+com $\alpha_{ik} = k(g_i(\vb x_k) - b_i)^+ \geq 0$ e $\beta_{jk} = k(h_j(\vb x_k) - c_j)$. Seja $N_k = \norm{(1, \vb\alpha_k, \vb\beta_k)} \geq 1$ e divida a igualdade por $N_k$. O vetor $(1, \vb\alpha_k, \vb\beta_k)/N_k$ é unitário; uma subsequência converge para um vetor unitário $(\lambda_0, \vb\mu, \vb\lambda)$, com $\lambda_0 \geq 0$ e $\vb\mu \geq \vb 0$. Passando ao limite (os gradientes são contínuos e $\vb x_k - \vb x^* \to \vb 0$), obtemos a primeira condição.
+
+*Passo 3: folga complementar.* Se $g_i(\vb x^*) < b_i$, então $g_i(\vb x_k) < b_i$ para $k$ grande, $\alpha_{ik} = 0$ e $\mu_i = 0$.
+:::
+
+A conclusão do teorema de Fritz John é fraca num caso: se $\lambda_0 = 0$, ela não envolve $f$ e diz apenas algo sobre a geometria das restrições. É o que pode acontecer quando o conjunto viável tem uma "cúspide".
+
+::: {#exm-mat-m03-cuspide}
+## Uma falha da qualificação de restrições
+Considere $\max x_1$ sujeito a $x_2 \leq (1 - x_1)^3$ e $x_2 \geq 0$. O conjunto viável é a região sob a curva $(1 - x_1)^3$ e acima do eixo, para $x_1 \leq 1$, e o máximo é $\vb x^* = (1, 0)$. As duas restrições são ativas, com gradientes $(3(1 - x_1)^2, 1) = (0, 1)$ e $(0, -1)$, linearmente dependentes. Não existem $\mu_1, \mu_2 \geq 0$ com $(1, 0) = \mu_1(0, 1) + \mu_2(0, -1)$: as condições com $\lambda_0 = 1$ falham. As de Fritz John valem com $\lambda_0 = 0$ e $\mu_1 = \mu_2 = 1$ (@exr-mat-m03-cuspide).
+:::
+
+## As condições de Karush–Kuhn–Tucker {#sec-mat-m03-kkt}
+
+O **lagrangiano** de (P) é
+$$
+\mathcal L(\vb x, \vb\mu, \vb\lambda) = f(\vb x) - \sum_{i=1}^m\mu_i\big(g_i(\vb x) - b_i\big) - \sum_{j=1}^\ell\lambda_j\big(h_j(\vb x) - c_j\big),
+$$
+com a mesma convenção de sinal do @sec-mat-g07.
+
+::: {#thm-mat-m03-kkt}
+## Teorema de Karush–Kuhn–Tucker
+Seja $\vb x^*$ um máximo local de (P) em que vale a MFCQ (em particular, se vale a LICQ). Então existem $\vb\mu \in \R^m$ e $\vb\lambda \in \R^\ell$ tais que
+
+(a) **estacionariedade:** $\nabla f(\vb x^*) = \sum_i\mu_i\nabla g_i(\vb x^*) + \sum_j\lambda_j\nabla h_j(\vb x^*)$, isto é, $\nabla_{\vb x}\mathcal L(\vb x^*, \vb\mu, \vb\lambda) = \vb 0$;
+(b) **viabilidade primal:** $g_i(\vb x^*) \leq b_i$ e $h_j(\vb x^*) = c_j$;
+(c) **viabilidade dual:** $\mu_i \geq 0$;
+(d) **folga complementar:** $\mu_i(b_i - g_i(\vb x^*)) = 0$ para todo $i$.
+
+Sob a LICQ, os multiplicadores são únicos.
+:::
+
+::: {.proof}
+Pelo @thm-mat-m03-fritz-john, existem multiplicadores $(\lambda_0, \vb\mu, \vb\lambda)$ não todos nulos. Se fosse $\lambda_0 = 0$, teríamos $\sum_{i \in A}\mu_i\nabla g_i(\vb x^*) + \sum_j\lambda_j\nabla h_j(\vb x^*) = \vb 0$ (pela folga complementar, só as ativas contam). Multiplicando pela direção $\vb d$ da MFCQ, $\sum_{i \in A}\mu_i\nabla g_i(\vb x^*)\T\vb d = 0$, uma soma de termos não positivos; logo $\mu_i = 0$ para $i \in A$, e então $\sum_j\lambda_j\nabla h_j(\vb x^*) = \vb 0$ força $\vb\lambda = \vb 0$, pela independência — contradição. Logo $\lambda_0 > 0$, e dividimos tudo por $\lambda_0$. Sob a LICQ, se houvesse dois vetores de multiplicadores, a diferença daria uma combinação nula e não trivial de gradientes independentes.
+:::
+
+::: {#cor-mat-m03-lagrange}
+## O teorema de Lagrange em várias restrições
+O @thm-mat-g07-lagrange é o caso $m = 0$ do @thm-mat-m03-kkt: num extremo local de $f$ sujeito a $h_j(\vb x) = c_j$, com gradientes $\nabla h_j(\vb x^*)$ independentes, existem $\lambda_j$ com $\nabla f(\vb x^*) = \sum_j\lambda_j\nabla h_j(\vb x^*)$.
+:::
+
+::: {.proof}
+Para um máximo, é o @thm-mat-m03-kkt sem desigualdades (a LICQ é a hipótese). Para um mínimo, aplique-o a $-f$ e troque o sinal dos multiplicadores.
+:::
+
+A prova por penalização fornece, assim, uma demonstração do teorema de Lagrange geral alternativa à do @sec-mat-m04, que usa o teorema da função implícita. A folga complementar diz que, para cada $i$, ou a restrição está ativa, ou seu multiplicador é zero — ou ambos. Para resolver um problema pelas condições KKT, enumeram-se os possíveis conjuntos de restrições ativas: para cada um, resolvem-se as equações de estacionariedade com as ativas como igualdades e as demais com multiplicador zero, e descartam-se as soluções que violam alguma restrição ou têm algum multiplicador negativo.
+
+**Interpretação geométrica.** A estacionariedade com $\vb\mu \geq \vb 0$ diz que, no ótimo, $\nabla f(\vb x^*)$ está no cone gerado pelos gradientes das restrições ativas (mais o subespaço gerado pelos das igualdades). Se não estivesse, o lema de Farkas (@thm-mat-m08-farkas) daria uma direção $\vb d$ com $\nabla f(\vb x^*)\T\vb d > 0$ e $\nabla g_i(\vb x^*)\T\vb d \leq 0$ para as ativas: uma direção de melhora que, em primeira ordem, não viola as restrições. A qualificação de restrições é o que garante que essa aproximação de primeira ordem descreve corretamente o conjunto viável — o que falha na cúspide do @exm-mat-m03-cuspide.
+
+## Suficiência e condições de segunda ordem {#sec-mat-m03-suficiencia}
+
+::: {#thm-mat-m03-suficiencia}
+## Suficiência sob concavidade
+Suponha que $f$ seja côncava, que cada $g_i$ seja convexa e que cada $h_j$ seja afim, num aberto convexo $U$. Se $\vb x^*$ é viável e satisfaz as condições KKT com multiplicadores $(\vb\mu, \vb\lambda)$, então $\vb x^*$ é um máximo global de (P).
+:::
+
+::: {.proof}
+Para $\vb\mu \geq \vb 0$, a função $\vb x \mapsto \mathcal L(\vb x, \vb\mu, \vb\lambda)$ é côncava (soma de côncavas; os termos de $h_j$ são afins), e seu gradiente se anula em $\vb x^*$. Pela @eq-mat-m09-tangente (aplicada a $-\mathcal L$), $\vb x^*$ maximiza $\mathcal L(\cdot, \vb\mu, \vb\lambda)$ em $U$. Para $\vb x$ viável, $h_j(\vb x) = c_j$ e $\mu_i(g_i(\vb x) - b_i) \leq 0$, logo
+$$
+f(\vb x) \leq \mathcal L(\vb x, \vb\mu, \vb\lambda) \leq \mathcal L(\vb x^*, \vb\mu, \vb\lambda) = f(\vb x^*),
+$$
+em que a igualdade final usa a folga complementar.
+:::
+
+Em economia, a concavidade é frequentemente uma hipótese forte demais — uma utilidade Cobb–Douglas com retornos crescentes não é côncava —, enquanto a quase-concavidade é natural. O resultado seguinte cobre esse caso.
+
+::: {#thm-mat-m03-arrow-enthoven}
+## Suficiência sob quase-concavidade (Arrow–Enthoven)
+Suponha que $f$ seja quase-côncava, que cada $g_i$ seja quase-convexa e que não haja restrições de igualdade, num aberto convexo $U$. Se $\vb x^*$ é viável, satisfaz as condições KKT e $\nabla f(\vb x^*) \neq \vb 0$, então $\vb x^*$ é um máximo global de (P).
+:::
+
+::: {.proof}
+Suponha que exista $\vb x$ viável com $f(\vb x) > f(\vb x^*)$. Para $i \in A(\vb x^*)$, $g_i(\vb x) \leq b_i = g_i(\vb x^*)$, e a quase-convexidade de $g_i$ dá $\nabla g_i(\vb x^*)\T(\vb x - \vb x^*) \leq 0$ (@prp-mat-m09-quase (c), aplicada a $-g_i$). Pela estacionariedade e pela folga complementar,
+$$
+\nabla f(\vb x^*)\T(\vb x - \vb x^*) = \sum_{i \in A}\mu_i\nabla g_i(\vb x^*)\T(\vb x - \vb x^*) \leq 0 .
+$$
+Por outro lado, pela continuidade de $f$, $f(\vb x - \tau\nabla f(\vb x^*)) > f(\vb x^*)$ para $\tau > 0$ pequeno, e a quase-concavidade de $f$ (@prp-mat-m09-quase (c)) dá $\nabla f(\vb x^*)\T(\vb x - \tau\nabla f(\vb x^*) - \vb x^*) \geq 0$, isto é, $\nabla f(\vb x^*)\T(\vb x - \vb x^*) \geq \tau\norm{\nabla f(\vb x^*)}^2 > 0$ — contradição.
+:::
+
+A hipótese $\nabla f(\vb x^*) \neq \vb 0$ não pode ser omitida: $f(x) = x^3$ é quase-côncava, e $x^* = 0$ satisfaz as condições KKT de $\max x^3$ sujeito a $x \leq 1$ com $\mu = 0$, sem ser o máximo. Em problemas do consumidor com utilidade estritamente monótona, ela vale automaticamente.
+
+Quando as hipóteses de concavidade não valem, condições de segunda ordem permitem verificar que um ponto KKT é um máximo **local**. Elas envolvem a hessiana do lagrangiano restrita ao subespaço das direções que mantêm as restrições ativas.
+
+::: {#thm-mat-m03-segunda-ordem}
+## Condições de segunda ordem
+Sejam $f, g_i, h_j$ de classe $C^2$ e $\vb x^*$ um ponto KKT com multiplicadores $(\vb\mu, \vb\lambda)$, com **complementaridade estrita**: $\mu_i > 0$ para todo $i \in A(\vb x^*)$. Seja
+$$
+T = \{\vb d : \nabla g_i(\vb x^*)\T\vb d = 0 \ (i \in A(\vb x^*)),\ \nabla h_j(\vb x^*)\T\vb d = 0 \ (j = 1, \dots, \ell)\}
+$$
+e $\vb H$ a hessiana de $\mathcal L(\cdot, \vb\mu, \vb\lambda)$ em $\vb x^*$.
+
+(a) **Suficiente:** se $\vb d\T\vb H\vb d < 0$ para todo $\vb d \in T$ não nulo, $\vb x^*$ é um máximo local estrito de (P).
+(b) **Necessária:** se $\vb x^*$ é um máximo local e vale a LICQ, então $\vb d\T\vb H\vb d \leq 0$ para todo $\vb d \in T$.
+:::
+
+::: {.proof}
+Para (a), suponha que existam pontos viáveis $\vb x_k \to \vb x^*$, $\vb x_k \neq \vb x^*$, com $f(\vb x_k) \geq f(\vb x^*)$. Seja $\vb d_k = (\vb x_k - \vb x^*)/\norm{\vb x_k - \vb x^*}$; passando a uma subsequência, $\vb d_k \to \vb d$, com $\norm{\vb d} = 1$. Para $i \in A$, $g_i(\vb x_k) - g_i(\vb x^*) \leq 0$; dividindo por $\norm{\vb x_k - \vb x^*}$ e passando ao limite (pela definição de derivada), $\nabla g_i(\vb x^*)\T\vb d \leq 0$. Do mesmo modo, $\nabla h_j(\vb x^*)\T\vb d = 0$ e $\nabla f(\vb x^*)\T\vb d \geq 0$. Pela estacionariedade, $0 \leq \nabla f(\vb x^*)\T\vb d = \sum_{i \in A}\mu_i\nabla g_i(\vb x^*)\T\vb d \leq 0$, e, como cada $\mu_i > 0$, $\nabla g_i(\vb x^*)\T\vb d = 0$ para $i \in A$: $\vb d \in T$. Agora, como $\mu_i(g_i(\vb x_k) - b_i) \leq 0$ e $h_j(\vb x_k) = c_j$,
+$$
+\mathcal L(\vb x_k) \geq f(\vb x_k) \geq f(\vb x^*) = \mathcal L(\vb x^*),
+$$
+omitindo os multiplicadores fixos. Pela fórmula de Taylor (@thm-mat-g06-taylor) e por $\nabla_{\vb x}\mathcal L(\vb x^*) = \vb 0$, $\mathcal L(\vb x_k) - \mathcal L(\vb x^*) = \frac12(\vb x_k - \vb x^*)\T\vb H_{\mathcal L}(\vb c_k)(\vb x_k - \vb x^*)$, com $\vb c_k$ no segmento. Dividindo por $\norm{\vb x_k - \vb x^*}^2$ e passando ao limite, $\vb d\T\vb H\vb d \geq 0$, contradizendo a hipótese para $\vb d \in T \setminus \{\vb 0\}$.
+
+A parte (b) exige construir, para cada $\vb d \in T$, uma curva viável que passa por $\vb x^*$ na direção $\vb d$ e mantém as restrições ativas; isso usa o teorema da função implícita e é feito no @sec-mat-m04.
+:::
+
+Com $T$ descrito pelas restrições ativas, o critério da hessiana orlada do @sec-mat-g07 é a forma determinantal de "$\vb H$ negativa definida em $T$" (@simon1994). Sem complementaridade estrita, $T$ deve ser trocado pelo **cone crítico**, que impõe $\nabla g_i(\vb x^*)\T\vb d \leq 0$ (e não igualdade) para as restrições ativas com multiplicador nulo.
+
+## Lagrangiano, pontos de sela e dualidade {#sec-mat-m03-dualidade}
+
+Para estudar a dualidade, consideramos o problema com desigualdades
+$$
+\text{(P)}\qquad v^* = \sup\{f(\vb x) : \vb x \in X,\ g_i(\vb x) \leq b_i,\ i = 1, \dots, m\},
+$$
+em que $X \subseteq \R^n$ é um conjunto qualquer (restrições "fáceis", como a não negatividade) e não se exige diferenciabilidade. Restrições de igualdade afins podem ser escritas como pares de desigualdades. Com $\mathcal L(\vb x, \vb\mu) = f(\vb x) - \vb\mu\T(\vb g(\vb x) - \vb b)$, a **função dual** é
+$$
+\theta(\vb\mu) = \sup_{\vb x \in X}\mathcal L(\vb x, \vb\mu), \qquad \vb\mu \geq \vb 0,
+$$
+e o **problema dual** é $\text{(D)}\ \ d^* = \inf_{\vb\mu \geq \vb 0}\theta(\vb\mu)$.
+
+::: {#prp-mat-m03-fraca}
+## Dualidade fraca
+A função dual $\theta$ é convexa (com valores em $\R \cup \{+\infty\}$), e $f(\vb x) \leq \theta(\vb\mu)$ para todo $\vb x$ viável e todo $\vb\mu \geq \vb 0$. Em consequência, $v^* \leq d^*$.
+:::
+
+::: {.proof}
+$\theta$ é o supremo, sobre $\vb x \in X$, das funções afins $\vb\mu \mapsto f(\vb x) - \vb\mu\T(\vb g(\vb x) - \vb b)$, logo é convexa (@prp-mat-m09-operacoes (b)) — sem nenhuma hipótese sobre $f$, $\vb g$ ou $X$. Se $\vb x$ é viável e $\vb\mu \geq \vb 0$, $\vb\mu\T(\vb g(\vb x) - \vb b) \leq 0$, e $f(\vb x) \leq \mathcal L(\vb x, \vb\mu) \leq \theta(\vb\mu)$.
+:::
+
+A diferença $d^* - v^*$ é a **folga de dualidade**. Em problemas não convexos, ela pode ser positiva (@exr-mat-m03-folga); em problemas convexos que satisfazem uma qualificação de restrições, ela é nula.
+
+::: {#thm-mat-m03-forte}
+## Dualidade forte (condição de Slater)
+Suponha que $X$ seja convexo, $f$ côncava em $X$, cada $g_i$ convexa em $X$, $v^*$ finito, e que valha a **condição de Slater**: existe $\bar{\vb x} \in X$ com $g_i(\bar{\vb x}) < b_i$ para todo $i$. Então $v^* = d^*$, e o problema dual tem solução: existe $\vb\mu^* \geq \vb 0$ com $\theta(\vb\mu^*) = v^*$.
+:::
+
+::: {.proof}
+Considere os conjuntos de $\R^m \times \R$
+$$
+\mathcal A = \{(\vb z, t) : \exists\,\vb x \in X \text{ com } \vb g(\vb x) - \vb b \leq \vb z \text{ e } f(\vb x) \geq t\}, \qquad \mathcal B = \{(\vb 0, s) : s > v^*\} .
+$$
+$\mathcal A$ é convexo: se $(\vb z, t)$ e $(\vb z', t')$ correspondem a $\vb x$ e $\vb x'$, o ponto $\vb x_\lambda = \lambda\vb x + (1 - \lambda)\vb x'$ serve para a combinação convexa, pela convexidade de $\vb g$ e pela concavidade de $f$. $\mathcal B$ é convexo, e os dois são disjuntos: um ponto $(\vb 0, s)$ em $\mathcal A$ daria $\vb x$ viável com $f(\vb x) \geq s > v^*$. Pelo @thm-mat-m08-separacao, existe $(\vb\mu, \alpha) \neq (\vb 0, 0)$ com
+$$
+\alpha t - \vb\mu\T\vb z \leq \alpha s \qquad\text{para todos } (\vb z, t) \in \mathcal A \text{ e } s > v^* .
+$$
+Como $\mathcal A$ contém, com $(\vb z, t)$, todos os pontos $(\vb z + \vb w, t - r)$ com $\vb w \geq \vb 0$ e $r \geq 0$, a desigualdade só pode valer para todos eles se $\vb\mu \geq \vb 0$ e $\alpha \geq 0$. Fazendo $s \downarrow v^*$ e tomando, para cada $\vb x \in X$, o ponto $(\vb g(\vb x) - \vb b, f(\vb x)) \in \mathcal A$,
+$$
+\alpha f(\vb x) - \vb\mu\T(\vb g(\vb x) - \vb b) \leq \alpha v^* \qquad\text{para todo } \vb x \in X .
+$$
+Se fosse $\alpha = 0$, então $\vb\mu \neq \vb 0$, $\vb\mu \geq \vb 0$ e $\vb\mu\T(\vb g(\vb x) - \vb b) \geq 0$ para todo $\vb x \in X$; mas, no ponto de Slater, $\vb\mu\T(\vb g(\bar{\vb x}) - \vb b) < 0$. Logo $\alpha > 0$; com $\vb\mu^* = \vb\mu/\alpha$, a desigualdade diz que $\mathcal L(\vb x, \vb\mu^*) \leq v^*$ para todo $\vb x \in X$, isto é, $\theta(\vb\mu^*) \leq v^*$. Pela dualidade fraca, $\theta(\vb\mu^*) = d^* = v^*$.
+:::
+
+A condição de Slater é uma qualificação de restrições para problemas convexos: ela exclui, por exemplo, o conjunto viável $\{x : x^2 \leq 0\} = \{0\}$, em que não há ponto estritamente viável e os multiplicadores podem não existir (@exr-mat-m03-slater).
+
+::: {#thm-mat-m03-sela}
+## Pontos de sela e condições KKT
+(a) Um par $(\vb x^*, \vb\mu^*)$, com $\vb x^* \in X$ e $\vb\mu^* \geq \vb 0$, é um **ponto de sela** do lagrangiano,
+$$
+\mathcal L(\vb x, \vb\mu^*) \leq \mathcal L(\vb x^*, \vb\mu^*) \leq \mathcal L(\vb x^*, \vb\mu) \qquad\text{para todos } \vb x \in X,\ \vb\mu \geq \vb 0,
+$$
+se, e somente se, $\vb x^*$ resolve (P), $\vb\mu^*$ resolve (D) e $v^* = d^*$. Nesse caso, vale a folga complementar $\mu_i^*(b_i - g_i(\vb x^*)) = 0$.
+(b) Sob as hipóteses do @thm-mat-m03-forte, com $X = U$ aberto e $f, g_i$ diferenciáveis, $\vb x^*$ resolve (P) se, e somente se, existe $\vb\mu^*$ tal que $(\vb x^*, \vb\mu^*)$ satisfaz as condições KKT. Nenhuma outra qualificação de restrições é necessária.
+:::
+
+::: {.proof}
+Para (a), a segunda desigualdade da sela diz que $-\vb\mu\T(\vb g(\vb x^*) - \vb b) \geq -\vb\mu^{*\top}(\vb g(\vb x^*) - \vb b)$ para todo $\vb\mu \geq \vb 0$; fazendo $\mu_i \to \infty$, $g_i(\vb x^*) \leq b_i$ — $\vb x^*$ é viável —, e, com $\vb\mu = \vb 0$, $\vb\mu^{*\top}(\vb g(\vb x^*) - \vb b) \geq 0$, que, com o sinal oposto garantido pela viabilidade, dá a folga complementar. Então $\theta(\vb\mu^*) = \mathcal L(\vb x^*, \vb\mu^*) = f(\vb x^*)$ pela primeira desigualdade, e a dualidade fraca, $f(\vb x^*) \leq v^* \leq d^* \leq \theta(\vb\mu^*)$, fecha o argumento. Reciprocamente, se $\vb x^*$ e $\vb\mu^*$ são ótimos com $f(\vb x^*) = \theta(\vb\mu^*)$, então $f(\vb x^*) \leq \mathcal L(\vb x^*, \vb\mu^*) \leq \theta(\vb\mu^*) = f(\vb x^*)$, de modo que $\vb\mu^{*\top}(\vb g(\vb x^*) - \vb b) = 0$, a primeira desigualdade da sela é a definição de $\theta$, e a segunda segue de $\mathcal L(\vb x^*, \vb\mu) = f(\vb x^*) - \vb\mu\T(\vb g(\vb x^*) - \vb b) \geq f(\vb x^*)$.
+
+Para (b), se $\vb x^*$ resolve (P), o @thm-mat-m03-forte dá $\vb\mu^*$ e, por (a), $(\vb x^*, \vb\mu^*)$ é um ponto de sela; a primeira desigualdade diz que $\vb x^*$ maximiza $\mathcal L(\cdot, \vb\mu^*)$ no aberto $U$, logo $\nabla_{\vb x}\mathcal L(\vb x^*, \vb\mu^*) = \vb 0$; com a folga complementar, valem as condições KKT. A recíproca é o @thm-mat-m03-suficiencia.
+:::
+
+O dual tem uma interpretação econômica direta: $\vb\mu$ é um vetor de **preços** pelo uso dos recursos $\vb b$; dado $\vb\mu$, o agente escolhe $\vb x$ livremente, pagando $\vb\mu\T(\vb g(\vb x) - \vb b)$ pelo que exceder e recebendo pelo que poupar. $\theta(\vb\mu)$ é o melhor que ele obtém com esses preços, e o dual procura os preços que tornam a liberdade de escolha inócua — que "descentralizam" a solução do problema com restrições.
+
+## Sensibilidade e a função perturbação {#sec-mat-m03-sensibilidade}
+
+Seja $v(\vb u) = \sup\{f(\vb x) : \vb x \in X,\ \vb g(\vb x) \leq \vb b + \vb u\}$ o valor ótimo quando os recursos aumentam de $\vb u$ — a **função perturbação**, ou função valor.
+
+::: {#thm-mat-m03-sensibilidade}
+## Multiplicadores como preços-sombra
+Sob as hipóteses do @thm-mat-m03-forte, $v$ é côncava e não decrescente, e, se $\vb\mu^*$ resolve o dual,
+$$
+v(\vb u) \leq v(\vb 0) + \vb\mu^{*\top}\vb u \qquad\text{para todo } \vb u .
+$$
+Isto é, $\vb\mu^*$ é um supergradiente de $v$ em $\vb 0$ ($-\vb\mu^* \in \partial(-v)(\vb 0)$). Se $v$ é diferenciável em $\vb 0$, então $\nabla v(\vb 0) = \vb\mu^*$.
+:::
+
+::: {.proof}
+A monotonicidade é imediata: aumentar $\vb u$ amplia o conjunto viável. Para a concavidade, se $\vb x$ é viável para $\vb u$ e $\vb x'$ para $\vb u'$, a convexidade de $\vb g$ torna $\lambda\vb x + (1 - \lambda)\vb x'$ viável para $\lambda\vb u + (1 - \lambda)\vb u'$, e a concavidade de $f$ dá $v(\lambda\vb u + (1 - \lambda)\vb u') \geq \lambda f(\vb x) + (1 - \lambda)f(\vb x')$; tomando supremos, segue a concavidade. Para a desigualdade, seja $\vb x \in X$ com $\vb g(\vb x) \leq \vb b + \vb u$. Então, como $\vb\mu^* \geq \vb 0$,
+$$
+f(\vb x) \leq f(\vb x) - \vb\mu^{*\top}(\vb g(\vb x) - \vb b - \vb u) = \mathcal L(\vb x, \vb\mu^*) + \vb\mu^{*\top}\vb u \leq \theta(\vb\mu^*) + \vb\mu^{*\top}\vb u = v(\vb 0) + \vb\mu^{*\top}\vb u,
+$$
+e basta tomar o supremo em $\vb x$. Se $v$ é diferenciável em $\vb 0$, a função $\vb u \mapsto v(\vb 0) + \vb\mu^{*\top}\vb u - v(\vb u)$ é não negativa e se anula em $\vb 0$, onde tem, portanto, um mínimo; seu gradiente, $\vb\mu^* - \nabla v(\vb 0)$, é nulo.
+:::
+
+O teorema generaliza o @thm-mat-g07-multiplicador: $\mu_i^*$ é o aumento do valor ótimo por unidade adicional do recurso $i$ — o preço máximo que se pagaria por ela. Uma restrição com folga tem preço-sombra zero (relaxá-la não muda nada), o que é a folga complementar lida economicamente. Quando $v$ não é diferenciável — o que acontece tipicamente em programação linear, em valores de $\vb b$ nos quais a base ótima muda —, os multiplicadores não são únicos e formam o conjunto dos supergradientes. A versão local, para problemas não convexos com soluções regulares, é o teorema do envelope do @sec-mat-m04.
+
+## Programação linear {#sec-mat-m03-programacao-linear}
+
+O problema de **programação linear** na forma canônica e seu dual são
+$$
+\text{(PL)}\quad \max_{\vb x}\ \vb c\T\vb x \ \ \text{s.a.}\ \ \vb A\vb x \leq \vb b,\ \vb x \geq \vb 0; \qquad\qquad \text{(DL)}\quad \min_{\vb y}\ \vb b\T\vb y \ \ \text{s.a.}\ \ \vb A\T\vb y \geq \vb c,\ \vb y \geq \vb 0 .
+$$
+Na leitura clássica, $x_k$ é o nível da atividade $k$, $c_k$ seu lucro unitário, $a_{ik}$ o uso do recurso $i$ por unidade da atividade, e $b_i$ a disponibilidade do recurso; $y_i$ é o preço do recurso $i$. O dual pede os preços de menor valor total que tornam toda atividade não lucrativa quando os recursos são pagos a esses preços. O dual (DL) é o problema dual lagrangiano de (PL) com $X = \R^n_+$ (@exr-mat-m03-dual-pl).
+
+::: {#thm-mat-m03-pl}
+## Dualidade em programação linear
+(a) Se $\vb x$ é viável para (PL) e $\vb y$ para (DL), então $\vb c\T\vb x \leq \vb b\T\vb y$.
+(b) Se (PL) tem solução ótima $\vb x^*$, então (DL) tem solução ótima $\vb y^*$, e $\vb c\T\vb x^* = \vb b\T\vb y^*$.
+(c) **Folga complementar:** $\vb x$ e $\vb y$ viáveis são ótimos se, e somente se, $y_i(b_i - (\vb A\vb x)_i) = 0$ para todo $i$ e $x_k((\vb A\T\vb y)_k - c_k) = 0$ para todo $k$.
+:::
+
+::: {.proof}
+Para (a), $\vb c\T\vb x \leq (\vb A\T\vb y)\T\vb x = \vb y\T\vb A\vb x \leq \vb y\T\vb b$, usando $\vb x \geq \vb 0$ e depois $\vb y \geq \vb 0$.
+
+Para (b), sejam $I = \{i : (\vb A\vb x^*)_i = b_i\}$ as restrições de recursos ativas e $Z = \{k : x_k^* = 0\}$. Não existe $\vb d$ com $\vb c\T\vb d > 0$, $\vb a_i\T\vb d \leq 0$ para $i \in I$ e $d_k \geq 0$ para $k \in Z$ (em que $\vb a_i\T$ é a linha $i$ de $\vb A$): se existisse, $\vb x^* + t\vb d$ seria viável para $t > 0$ pequeno — as restrições não ativas continuam satisfeitas — e teria valor maior. Seja $\vb M$ a matriz de linhas $\vb a_i\T$ ($i \in I$) e $-\vb e_k\T$ ($k \in Z$). Não há $\vb d$ com $\vb M\vb d \leq \vb 0$ e $\vb c\T\vb d > 0$; pelo lema de Farkas (@thm-mat-m08-farkas, com $\vb d = -\vb y$), existe $\vb z \geq \vb 0$ com $\vb M\T\vb z = \vb c$, isto é, $\vb c = \sum_{i \in I}y_i\vb a_i - \sum_{k \in Z}w_k\vb e_k$ com $y_i, w_k \geq 0$. Complete $\vb y$ com zeros fora de $I$. Então $\vb A\T\vb y = \vb c + \vb w \geq \vb c$ e $\vb y \geq \vb 0$: $\vb y$ é viável para (DL). Além disso, $\vb b\T\vb y = \sum_{i \in I}y_i(\vb A\vb x^*)_i = \vb y\T\vb A\vb x^* = (\vb c + \vb w)\T\vb x^* = \vb c\T\vb x^*$, porque $w_k = 0$ fora de $Z$ e $x_k^* = 0$ em $Z$. Por (a), $\vb y$ é ótimo.
+
+Para (c), as duas desigualdades da prova de (a) são igualdades se, e somente se, $\vb x\T(\vb A\T\vb y - \vb c) = 0$ e $\vb y\T(\vb b - \vb A\vb x) = 0$, o que, por serem somas de termos não negativos, equivale às condições termo a termo. Por (a) e (b), $\vb x$ e $\vb y$ viáveis são ótimos se, e somente se, $\vb c\T\vb x = \vb b\T\vb y$.
+:::
+
+A folga complementar tem a leitura econômica clássica: um recurso que sobra tem preço zero, e uma atividade operada em nível positivo tem lucro econômico zero aos preços duais (não deixa "lucro puro" depois de pagar os recursos). Em restrições lineares, nenhuma qualificação de restrições é necessária — o lema de Farkas cuida de tudo —, e por isso a dualidade de programação linear vale sem a condição de Slater. O teorema completo (se um dos problemas é ilimitado, o outro é inviável; se ambos são viáveis, ambos têm solução) segue do mesmo argumento (@boyd2004).
+
+## Pontes {#sec-mat-m03-pontes}
+
+- **Convexidade (@sec-mat-m08, @sec-mat-m09).** KKT como $\vb 0 \in \partial f + N_C$; o lema de Farkas na prova da dualidade linear; a separação na dualidade forte.
+- **Estática comparativa (@sec-mat-m04).** A condição de segunda ordem necessária e o teorema do envelope, que generaliza o @thm-mat-m03-sensibilidade para problemas regulares não convexos.
+- **Microeconomia (@sec-mic-m01, @sec-mic-m03).** Soluções de canto na demanda; dualidade entre maximização de utilidade e minimização de dispêndio; o planejador com pesos de Pareto; preços como multiplicadores.
+- **Macroeconomia (@sec-mac-m04, @sec-mat-d01).** Restrições de crédito e a equação de Euler com desigualdade; o princípio do máximo de Pontryagin como versão dinâmica das condições KKT.
+- **Finanças (@sec-fin-m01).** Escolha de carteira com restrições de venda a descoberto e de alavancagem.
+- **Computação (@sec-cmp-m01).** Métodos de penalização, de barreira e de pontos interiores; o método simplex.
+
+## Interativo {#sec-mat-m03-interativo}
+
+::: {.content-visible when-format="html"}
+**Demanda com racionamento.** Um consumidor com utilidade $u = a\log x_1 + (1 - a)\log x_2$ e renda $w = 10$ enfrenta o preço $p_1$ do bem 1 (o bem 2 tem preço 1) e um **limite de compra** $x_1 \leq R$. O gráfico mostra o conjunto viável, a curva de indiferença pelo ótimo e, a partir do ótimo, o gradiente da utilidade (azul) decomposto como $\mu_b\nabla g_b + \mu_R\nabla g_R$: o gradiente da restrição orçamentária vezes seu multiplicador (âmbar) mais o da restrição de racionamento (verde). Quando o racionamento não é ativo, $\mu_R = 0$ e o gradiente é proporcional aos preços.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof aM03 = controle("peso a do bem 1", [0.1, 0.9], {valor: 0.6, passo: 0.01, casas: 2})
+viewof p1M03 = controle("preço p₁", [0.5, 3], {valor: 1, passo: 0.05, casas: 2})
+viewof rM03 = controle("limite de compra R", [0.5, 10], {valor: 4, passo: 0.1, casas: 1})
+```
+
+```{ojs}
+//| echo: false
+md`Ótimo: x₁ = **${fmtM03(kktM03.x1)}**, x₂ = **${fmtM03(kktM03.x2)}**. Multiplicadores: μ_b = ${fmtM03(kktM03.mb, 4)} (utilidade por real de renda), μ_R = ${fmtM03(kktM03.mr, 4)}. ${kktM03.mr > 1e-9 ? `O racionamento é ativo: uma unidade a mais de cota vale ${fmtM03(kktM03.mr / kktM03.mb)} reais para o consumidor, acima do preço ${fmtM03(p1M03)} — ele pagaria até p₁ + μ_R/μ_b = ${fmtM03(p1M03 + kktM03.mr / kktM03.mb)} por ela.` : "O racionamento não é ativo (folga complementar: μ_R = 0)."}`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 460, grid: true,
+  x: {label: "x₁", domain: [0, 12]}, y: {label: "x₂", domain: [0, 11]},
+  marks: [
+    Plot.line(kktM03.regiao, {x: "x", y: "y", fill: "#9AA5B1", fillOpacity: 0.25, stroke: "#9AA5B1"}),
+    Plot.line(kktM03.indif, {x: "x", y: "y", stroke: "#2F5D8A", strokeDasharray: "5,3", clip: true}),
+    Plot.arrow(kktM03.setas, {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: "cor", strokeWidth: 2.5, headLength: 10}),
+    Plot.dot([{x: kktM03.x1, y: kktM03.x2}], {x: "x", y: "y", r: 6, fill: "#8C2F39"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+fmtM03 = (v, c = 2) => v.toFixed(c).replace(".", ",")
+kktM03 = {
+  const a = aM03, p1 = p1M03, R = rM03, w = 10, p2 = 1
+  let x1 = a * w / p1, x2, mb, mr
+  if (x1 <= R) { x2 = (1 - a) * w / p2; mb = 1 / w; mr = 0 }
+  else { x1 = R; x2 = (w - p1 * R) / p2; mb = (1 - a) / (p2 * x2); mr = a / R - mb * p1 }
+  const xmax = Math.min(R, w / p1)
+  const regiao = [{x: 0, y: 0}, {x: 0, y: w / p2}, {x: xmax, y: (w - p1 * xmax) / p2}, {x: xmax, y: 0}, {x: 0, y: 0}]
+  const U = a * Math.log(x1) + (1 - a) * Math.log(x2)
+  const indif = d3.range(1, 241).map(i => { const x = 12 * i / 240; return {x, y: Math.exp((U - a * Math.log(x)) / (1 - a))} })
+  const gu = [a / x1, (1 - a) / x2]
+  const esc = 3.5 / Math.hypot(gu[0], gu[1])
+  const vb = [mb * p1 * esc, mb * p2 * esc], vr = [mr * esc, 0]
+  const setas = [
+    {x1: x1, y1: x2, x2: x1 + gu[0] * esc, y2: x2 + gu[1] * esc, cor: "#2F5D8A"},
+    {x1: x1, y1: x2, x2: x1 + vb[0], y2: x2 + vb[1], cor: "#C98B2B"}
+  ]
+  if (mr > 1e-9) setas.push({x1: x1 + vb[0], y1: x2 + vb[1], x2: x1 + vb[0] + vr[0], y2: x2 + vb[1] + vr[1], cor: "#3A7D44"})
+  return {x1, x2, mb, mr, regiao, indif, setas}
+}
+```
+:::
+
+**Dualidade e folga de dualidade.** O gráfico mostra a função dual $\theta(\mu)$ de dois problemas com a restrição $x \leq b$: um **convexo**, $\max -(x - 2)^2$ em $\R$, e um **não convexo**, $\max x^2$ em $[0, 3]$. A linha tracejada é o valor ótimo primal $v^*$. Pela dualidade fraca, $\theta(\mu) \geq v^*$ para todo $\mu \geq 0$; no problema convexo, o mínimo de $\theta$ toca $v^*$ (dualidade forte); no não convexo, sobra uma folga.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof probM03 = seletor("problema", ["convexo: max −(x − 2)²", "não convexo: max x² em [0, 3]"])
+viewof bM03 = controle("recurso b", [0.2, 2.8], {valor: 1, passo: 0.05, casas: 2})
+```
+
+```{ojs}
+//| echo: false
+md`v∗ = ${fmtM03(dualM03.v, 3)}; min θ = ${fmtM03(dualM03.dmin, 3)} em μ∗ = ${fmtM03(dualM03.mu, 3)}. ${dualM03.dmin - dualM03.v > 1e-6 ? `**Folga de dualidade: ${fmtM03(dualM03.dmin - dualM03.v, 3)}.**` : "**Sem folga de dualidade.**"}`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 640, height: 300, grid: true,
+  x: {label: "μ", domain: [0, 6]}, y: {label: "θ(μ)"},
+  marks: [
+    Plot.line(dualM03.curva, {x: "mu", y: "theta", stroke: "#2F5D8A", strokeWidth: 2}),
+    Plot.ruleY([dualM03.v], {stroke: "#8C2F39", strokeDasharray: "5,3"}),
+    Plot.dot([{mu: dualM03.mu, theta: dualM03.dmin}], {x: "mu", y: "theta", r: 6, fill: "#2F5D8A"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+dualM03 = {
+  const b = bM03, convexo = probM03.startsWith("convexo")
+  const theta = convexo ? (mu => mu * mu / 4 - mu * (2 - b)) : (mu => mu * b + Math.max(0, 9 - 3 * mu))
+  const v = convexo ? (b < 2 ? -((b - 2) ** 2) : 0) : b * b
+  const curva = d3.range(0, 601).map(i => ({mu: 6 * i / 600, theta: theta(6 * i / 600)}))
+  const melhor = d3.least(curva, d => d.theta)
+  return {v, curva, dmin: melhor.theta, mu: melhor.mu}
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — a decomposição do gradiente da utilidade pelos gradientes das restrições ativas num problema do consumidor com racionamento, e a função dual de um problema convexo e de um não convexo, com e sem folga de dualidade — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-mat-m03-laboratorio}
+
+### O método de penalização da prova
+
+Para $\max x_1 + x_2$ sujeito a $x_1^2 + x_2^2 \leq 1$, a solução é $\vb x^* = (1, 1)/\sqrt2$, com multiplicador $\mu = 1/\sqrt2$. Maximizamos as funções penalizadas $F_k$ da prova do @thm-mat-m03-fritz-john e verificamos que $\vb x_k \to \vb x^*$ e que $k(g(\vb x_k) - 1)^+ \to \mu$.
+
+```{python}
+import numpy as np
+from scipy import optimize
+
+xs = np.array([1.0, 1.0]) / np.sqrt(2)
+
+
+def F(x, k):
+    viol = max(x @ x - 1, 0.0)
+    return -(x.sum() - k / 2 * viol ** 2 - 0.5 * np.sum((x - xs) ** 2))
+
+
+for k in [1, 10, 100, 1000, 10_000]:
+    xk = optimize.minimize(F, xs, args=(k,), method="BFGS",
+                           options={"gtol": 1e-10}).x
+    print(f"k = {k:>6}: x_k = {np.round(xk, 5)}; "
+          f"k (g - 1)+ = {k * max(xk @ xk - 1, 0):.5f}")
+print(f"mu exato = {1 / np.sqrt(2):.5f}")
+```
+
+### Condições KKT com um otimizador numérico
+
+Resolvemos o problema do consumidor com racionamento do interativo com o otimizador SLSQP e recuperamos os multiplicadores pela estacionariedade, verificando a folga complementar.
+
+```{python}
+a, p1, w, R = 0.6, 1.0, 10.0, 4.0
+
+
+def menos_u(x):
+    return -(a * np.log(x[0]) + (1 - a) * np.log(x[1]))
+
+
+restr = [{"type": "ineq", "fun": lambda x: w - p1 * x[0] - x[1]},
+         {"type": "ineq", "fun": lambda x: R - x[0]}]
+sol = optimize.minimize(menos_u, [1.0, 1.0], method="SLSQP",
+                        constraints=restr, bounds=[(1e-6, None)] * 2)
+x1, x2 = sol.x
+mu_b = (1 - a) / x2                       # da derivada em x2
+mu_r = a / x1 - mu_b * p1                 # da derivada em x1
+print(f"x* = ({x1:.4f}, {x2:.4f})")
+print(f"mu_b = {mu_b:.4f}; mu_R = {mu_r:.4f}")
+print(f"folgas: orcamento {w - p1 * x1 - x2:.1e}; cota {R - x1:.1e}")
+```
+
+### Dualidade em programação linear
+
+Uma fábrica produz três bens com três recursos. Resolvemos o primal e o dual com o algoritmo HiGHS, comparamos os valores ótimos e os preços-sombra que o otimizador devolve, e verificamos a folga complementar.
+
+```{python}
+c = np.array([30.0, 20.0, 50.0])               # lucro unitario
+A = np.array([[2.0, 1.0, 3.0],                 # horas de maquina
+              [1.0, 2.0, 2.0],                 # horas de trabalho
+              [1.0, 0.0, 2.0]])                # materia-prima
+b = np.array([100.0, 80.0, 50.0])
+pl = optimize.linprog(-c, A_ub=A, b_ub=b, bounds=[(0, None)] * 3,
+                      method="highs")
+dl = optimize.linprog(b, A_ub=-A.T, b_ub=-c, bounds=[(0, None)] * 3,
+                      method="highs")
+x, y = pl.x, dl.x
+print(f"primal: x = {np.round(x, 3)}; valor {c @ x:.3f}")
+print(f"dual:   y = {np.round(y, 3)}; valor {b @ y:.3f}")
+sombra = -pl.ineqlin.marginals
+print("precos-sombra do otimizador:", np.round(sombra, 3))
+print("folgas dos recursos:", np.round(b - A @ x, 3),
+      "| lucro economico:", np.round(c - A.T @ y, 3))
+```
+
+### Sensibilidade: o multiplicador como derivada do valor
+
+Variamos a disponibilidade de horas de máquina e comparamos a derivada numérica do valor ótimo com o preço-sombra; a função valor é côncava e linear por partes, com quebras onde a base ótima muda.
+
+```{python}
+def valor(b1):
+    r = optimize.linprog(-c, A_ub=A, b_ub=[b1, b[1], b[2]],
+                         bounds=[(0, None)] * 3, method="highs")
+    return -r.fun
+
+
+h = 1e-4
+deriv = (valor(100 + h) - valor(100 - h)) / (2 * h)
+print(f"dv/db1 numerica = {deriv:.4f}; preco-sombra y1 = {y[0]:.4f}")
+for b1 in [60, 80, 100, 120, 140, 160]:
+    print(f"b1 = {b1:>3}: v = {valor(b1):8.2f}")
+```
+
+### Folga de dualidade num problema não convexo
+
+```{python}
+for b_ in [0.5, 1.0, 2.0]:
+    mus = np.linspace(0, 10, 10_001)
+    theta = np.maximum(0, 9 - 3 * mus) + mus * b_
+    print(f"b = {b_}: v* = {b_ ** 2:.3f}; "
+          f"min theta = {theta.min():.3f}; "
+          f"folga = {theta.min() - b_ ** 2:.3f}")
+```
+
+## Aplicação: consumo com restrição de crédito e o juro real brasileiro {#sec-mat-m03-aplicacao}
+
+Uma família vive $T = 40$ anos, com uma renda que cresce no início da vida ativa e cai perto do fim — um perfil hipotético, em forma de corcova. Ela escolhe o consumo para maximizar $\sum_t\beta^t\log c_t$, com ativos $a_{t+1} = (1 + r)a_t + y_t - c_t$, $a_0 = 0$, e não pode terminar endividada. Comparamos dois casos: sem restrição de crédito (pode tomar emprestado à taxa $r$, desde que pague tudo até o fim) e com a **restrição de crédito** $a_{t+1} \geq 0$ em todo período. O juro real $r$ é a média do juro real ex post brasileiro (meta Selic, SGS 432, deflacionada pelo IPCA em 12 meses, SGS 433) desde 2004, e $\beta = 0{,}94$ é um valor ilustrativo.
+
+As restrições são lineares no vetor de consumos e o objetivo é estritamente côncavo; pelo @thm-mat-m03-suficiencia e pelo @thm-mat-m03-sela, as condições KKT são necessárias e suficientes. Com multiplicadores $\eta_t \geq 0$ para $a_{t+1} \geq 0$ (na escala descontada), a estacionariedade dá a **equação de Euler com desigualdade**
+$$
+\beta^t u'(c_t) = \beta^{t+1}(1 + r)u'(c_{t+1}) + \eta_t, \qquad \eta_t a_{t+1} = 0 :
+$$
+quando a restrição não é ativa, vale a equação de Euler usual; quando é, a utilidade marginal hoje excede a de amanhã — a família gostaria de antecipar consumo e não pode. Resolvemos o problema numericamente, recuperamos os $\eta_t$ pela equação acima e verificamos a folga complementar e a interpretação de preço-sombra.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+try:
+    selic = dados.sgs("selic_meta", inicio="2003-01-01")
+    ipca = dados.sgs("ipca", inicio="2003-01-01")
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    s_m = selic.resample("ME").last()
+    s_m.index = s_m.index.to_period("M").to_timestamp("M")
+    infl = (1 + ipca / 100).rolling(12).apply(np.prod, raw=True) - 1
+    infl.index = infl.index.to_period("M").to_timestamp("M")
+    real = ((1 + s_m / 100) / (1 + infl) - 1).dropna().loc["2004":]
+    r = float(real.mean())
+    T, beta = 40, 0.94
+    idade = np.arange(T)
+    y = np.exp(0.08 * idade - 0.0022 * idade ** 2)
+    G = (1 + r) ** (idade[:, None] - idade[None, :]) * (
+        idade[:, None] >= idade[None, :])
+
+    def ativos(cons):
+        return G @ (y - cons)              # a_{t+1}, t = 0..T-1
+
+    def menos_U(cons):
+        return -np.sum(beta ** idade * np.log(cons))
+
+    def resolve(credito):
+        if credito:
+            restr = [{"type": "ineq", "fun": ativos}]
+        else:
+            restr = [{"type": "ineq", "fun": lambda cs: ativos(cs)[-1]}]
+        s = optimize.minimize(menos_U, y.copy(), method="SLSQP",
+                              constraints=restr,
+                              bounds=[(1e-6, None)] * T,
+                              options={"maxiter": 500, "ftol": 1e-12})
+        return s.x
+
+    c_livre, c_cred = resolve(False), resolve(True)
+    a_cred = ativos(c_cred)
+    eta = (beta ** idade[:-1] / c_cred[:-1]
+           - beta ** idade[1:] * (1 + r) / c_cred[1:])
+    ativa = a_cred[:-1] < 1e-6
+    print(f"juro real medio: {100 * r:.2f}% a.a.; beta (1 + r) = "
+          f"{beta * (1 + r):.4f}")
+    if ativa.any():
+        anos_at = np.flatnonzero(ativa)
+        print(f"anos com restricao ativa: {ativa.sum()} "
+              f"(do ano {anos_at[0]} ao {anos_at[-1]})")
+        print(f"min eta quando ativa: {eta[ativa].min():.4f}")
+    print(f"max |eta| quando a restricao tem folga: "
+          f"{np.max(np.abs(eta[~ativa])):.1e}")
+```
+
+```{python}
+if disponivel:
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+    axs[0].plot(idade, y, color=graficos.PALETA["cinza"], lw=2,
+                label="renda")
+    axs[0].plot(idade, c_livre, color=graficos.PALETA["azul"],
+                label="consumo, crédito livre")
+    axs[0].plot(idade, c_cred, color=graficos.PALETA["vinho"], ls="--",
+                label="consumo, com restrição")
+    axs[0].set_xlabel("anos de vida ativa")
+    axs[0].legend(frameon=False)
+    axs[1].bar(idade[:-1], eta / beta ** idade[:-1],
+               color=graficos.PALETA["ambar"])
+    axs[1].set_xlabel("anos de vida ativa")
+    axs[1].set_ylabel("η_t / β^t (utilidade corrente)")
+    graficos.fonte(axs[0], "Juro real: BCB (série 432) e IBGE (série "
+                   "433), via SGS. Renda hipotética.")
+    fig.tight_layout()
+    plt.show()
+
+    U_livre, U_cred = -menos_U(c_livre), -menos_U(c_cred)
+    custo = np.exp((U_livre - U_cred) / np.sum(beta ** idade)) - 1
+    br = lambda v, c=2: f"{v:.{c}f}".replace(".", ",")
+    anos = ativa.sum()
+    resumo = (f"Com juro real médio de {br(100 * r)}% ao ano e "
+              f"$\\beta = 0{{,}}94$, a família sem restrição tomaria "
+              f"emprestado no início da vida ativa, quando a renda é "
+              f"baixa. Com a restrição de crédito, ela fica "
+              + (f"{anos} anos" if anos != 1 else "um ano")
+              + f" sem ativos, consumindo a renda corrente, e os "
+              f"multiplicadores $\\eta_t$ são positivos exatamente "
+              f"nesses anos e nulos nos demais (folga complementar). "
+              f"A perda de bem-estar equivale a uma redução permanente "
+              f"de {br(100 * custo)}% do consumo.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+O exercício isola um mecanismo, não descreve as famílias brasileiras: a renda é determinística e hipotética, a taxa de juros de quem toma emprestado é muito maior que a Selic (o crédito pessoal e o rotativo custam múltiplos dela), e não há risco nem motivo precaução. Mas a estrutura matemática é a dos modelos de consumo com restrições de crédito (@sec-mac-m04): a equação de Euler vale com igualdade quando a restrição tem folga e com desigualdade quando é ativa, e o multiplicador mede quanto a família pagaria, em utilidade, para afrouxar a restrição em um real naquele período — pelo @thm-mat-m03-sensibilidade, a derivada do bem-estar em relação ao limite de crédito.
+
+## Exercícios resolvidos {#sec-mat-m03-exercicios}
+
+::: {#exr-mat-m03-canto}
+Um consumidor tem utilidade quase-linear $u(x_1, x_2) = x_1 + \alpha\log x_2$, renda $w$ e preços $p_1, p_2$, com $x_1, x_2 \geq 0$. Encontre a demanda pelas condições KKT.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Restrições: $p_1x_1 + p_2x_2 \leq w$, $-x_1 \leq 0$ (a não negatividade de $x_2$ nunca é ativa, porque $\log x_2 \to -\infty$). A utilidade é estritamente crescente em $x_1$, logo o orçamento é ativo. Estacionariedade: $1 = \mu p_1 - \nu$ e $\alpha/x_2 = \mu p_2$, com $\nu \geq 0$ o multiplicador de $-x_1 \leq 0$ e $\nu x_1 = 0$. Se $x_1 > 0$: $\nu = 0$, $\mu = 1/p_1$, $x_2 = \alpha p_1/p_2$ e $x_1 = (w - \alpha p_1)/p_1$, válido se $w > \alpha p_1$. Se $w \leq \alpha p_1$: $x_1 = 0$, $x_2 = w/p_2$, $\mu = \alpha/w$ e $\nu = \mu p_1 - 1 = \alpha p_1/w - 1 \geq 0$. A demanda do bem 2 não depende da renda enquanto ela é alta — a marca da utilidade quase-linear —, e toda a renda adicional vai para o bem 1. Como $u$ é côncava e as restrições lineares, as condições são suficientes (@thm-mat-m03-suficiencia).
+:::
+
+::: {#exr-mat-m03-cuspide}
+No @exm-mat-m03-cuspide, verifique que as condições de Fritz John valem com $\lambda_0 = 0$ e que nem a LICQ nem a MFCQ valem em $\vb x^*$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Com $g_1(\vb x) = x_2 - (1 - x_1)^3 \leq 0$ e $g_2(\vb x) = -x_2 \leq 0$, ambas ativas em $(1, 0)$, com $\nabla g_1 = (0, 1)$ e $\nabla g_2 = (0, -1)$. Com $\lambda_0 = 0$ e $\mu_1 = \mu_2 = 1$: $0\cdot(1, 0) = (0, 1) + (0, -1)$. A LICQ falha porque os gradientes são dependentes; a MFCQ exigiria $\vb d$ com $d_2 < 0$ e $-d_2 < 0$, impossível. Em primeira ordem, as restrições ativas permitem qualquer direção com $d_2 = 0$, inclusive $\vb d = (1, 0)$, que aumenta $x_1$ — mas o conjunto viável real não contém pontos com $x_1 > 1$: a linearização das restrições não descreve o conjunto, e as condições KKT falham.
+:::
+
+::: {#exr-mat-m03-carteira}
+Encontre a carteira de variância mínima com dois ativos de variâncias $\sigma_1^2 < \sigma_2^2$ e correlação $\rho$, sem venda a descoberto ($w_1, w_2 \geq 0$, $w_1 + w_2 = 1$).
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Sem a restrição de não negatividade, minimizando $w^2\sigma_1^2 + (1 - w)^2\sigma_2^2 + 2w(1 - w)\rho\sigma_1\sigma_2$ em $w = w_1$, obtemos $w^u = (\sigma_2^2 - \rho\sigma_1\sigma_2)/(\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2)$. Temos $w^u > 0$ sempre que $\rho < \sigma_2/\sigma_1$ (sempre, pois $\sigma_2/\sigma_1 > 1$), e $w^u > 1$ se, e somente se, $\rho > \sigma_1/\sigma_2$. Pelas condições KKT do problema convexo, a solução com restrição é $w^* = \min\{w^u, 1\}$: se a correlação excede $\sigma_1/\sigma_2$, a carteira sem restrição venderia a descoberto o ativo mais arriscado, e com a restrição o ótimo é aplicar tudo no menos arriscado. Nesse caso, o multiplicador da restrição $w_2 \geq 0$ é positivo e mede o ganho (redução de variância) por unidade de venda a descoberto permitida.
+:::
+
+::: {#exr-mat-m03-dual-pl}
+Mostre que o dual lagrangiano de (PL), com $X = \R^n_+$ e multiplicadores $\vb y \geq \vb 0$ para $\vb A\vb x \leq \vb b$, é o problema (DL).
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\theta(\vb y) = \sup_{\vb x \geq \vb 0}[\vb c\T\vb x - \vb y\T(\vb A\vb x - \vb b)] = \vb b\T\vb y + \sup_{\vb x \geq \vb 0}(\vb c - \vb A\T\vb y)\T\vb x$. O supremo é $0$ se $\vb c - \vb A\T\vb y \leq \vb 0$ (tome $\vb x = \vb 0$) e $+\infty$ caso contrário (aumente a coordenada com coeficiente positivo). Logo $\inf_{\vb y \geq \vb 0}\theta(\vb y) = \min\{\vb b\T\vb y : \vb A\T\vb y \geq \vb c, \vb y \geq \vb 0\}$, que é (DL). O dual de (DL), pelo mesmo cálculo, é (PL): a dualidade linear é simétrica.
+:::
+
+::: {#exr-mat-m03-capacidade}
+Uma firma com função de produção $f(x) = \sqrt x$ vende a preço $p$, paga $w$ por unidade de insumo e tem capacidade $x \leq K$. Encontre a escolha ótima e interprete o multiplicador.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Maximizamos $p\sqrt x - wx$ sujeito a $x \leq K$, $x \geq 0$ (a não negatividade não é ativa no ótimo se $p > 0$). Sem a capacidade, $p/(2\sqrt x) = w$ dá $x^u = (p/2w)^2$. KKT: $p/(2\sqrt x) - w = \mu$, $\mu \geq 0$, $\mu(K - x) = 0$. Se $x^u \leq K$, $x^* = x^u$ e $\mu = 0$. Se $x^u > K$, $x^* = K$ e $\mu = p/(2\sqrt K) - w > 0$: é o valor da produtividade marginal do insumo menos seu custo na capacidade — quanto a firma pagaria, no máximo, por uma unidade adicional de capacidade. Pelo @thm-mat-m03-sensibilidade, $\mu = \pi'(K)$, a derivada do lucro máximo em relação à capacidade. O objetivo é côncavo e a restrição linear: as condições são suficientes.
+:::
+
+::: {#exr-mat-m03-folga}
+Calcule a folga de dualidade de $\max x^2$ sujeito a $x \leq b$, com $X = [0, 3]$ e $0 < b < 3$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+O valor primal é $v^* = b^2$. A função dual é $\theta(\mu) = \max_{x \in [0, 3]}[x^2 - \mu(x - b)] = \mu b + \max_{x \in [0, 3]}(x^2 - \mu x)$; como $x^2 - \mu x$ é convexa, o máximo está num extremo: $\max\{0, 9 - 3\mu\}$. Para $\mu \leq 3$, $\theta(\mu) = 9 - \mu(3 - b)$, decrescente; para $\mu \geq 3$, $\theta(\mu) = \mu b$, crescente. Logo $d^* = \theta(3) = 3b$, e a folga é $3b - b^2 = b(3 - b) > 0$. Geometricamente, o dual "vê" apenas a envoltória côncava da função perturbação $v(u) = (b + u)^2$, que em $[0, 3]$ é a reta $3(b + u)$.
+:::
+
+::: {#exr-mat-m03-slater}
+Considere $\max x$ sujeito a $x^2 \leq 0$. Mostre que a solução é $x^* = 0$, que não existem multiplicadores KKT e que a condição de Slater falha.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+O único ponto viável é $x = 0$. As condições KKT pediriam $1 = \mu\cdot2x^* = 0$ — impossível. A condição de Slater pediria $x$ com $x^2 < 0$, que não existe; a LICQ também falha, porque $\nabla g(0) = 0$. A função dual é $\theta(\mu) = \sup_x[x - \mu x^2] = 1/(4\mu)$ para $\mu > 0$ (e $+\infty$ em $\mu = 0$), com ínfimo $0 = v^*$ não atingido: não há folga de dualidade, mas o dual não tem solução. A função perturbação $v(u) = \sqrt u$ tem derivada infinita em $u = 0$: o "preço-sombra" seria infinito.
+:::
+
+::: {#exr-mat-m03-simplex}
+Use as condições KKT para mostrar que a projeção de $\vb v \in \R^n$ sobre o simplex $\Delta = \{\vb x \geq \vb 0 : \sum_ix_i = 1\}$ é $x_i^* = \max\{v_i - \tau, 0\}$, com $\tau$ escolhido para que $\sum_ix_i^* = 1$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Minimizamos $\frac12\norm{\vb x - \vb v}^2$ sujeito a $-x_i \leq 0$ e $\sum_ix_i = 1$ — objetivo estritamente convexo, restrições lineares, de modo que as condições KKT são necessárias e suficientes. Estacionariedade (para a minimização): $x_i - v_i - \nu_i + \tau = 0$, com $\nu_i \geq 0$, $\nu_ix_i = 0$ e $\tau$ o multiplicador da igualdade. Se $x_i > 0$, $\nu_i = 0$ e $x_i = v_i - \tau$ (logo $v_i > \tau$); se $x_i = 0$, $\nu_i = \tau - v_i \geq 0$. Em ambos os casos, $x_i = \max\{v_i - \tau, 0\}$. A função $\tau \mapsto \sum_i\max\{v_i - \tau, 0\}$ é contínua, estritamente decrescente onde positiva, e vai de $+\infty$ a $0$, de modo que existe um único $\tau$ com soma 1. Ordenando os $v_i$ de forma decrescente, $\tau$ se calcula em tempo $O(n\log n)$ — o algoritmo usado no laboratório do @sec-mat-m08.
+:::
+
+## Flashcards {#sec-mat-m03-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Fritz John?
+Num máximo local, existem $(\lambda_0, \vb\mu, \vb\lambda) \neq \vb 0$, $\lambda_0, \vb\mu \geq \vb 0$, com $\lambda_0\nabla f = \sum\mu_i\nabla g_i + \sum\lambda_j\nabla h_j$ e folga complementar. Prova por penalização (McShane), sem função implícita.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quais são as condições KKT?
+Estacionariedade $\nabla f = \sum\mu_i\nabla g_i + \sum\lambda_j\nabla h_j$; viabilidade primal; $\mu_i \geq 0$; folga complementar $\mu_i(b_i - g_i) = 0$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que são LICQ e MFCQ e para que servem?
+LICQ: gradientes das ativas e das igualdades independentes. MFCQ: igualdades independentes e uma direção que diminui estritamente todas as ativas. Garantem $\lambda_0 > 0$ em Fritz John, isto é, as condições KKT. LICQ $\Rightarrow$ MFCQ; LICQ dá unicidade.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual o exemplo clássico de falha das condições KKT?
+$\max x_1$ s.a. $x_2 \leq (1 - x_1)^3$, $x_2 \geq 0$: ótimo $(1, 0)$ numa cúspide; gradientes ativos $(0, \pm1)$ dependentes; Fritz John só com $\lambda_0 = 0$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Quando as condições KKT são suficientes?
+$f$ côncava, $g_i$ convexas, $h_j$ afins: ponto KKT é máximo global. Arrow–Enthoven: $f$ quase-côncava, $g_i$ quase-convexas, $\nabla f(\vb x^*) \neq \vb 0$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual a condição suficiente de segunda ordem?
+Hessiana do lagrangiano negativa definida no subespaço $T$ das direções que mantêm ativas as restrições ativas (com complementaridade estrita; em geral, no cone crítico). Necessária (com LICQ): semidefinida em $T$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é a função dual e por que vale a dualidade fraca?
+$\theta(\vb\mu) = \sup_{\vb x \in X}[f(\vb x) - \vb\mu\T(\vb g(\vb x) - \vb b)]$, convexa (supremo de afins). Para $\vb x$ viável e $\vb\mu \geq \vb 0$, $f(\vb x) \leq \mathcal L(\vb x, \vb\mu) \leq \theta(\vb\mu)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema da dualidade forte?
+Problema convexo ($f$ côncava, $g_i$ convexas, $X$ convexo) com ponto de Slater ($g_i(\bar{\vb x}) < b_i$): $v^* = d^*$ e o dual tem solução. Prova: separar $\{(\vb z, t)\}$ atingíveis de $\{(\vb 0, s) : s > v^*\}$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é um ponto de sela do lagrangiano?
+$\mathcal L(\vb x, \vb\mu^*) \leq \mathcal L(\vb x^*, \vb\mu^*) \leq \mathcal L(\vb x^*, \vb\mu)$. Equivale a $\vb x^*$ primal ótimo, $\vb\mu^*$ dual ótimo e folga de dualidade nula; implica folga complementar.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que os multiplicadores são preços-sombra?
+Com Slater, $v(\vb u) \leq v(\vb 0) + \vb\mu^{*\top}\vb u$ para a função perturbação côncava $v$; se $v$ é diferenciável, $\nabla v(\vb 0) = \vb\mu^*$. Restrição com folga: preço zero.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual o dual de $\max\vb c\T\vb x$ s.a. $\vb A\vb x \leq \vb b$, $\vb x \geq \vb 0$?
+$\min\vb b\T\vb y$ s.a. $\vb A\T\vb y \geq \vb c$, $\vb y \geq \vb 0$. Valores iguais se um tem solução (Farkas); folga complementar: recurso com sobra tem preço zero; atividade operada tem lucro econômico zero.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Pode haver folga de dualidade?
+Sim, em problemas não convexos: $\max x^2$ s.a. $x \leq b$ em $[0, 3]$ tem $v^* = b^2 < d^* = 3b$. O dual vê a envoltória côncava da função perturbação.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como fica a equação de Euler com restrição de crédito?
+$\beta^tu'(c_t) = \beta^{t+1}(1 + r)u'(c_{t+1}) + \eta_t$, com $\eta_t \geq 0$ e $\eta_ta_{t+1} = 0$: igualdade usual com folga; utilidade marginal hoje maior quando a restrição é ativa.
+:::
+
+## Ficha-resumo {#sec-mat-m03-ficha}
+
+::: {.ficha-resumo}
+**Problema.** $\max f$ s.a. $g_i \leq b_i$, $h_j = c_j$; $\mathcal L = f - \sum\mu_i(g_i - b_i) - \sum\lambda_j(h_j - c_j)$. Ativas $A(\vb x^*)$. LICQ (gradientes independentes) $\Rightarrow$ MFCQ (direção estritamente viável).
+
+**Fritz John.** $\lambda_0\nabla f = \sum\mu_i\nabla g_i + \sum\lambda_j\nabla h_j$, $(\lambda_0, \vb\mu) \geq \vb 0$, não todos nulos, folga complementar. Prova: penalização $F_k = f - \frac k2\sum(g_i - b_i)_+^2 - \frac k2\sum(h_j - c_j)^2 - \frac12\norm{\vb x - \vb x^*}^2$.
+
+**KKT.** Sob MFCQ: $\lambda_0 = 1$. Estacionariedade, viabilidade primal e dual, folga complementar. Cúspide: falha. Lagrange geral como caso particular.
+
+**Suficiência.** Côncava/convexas/afins: global. Arrow–Enthoven: quase-côncava/quase-convexas e $\nabla f \neq \vb 0$. Segunda ordem: $\vb H_{\mathcal L}$ negativa definida em $T$ $\Rightarrow$ máximo local estrito.
+
+**Dualidade.** $\theta(\vb\mu) = \sup_X\mathcal L$ convexa; fraca $v^* \leq d^*$; forte com Slater (separação em $\R^{m+1}$); sela $\iff$ ótimos + folga nula; com Slater, KKT necessárias e suficientes.
+
+**Sensibilidade.** $v(\vb u)$ côncava não decrescente; $v(\vb u) \leq v(\vb 0) + \vb\mu^{*\top}\vb u$; $\nabla v(\vb 0) = \vb\mu^*$.
+
+**PL.** $\max\vb c\T\vb x$, $\vb A\vb x \leq \vb b$, $\vb x \geq \vb 0$ $\leftrightarrow$ $\min\vb b\T\vb y$, $\vb A\T\vb y \geq \vb c$, $\vb y \geq \vb 0$. Dualidade forte por Farkas, sem Slater. Folga complementar: $y_i(b_i - \vb a_i\T\vb x) = 0$, $x_k((\vb A\T\vb y)_k - c_k) = 0$.
+:::
+
+## Notas bibliográficas {#sec-mat-m03-notas}
+
+@sundaram1996 (capítulos 6 e 7) é a referência para as condições KKT em economia, com atenção cuidadosa às qualificações de restrições e às condições de suficiência, incluindo o teorema de Arrow–Enthoven. @boyd2004 (capítulo 5) desenvolve a dualidade lagrangiana, a condição de Slater, os pontos de sela e a interpretação de sensibilidade com grande clareza geométrica, e é a melhor fonte para programação linear e cônica. @delafuente2000 apresenta as condições KKT e a programação linear com aplicações econômicas. A demonstração do teorema de Fritz John por penalização é de McShane (1973); as condições de segunda ordem com a hessiana orlada estão em @simon1994.

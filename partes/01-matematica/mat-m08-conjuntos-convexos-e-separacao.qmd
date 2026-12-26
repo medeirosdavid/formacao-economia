@@ -177,7 +177,7 @@ Em particular, $P_C$ é lipschitziana com constante 1.
 Sejam $\vb p = P_C(\vb x)$ e $\vb q = P_C(\vb y)$. Pela @eq-mat-m08-variacional, com $\vb c = \vb q$ e com $\vb c = \vb p$, respectivamente, $(\vb x - \vb p)\T(\vb q - \vb p) \leq 0$ e $(\vb y - \vb q)\T(\vb p - \vb q) \leq 0$. Somando, $[(\vb x - \vb y) - (\vb p - \vb q)]\T(\vb q - \vb p) \leq 0$, isto é, $\norm{\vb p - \vb q}^2 \leq (\vb x - \vb y)\T(\vb p - \vb q)$; a segunda desigualdade é Cauchy–Schwarz seguida de divisão por $\norm{\vb p - \vb q}$ (se não nulo).
 :::
 
-Projeções sobre conjuntos simples têm fórmulas explícitas — numa caixa, truncar cada coordenada; numa bola, reescalar; num subespaço, a matriz de projeção do @sec-mat-m02 (@exr-mat-m08-projecoes) —, e são o passo básico dos métodos de gradiente projetado para otimização com restrições (@sec-cmp-m03).
+Projeções sobre conjuntos simples têm fórmulas explícitas — numa caixa, truncar cada coordenada; numa bola, reescalar; num subespaço, a matriz de projeção do @sec-mat-m02 (@exr-mat-m08-projecoes) —, e são o passo básico dos métodos de gradiente projetado para otimização com restrições (@sec-cmp-m01).
 
 ## Separação e hiperplanos suporte {#sec-mat-m08-separacao}
 
@@ -272,7 +272,7 @@ Não há arbitragem se, e somente se, existe um vetor de **preços de estado** $
 Seja $\vb M$ a matriz $(S + 1) \times N$ obtida empilhando a linha $-\vb q\T$ sobre $\vb D$. Uma arbitragem é exatamente um $\vb\theta$ com $\vb M\vb\theta \geq \vb 0$ e $\vb M\vb\theta \neq \vb 0$. Pelo @thm-mat-m08-stiemke, não há arbitragem se, e somente se, existe $\vb y = (y_0, \vb y_1) > \vb 0$ em $\R^{S+1}$ com $\vb M\T\vb y = -y_0\vb q + \vb D\T\vb y_1 = \vb 0$, isto é, $\vb q = \vb D\T\vb\psi$ com $\vb\psi = \vb y_1/y_0 > \vb 0$. Se o ativo $j_0$ paga $1 + r$ em todos os estados, $q_{j_0} = (1 + r)\sum_s\psi_s$; normalizando o preço do ativo sem risco para 1, $\sum_s\pi_s = 1$, e $q_j = \sum_s\psi_sd_{sj} = \sum_s\pi_sd_{sj}/(1 + r)$.
 :::
 
-Os preços de estado são únicos se, e somente se, $\vb D$ tem posto $S$ — o mercado é **completo** —, porque então $\vb D\T$ é injetiva. Em mercados incompletos, há um conjunto de preços de estado compatíveis com os preços observados, e um ativo novo tem um **intervalo** de preços sem arbitragem (@sec-mat-m08-aplicacao). A versão em tempo contínuo, com martingais, é o teorema de Harrison–Kreps–Pliska (@sec-fin-m03).
+Os preços de estado são únicos se, e somente se, $\vb D$ tem posto $S$ — o mercado é **completo** —, porque então $\vb D\T$ é injetiva. Em mercados incompletos, há um conjunto de preços de estado compatíveis com os preços observados, e um ativo novo tem um **intervalo** de preços sem arbitragem (@sec-mat-m08-aplicacao). A versão em tempo contínuo, com martingais, é o teorema de Harrison–Kreps–Pliska (@sec-fin-m02, @sec-fin-m03).
 
 **O segundo teorema do bem-estar.** Considere uma economia de trocas com $I$ consumidores, $n$ bens, dotação agregada $\vb\omega \in \R^n_{++}$ e relações de preferência $\succsim_i$ sobre $\R^n_+$. Uma alocação $(\vb x_1^*, \dots, \vb x_I^*)$, com $\sum_i\vb x_i^* = \vb\omega$, é **Pareto-ótima** se não existe alocação factível que todos considerem pelo menos tão boa e algum considere estritamente melhor.
 
@@ -296,7 +296,7 @@ A convexidade das preferências é essencial: sem ela, $V$ pode conter pontos de
 - **Funções convexas (@sec-mat-m09).** Epígrafos convexos; subgradientes como hiperplanos suporte; cone normal e condições de otimalidade.
 - **Otimização com desigualdades (@sec-mat-m03).** As condições de Karush–Kuhn–Tucker saem do lema de Farkas; a dualidade lagrangiana, da separação no espaço dos valores das restrições.
 - **Equilíbrio geral (@sec-mic-m03, @sec-mic-m04).** Segundo teorema do bem-estar; mercados completos e incompletos; lema de Shapley–Folkman.
-- **Finanças (@sec-fin-m03, @sec-fin-g05).** Preços de estado, medida neutra ao risco e o fator estocástico de desconto como a forma "contínua" do @thm-mat-m08-ftap.
+- **Finanças (@sec-fin-m02, @sec-fin-m03, @sec-fin-g05).** Preços de estado, medida neutra ao risco e o fator estocástico de desconto como a forma "contínua" do @thm-mat-m08-ftap.
 - **Pontos fixos (@sec-mat-m05).** Envoltórias convexas e simplex no lema de Sperner e no teorema de Brouwer; correspondências de valores convexos no teorema de Kakutani.
 - **Análise funcional (@sec-mat-d04).** Hahn–Banach como separação em dimensão infinita.
 

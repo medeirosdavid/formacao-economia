@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Equilíbrio geral com tempo e incerteza* (MIC-M04); *Otimização com restrições de desigualdade e dualidade* (MAT-M03)
+**Pré-requisitos:** *Equilíbrio geral com tempo e incerteza* (MIC-M04); @sec-mat-m03 (*Otimização com restrições de desigualdade e dualidade*)
 :::
 
 **Leituras principais:** @back2017, @duffie2001

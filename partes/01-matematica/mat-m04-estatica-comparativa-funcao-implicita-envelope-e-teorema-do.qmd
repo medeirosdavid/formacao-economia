@@ -4,13 +4,7 @@
 ::: {.cabecalho-capitulo}
 [Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M04`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mat-m03 (*Otimização com restrições de desigualdade e dualidade*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** *Otimização com restrições de desigualdade e dualidade* (MAT-M03)
-:::
 
 **Leituras principais:** @sundaram1996, @simon1994
 :::

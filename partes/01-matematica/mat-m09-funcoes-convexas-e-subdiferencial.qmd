@@ -133,7 +133,7 @@ $$
 e, como $\norm{\vb y}^2 - \norm{\vb x}^2 - 2\vb x\T(\vb y - \vb x) = \norm{\vb y - \vb x}^2$, isso é (ii); logo (i) e (ii) são equivalentes. A monotonia de $\nabla g$ é $(\nabla f(\vb x) - \nabla f(\vb y))\T(\vb x - \vb y) - m\norm{\vb x - \vb y}^2 \geq 0$, que é (iii); por (a), (i) e (iii) são equivalentes. Por fim, $\vb Hg = \vb Hf - m\Id$, e o critério de segunda ordem para $g$ dá (iv).
 :::
 
-Uma função fortemente convexa tem no máximo um minimizador $\vb x^*$, e, por (ii) com $\vb x = \vb x^*$ (onde o gradiente se anula), $f(\vb y) - f(\vb x^*) \geq \frac m2\norm{\vb y - \vb x^*}^2$: a função cresce pelo menos quadraticamente longe do mínimo (@exr-mat-m09-forte). É essa propriedade que garante a convergência geométrica do método do gradiente (@sec-cmp-m03). A convexidade estrita é mais fraca: $x^4$ é estritamente convexa, mas não fortemente, pois $f''(0) = 0$.
+Uma função fortemente convexa tem no máximo um minimizador $\vb x^*$, e, por (ii) com $\vb x = \vb x^*$ (onde o gradiente se anula), $f(\vb y) - f(\vb x^*) \geq \frac m2\norm{\vb y - \vb x^*}^2$: a função cresce pelo menos quadraticamente longe do mínimo (@exr-mat-m09-forte). É essa propriedade que garante a convergência geométrica do método do gradiente (@sec-cmp-m01). A convexidade estrita é mais fraca: $x^4$ é estritamente convexa, mas não fortemente, pois $f''(0) = 0$.
 
 ## Quase-concavidade e quase-convexidade {#sec-mat-m09-quase}
 
@@ -261,8 +261,8 @@ O teorema contém, como casos particulares, a condição de primeira ordem $\nab
 - **Estática comparativa (@sec-mat-m04).** Teorema do envelope, lema de Hotelling e lema de Shephard pela convexidade das funções lucro e dispêndio.
 - **Microeconomia (@sec-mic-m01, @sec-mic-m02).** Preferências convexas e utilidades quase-côncavas; aversão ao risco como concavidade e o equivalente certo pela desigualdade de Jensen.
 - **Macroeconomia (@sec-mat-d02, @sec-mac-m01).** Concavidade da função valor; o custo de bem-estar das flutuações (@sec-mat-m09-aplicacao).
-- **Econometria (@sec-ecm-d08, @sec-ecm-m06).** LASSO e limiar suave; regressão quantílica e a perda absoluta; convexidade de log-verossimilhanças.
-- **Computação (@sec-cmp-m03).** Métodos de gradiente, de subgradiente e proximais; taxas de convergência sob convexidade forte.
+- **Econometria (@sec-ecm-d08, @sec-ecm-m05).** LASSO e limiar suave; a perda absoluta da regressão quantílica; concavidade de log-verossimilhanças e unicidade do estimador de máxima verossimilhança.
+- **Computação (@sec-cmp-m01).** Métodos de gradiente, de subgradiente e proximais; taxas de convergência sob convexidade forte.
 
 ## Interativo {#sec-mat-m09-interativo}
 
