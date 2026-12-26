@@ -4,13 +4,7 @@
 ::: {.cabecalho-capitulo}
 [Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MIC-M05`
 
-::: {.content-visible when-format="html"}
 **Pré-requisitos:** @sec-mic-g05 (*Introdução à teoria dos jogos*); @sec-mat-m05 (*Correspondências e teoremas de ponto fixo*)
-:::
-
-::: {.content-visible unless-format="html"}
-**Pré-requisitos:** @sec-mic-g05 (*Introdução à teoria dos jogos*); *Correspondências e teoremas de ponto fixo* (MAT-M05)
-:::
 
 **Leituras principais:** @fudenberg1991, @osborne2020
 :::

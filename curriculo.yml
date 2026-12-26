@@ -175,6 +175,7 @@ partes:
         titulo: "Correspondências e teoremas de ponto fixo"
         nivel: M
         prereq: [MAT-M01, MAT-M04]
+        status: rascunho
         leituras: [ok2007, sundaram1996]
         topicos: ["Teorema do ponto fixo de Banach", "Simplexos e o lema de Sperner", "Teorema de Brouwer", "Teorema de Kakutani", "Teorema de Schauder", "Ponto fixo de Tarski", "Aplicações a existência de equilíbrio"]
       - id: MAT-M06

@@ -2,7 +2,7 @@
 
 <!-- cabecalho:inicio — gerado por scripts/gerar_estrutura.py a partir de curriculo.yml; não edite à mão -->
 ::: {.cabecalho-capitulo}
-[Mestrado]{.nivel .nivel-M} · [planejado]{.status} · `MAT-M05`
+[Mestrado]{.nivel .nivel-M} · [rascunho]{.status} · `MAT-M05`
 
 **Pré-requisitos:** @sec-mat-m01 (*Análise real em $\mathbb{R}^n$ e espaços métricos*); @sec-mat-m04 (*Estática comparativa: função implícita, envelope e teorema do máximo*)
 
@@ -10,14 +10,769 @@
 :::
 <!-- cabecalho:fim -->
 
-::: {.callout-note title="Capítulo em construção"}
-Roteiro planejado:
+## Motivação {#sec-mat-m05-motivacao}
 
-1. Teorema do ponto fixo de Banach
-2. Simplexos e o lema de Sperner
-3. Teorema de Brouwer
-4. Teorema de Kakutani
-5. Teorema de Schauder
-6. Ponto fixo de Tarski
-7. Aplicações a existência de equilíbrio
+Um **equilíbrio** é, quase sempre, um ponto fixo. Num equilíbrio de Nash, cada jogador escolhe uma melhor resposta às estratégias dos outros: o perfil de estratégias é um ponto fixo da correspondência de melhores respostas. Num equilíbrio walrasiano, os preços geram demandas que esvaziam os mercados — um ponto fixo de um mapa que ajusta preços na direção do excesso de demanda. Num equilíbrio de expectativas racionais, as crenças dos agentes geram um comportamento que confirma as crenças. A pergunta "o modelo tem equilíbrio?" é, portanto, a pergunta "esta função (ou correspondência) tem um ponto fixo?".
+
+Há duas famílias de respostas. A primeira, já vista no @sec-mat-m07, é **métrica**: o teorema de Banach garante existência, unicidade e convergência das iterações para contrações. A segunda é **topológica**: o teorema de Brouwer garante que toda função contínua de um convexo compacto em si mesmo tem um ponto fixo — sem unicidade e sem método de cálculo, mas com hipóteses muito mais fracas. Suas extensões a correspondências (Kakutani) e a dimensão infinita (Schauder) cobrem a maior parte dos teoremas de existência da teoria econômica. Uma terceira família, **de ordem**, usa monotonicidade em vez de continuidade (Tarski).
+
+O capítulo desenvolve:
+
+1. complementos ao teorema de Banach;
+2. simplexos, subdivisões e o lema de Sperner;
+3. o teorema de Brouwer;
+4. o teorema de Kakutani para correspondências;
+5. o teorema de Schauder em espaços normados;
+6. o teorema de Tarski em reticulados;
+7. a existência do equilíbrio de Nash e do equilíbrio walrasiano.
+
+## Complementos ao teorema de Banach {#sec-mat-m05-banach}
+
+O teorema do ponto fixo de Banach (@thm-mat-m07-banach) é o único dos teoremas deste capítulo que dá unicidade e um algoritmo. Duas extensões são úteis com frequência.
+
+::: {#prp-mat-m05-banach}
+## Contrações iteradas e dependência de parâmetros
+Seja $(X, d)$ um espaço métrico completo.
+
+(a) Se $T: X \to X$ é tal que alguma potência $T^N$ é uma contração, então $T$ tem um único ponto fixo, e $T^kx_0 \to x^*$ para todo $x_0$.
+(b) Seja $\Theta$ um espaço métrico e $T: X \times \Theta \to X$ tal que $T(\cdot, \theta)$ é uma contração de módulo $\beta < 1$ para todo $\theta$ (o mesmo $\beta$), e $T(x, \cdot)$ é contínua para todo $x$. Então o ponto fixo $x^*(\theta)$ é uma função contínua de $\theta$.
 :::
+
+::: {.proof}
+Para (a), $T^N$ tem um único ponto fixo $x^*$. Como $T^N(Tx^*) = T(T^Nx^*) = Tx^*$, o ponto $Tx^*$ também é fixo por $T^N$, logo $Tx^* = x^*$; e todo ponto fixo de $T$ é ponto fixo de $T^N$, o que dá a unicidade. Para a convergência, escreva $k = qN + s$ com $0 \leq s < N$: $T^kx_0 = (T^N)^q(T^sx_0)$, e cada uma das $N$ subsequências converge para $x^*$ pelo teorema de Banach aplicado a $T^N$. Para (b),
+$$
+d(x^*(\theta), x^*(\theta')) = d(T(x^*(\theta), \theta), T(x^*(\theta'), \theta')) \leq d(T(x^*(\theta), \theta), T(x^*(\theta), \theta')) + \beta\,d(x^*(\theta), x^*(\theta')),
+$$
+de modo que $d(x^*(\theta), x^*(\theta')) \leq \frac{1}{1 - \beta}d(T(x^*(\theta), \theta), T(x^*(\theta), \theta'))$, que tende a zero quando $\theta' \to \theta$.
+:::
+
+O item (a) se aplica, por exemplo, ao operador de Bellman de problemas com desconto que só "contrai" depois de alguns períodos, e o item (b) dá a continuidade da função valor em relação aos parâmetros do problema (o fator de desconto, os preços).
+
+## Simplexos e o lema de Sperner {#sec-mat-m05-sperner}
+
+::: {#def-mat-m05-simplex}
+## Simplexos e coordenadas baricêntricas
+Pontos $\vb v_0, \dots, \vb v_n$ de $\R^m$ são **afimmente independentes** se $\vb v_1 - \vb v_0, \dots, \vb v_n - \vb v_0$ são linearmente independentes. Sua envoltória convexa $S = \operatorname{conv}\{\vb v_0, \dots, \vb v_n\}$ é um **simplex** de dimensão $n$ com **vértices** $\vb v_i$; cada $\vb x \in S$ se escreve de modo único como $\vb x = \sum_i\lambda_i\vb v_i$, com $\lambda_i \geq 0$ e $\sum_i\lambda_i = 1$ — as **coordenadas baricêntricas** de $\vb x$. As **faces** de $S$ são os simplexos gerados por subconjuntos dos vértices; a face **oposta** a $\vb v_i$ é gerada pelos demais. O **simplex padrão** é $\Delta_n = \operatorname{conv}\{\vb e_0, \dots, \vb e_n\} = \{\vb p \in \R^{n+1}_+ : \sum_ip_i = 1\}$.
+:::
+
+::: {#def-mat-m05-subdivisao}
+## Subdivisão simplicial
+Uma **subdivisão simplicial** de um simplex $S$ de dimensão $n$ é uma coleção finita de simplexos de dimensão $n$ (as **células**) cuja união é $S$, tal que a interseção de duas células é vazia ou uma face comum de ambas. Seu **diâmetro** é o maior diâmetro de uma célula.
+:::
+
+Duas propriedades das subdivisões são essenciais para o que segue, e as admitimos: (i) existem subdivisões de $S$ com diâmetro arbitrariamente pequeno (por exemplo, iterando a subdivisão baricêntrica); (ii) cada face de dimensão $n - 1$ de uma célula ou está contida numa face de dimensão $n - 1$ de $S$ e pertence a exatamente uma célula, ou pertence a exatamente duas células. Para $n = 2$, a subdivisão "regular" do triângulo em $k^2$ triângulos menores, por retas paralelas aos lados, tem essas propriedades, com diâmetro $\operatorname{diam}(S)/k$ (veja o interativo da @sec-mat-m05-interativo).
+
+::: {#def-mat-m05-sperner}
+## Rotulação de Sperner
+Seja $S = \operatorname{conv}\{\vb v_0, \dots, \vb v_n\}$ subdividido. Uma **rotulação de Sperner** atribui a cada vértice $\vb x$ da subdivisão um rótulo $\ell(\vb x) \in \{0, \dots, n\}$ tal que $\ell(\vb x) = i$ só se a coordenada baricêntrica $\lambda_i(\vb x)$ é positiva. Equivalentemente: os vértices de $S$ recebem rótulos distintos ($\vb v_i$ recebe $i$), e um vértice numa face de $S$ recebe o rótulo de um dos vértices dessa face. Uma célula é **completamente rotulada** se seus $n + 1$ vértices têm os rótulos $0, 1, \dots, n$.
+:::
+
+::: {#lem-mat-m05-sperner}
+## Lema de Sperner
+Toda rotulação de Sperner de uma subdivisão simplicial de um simplex tem um número ímpar de células completamente rotuladas; em particular, pelo menos uma.
+:::
+
+::: {.proof}
+Por indução em $n$. Para $n = 0$, o simplex é um ponto, rotulado 0. Suponha o resultado para dimensão $n - 1$. Chame de **porta** uma face de dimensão $n - 1$ de uma célula cujos vértices têm exatamente os rótulos $0, \dots, n - 1$. Contamos de duas maneiras o número $P$ de pares (célula, porta da célula).
+
+Por células: uma célula completamente rotulada tem exatamente uma porta (a face que omite o vértice de rótulo $n$); uma célula cujos rótulos são exatamente $\{0, \dots, n - 1\}$, com um rótulo repetido, tem exatamente duas portas (as faces que omitem cada um dos dois vértices com o rótulo repetido); as demais não têm portas. Logo $P \equiv C \pmod 2$, em que $C$ é o número de células completamente rotuladas.
+
+Por portas: pela propriedade (ii), uma porta interior é contada duas vezes e uma porta na fronteira de $S$, uma vez. Uma porta na fronteira está numa face de dimensão $n - 1$ de $S$, e, pela condição de Sperner, seus vértices só podem ter os rótulos dos vértices dessa face; como os rótulos são $0, \dots, n - 1$, a face é a oposta a $\vb v_n$. As células da subdivisão contidas nessa face formam uma subdivisão dela, rotulada segundo Sperner com rótulos $0, \dots, n - 1$; as portas de fronteira são exatamente suas células completamente rotuladas, em número ímpar pela hipótese de indução. Logo $P \equiv 1 \pmod 2$, e $C$ é ímpar.
+:::
+
+O argumento de contagem tem uma versão construtiva: começando numa porta da fronteira e atravessando portas de célula em célula, percorre-se um caminho que só pode terminar numa célula completamente rotulada (ou voltar à fronteira, por outra porta). É a ideia dos **algoritmos simpliciais** de Scarf para calcular equilíbrios (@sec-mat-m05-aplicacao).
+
+## O teorema de Brouwer {#sec-mat-m05-brouwer}
+
+::: {#thm-mat-m05-brouwer}
+## Teorema do ponto fixo de Brouwer
+Toda função contínua de um simplex em si mesmo tem um ponto fixo.
+:::
+
+::: {.proof}
+Uma bijeção afim leva qualquer simplex de dimensão $n$ no simplex padrão $\Delta_n$ e preserva a continuidade e os pontos fixos; basta, então, tratar $f: \Delta_n \to \Delta_n$. Para cada vértice $\vb p$ de uma subdivisão, escolha como rótulo um índice $i$ com
+$$
+p_i > 0 \qquad\text{e}\qquad f_i(\vb p) \leq p_i .
+$$
+Esse índice existe: se fosse $f_i(\vb p) > p_i$ para todo $i$ com $p_i > 0$, teríamos $\sum_if_i(\vb p) \geq \sum_{i : p_i > 0}f_i(\vb p) > \sum_ip_i = 1$, contradizendo $f(\vb p) \in \Delta_n$. A rotulação é de Sperner, porque as coordenadas baricêntricas em $\Delta_n$ são as próprias coordenadas.
+
+Tome subdivisões com diâmetro $1/k \to 0$. Pelo lema de Sperner, cada uma tem uma célula completamente rotulada, com vértices $\vb p^{k,0}, \dots, \vb p^{k,n}$, em que $\vb p^{k,i}$ tem rótulo $i$: $f_i(\vb p^{k,i}) \leq p_i^{k,i}$. Pela compacidade de $\Delta_n$, uma subsequência de $(\vb p^{k,0})$ converge para algum $\vb p^*$, e, como o diâmetro das células tende a zero, todos os $\vb p^{k,i}$ convergem para $\vb p^*$ ao longo dela. Pela continuidade de $f$, $f_i(\vb p^*) \leq p_i^*$ para todo $i$. Como $\sum_if_i(\vb p^*) = 1 = \sum_ip_i^*$, todas as desigualdades são igualdades: $f(\vb p^*) = \vb p^*$.
+:::
+
+::: {#cor-mat-m05-brouwer}
+## Brouwer para convexos compactos
+Seja $K \subseteq \R^n$ convexo, compacto e não vazio. Toda função contínua $f: K \to K$ tem um ponto fixo.
+:::
+
+::: {.proof}
+$K$ está contido num simplex $S$ de dimensão $n$ (por exemplo, $\operatorname{conv}\{-M\mathbf 1, -M\mathbf 1 + nM'\vb e_1, \dots, -M\mathbf 1 + nM'\vb e_n\}$ com $M, M'$ grandes). Seja $P_K$ a projeção sobre $K$, contínua (@thm-mat-m08-projecao). A função $g = f \circ P_K: S \to K \subseteq S$ é contínua e, pelo @thm-mat-m05-brouwer, tem um ponto fixo $\vb x = f(P_K(\vb x))$. Como $f$ toma valores em $K$, $\vb x \in K$, logo $P_K(\vb x) = \vb x$ e $f(\vb x) = \vb x$.
+:::
+
+O mesmo argumento vale para qualquer conjunto **homeomorfo** a um convexo compacto, e para qualquer **retrato** de um simplex (um conjunto $K$ com uma função contínua $r: S \to K$ que é a identidade em $K$). As hipóteses não podem ser removidas (@exr-mat-m05-contraexemplos): a translação $x \mapsto x + 1$ em $\R$ (não compacto), $x \mapsto x/2$ em $(0, 1]$ (não fechado) e uma rotação de uma coroa circular (não convexo) não têm pontos fixos. Em dimensão 1, o teorema é o do valor intermediário aplicado a $f(x) - x$ (@cor-mat-g03-ponto-fixo). Em dimensão maior, nenhuma prova evita algum argumento combinatório ou topológico, e a existência do ponto fixo não vem acompanhada de nenhum procedimento de iteração que convirja em geral.
+
+## O teorema de Kakutani {#sec-mat-m05-kakutani}
+
+Em economia, as melhores respostas e as demandas frequentemente não são únicas. Uma correspondência $\Gamma: K \rightrightarrows K$ tem um **ponto fixo** $\vb x$ se $\vb x \in \Gamma(\vb x)$.
+
+::: {#thm-mat-m05-kakutani}
+## Teorema do ponto fixo de Kakutani
+Seja $K \subseteq \R^n$ convexo, compacto e não vazio, e $\Gamma: K \rightrightarrows K$ uma correspondência com valores não vazios e convexos e com gráfico fechado. Então $\Gamma$ tem um ponto fixo.
+:::
+
+::: {.proof}
+*Caso em que $K$ é um simplex.* Para cada $k$, tome uma subdivisão de $K$ com diâmetro menor que $1/k$ e, para cada vértice $\vb v$ dela, escolha $\vb y(\vb v) \in \Gamma(\vb v)$. Defina $f_k: K \to K$ em cada célula, de vértices $\vb v_0, \dots, \vb v_n$, por $f_k(\sum_i\lambda_i\vb v_i) = \sum_i\lambda_i\vb y(\vb v_i)$ — a interpolação afim dos valores nos vértices. Ela está bem definida nas faces comuns (que são células de dimensão menor, com os mesmos vértices), é contínua e toma valores em $K$, que é convexo. Pelo teorema de Brouwer, existe $\vb x_k = f_k(\vb x_k)$. Seja $\vb v^{k,0}, \dots, \vb v^{k,n}$ a célula que contém $\vb x_k$, com $\vb x_k = \sum_i\lambda_i^k\vb v^{k,i}$ e $\vb x_k = \sum_i\lambda_i^k\vb y(\vb v^{k,i})$. Pela compacidade de $K$ e do simplex dos pesos, passando a uma subsequência, $\vb x_k \to \vb x$, $\vb\lambda^k \to \vb\lambda$ e $\vb y(\vb v^{k,i}) \to \vb y_i$ para cada $i$; e $\vb v^{k,i} \to \vb x$, pois o diâmetro das células tende a zero. Como $(\vb v^{k,i}, \vb y(\vb v^{k,i}))$ está no gráfico, fechado, $\vb y_i \in \Gamma(\vb x)$. Passando ao limite, $\vb x = \sum_i\lambda_i\vb y_i$, uma combinação convexa de pontos do convexo $\Gamma(\vb x)$: $\vb x \in \Gamma(\vb x)$.
+
+*Caso geral.* Seja $S \supseteq K$ um simplex e $P_K$ a projeção sobre $K$. A correspondência $\tilde\Gamma(\vb x) = \Gamma(P_K(\vb x))$, de $S$ em $K \subseteq S$, tem valores não vazios e convexos e gráfico fechado (se $\vb x_k \to \vb x$, $\vb y_k \in \Gamma(P_K\vb x_k)$ e $\vb y_k \to \vb y$, então $(P_K\vb x_k, \vb y_k) \to (P_K\vb x, \vb y)$ e $\vb y \in \Gamma(P_K\vb x)$). Pelo caso anterior, existe $\vb x \in \Gamma(P_K\vb x) \subseteq K$, logo $P_K\vb x = \vb x$ e $\vb x \in \Gamma(\vb x)$.
+:::
+
+Como $K$ é compacto, gráfico fechado equivale, para correspondências com valores fechados, à hemicontinuidade superior (@prp-mat-m04-sequencial (c)), de modo que o teorema se enuncia também com "h.c.s. com valores não vazios, convexos e fechados". A convexidade dos valores é indispensável: a correspondência em $[0, 1]$ que vale $\{1\}$ para $x < 1/2$, $\{0, 1\}$ em $x = 1/2$ e $\{0\}$ para $x > 1/2$ tem gráfico fechado e nenhum ponto fixo (@exr-mat-m05-convexidade). A versão com parâmetros também é útil: se $\Gamma(\cdot, \theta)$ satisfaz as hipóteses para cada $\theta$ e o gráfico de $(\vb x, \theta) \mapsto \Gamma(\vb x, \theta)$ é fechado, então a correspondência de pontos fixos $\theta \mapsto \{\vb x : \vb x \in \Gamma(\vb x, \theta)\}$ tem gráfico fechado — o conjunto de equilíbrios varia de forma h.c.s. com os parâmetros.
+
+## O teorema de Schauder {#sec-mat-m05-schauder}
+
+Muitos objetos de equilíbrio são funções — uma função consumo, uma política, uma distribuição —, e a existência exige um teorema de ponto fixo em dimensão infinita. A compacidade, que lá é rara, passa a ser a hipótese crucial.
+
+::: {#thm-mat-m05-schauder}
+## Teorema do ponto fixo de Schauder
+Seja $K$ um subconjunto convexo, compacto e não vazio de um espaço normado $E$. Toda função contínua $f: K \to K$ tem um ponto fixo.
+:::
+
+::: {.proof}
+Fixe $\varepsilon > 0$. Como $K$ é compacto, é totalmente limitado (@thm-mat-m01-compacidade): existem $\vb x_1, \dots, \vb x_m \in K$ com $K \subseteq \bigcup_iB(\vb x_i, \varepsilon)$. Defina $\varphi_i(\vb x) = \max\{0, \varepsilon - \norm{\vb x - \vb x_i}\}$, contínuas, com $\sum_i\varphi_i(\vb x) > 0$ para todo $\vb x \in K$, e a **projeção de Schauder**
+$$
+P_\varepsilon(\vb x) = \frac{\sum_i\varphi_i(\vb x)\vb x_i}{\sum_i\varphi_i(\vb x)} .
+$$
+$P_\varepsilon$ é contínua, toma valores em $K_\varepsilon = \operatorname{conv}\{\vb x_1, \dots, \vb x_m\} \subseteq K$, e $\norm{P_\varepsilon(\vb x) - \vb x} < \varepsilon$, porque $P_\varepsilon(\vb x)$ é uma combinação convexa de pontos $\vb x_i$ com $\norm{\vb x_i - \vb x} < \varepsilon$. O conjunto $K_\varepsilon$ é convexo, compacto e está contido no subespaço de dimensão finita gerado pelos $\vb x_i$, que é isomorfo a algum $\R^d$ (as normas são equivalentes, @thm-mat-m10-equivalencia). Pelo @cor-mat-m05-brouwer, $P_\varepsilon \circ f: K_\varepsilon \to K_\varepsilon$ tem um ponto fixo $\vb x_\varepsilon = P_\varepsilon(f(\vb x_\varepsilon))$, e $\norm{f(\vb x_\varepsilon) - \vb x_\varepsilon} = \norm{f(\vb x_\varepsilon) - P_\varepsilon(f(\vb x_\varepsilon))} < \varepsilon$.
+
+Com $\varepsilon = 1/k$, a compacidade de $K$ dá uma subsequência $\vb x_{1/k_j} \to \vb x \in K$, e, pela continuidade de $f$, $\norm{f(\vb x) - \vb x} = \lim_j\norm{f(\vb x_{1/k_j}) - \vb x_{1/k_j}} = 0$.
+:::
+
+Na prática, o conjunto relevante raramente é compacto, e usa-se a variante: se $C$ é convexo e fechado num espaço de Banach e $f: C \to C$ é contínua com $f(C)$ contido num compacto, então $f$ tem um ponto fixo (aplique o teorema ao fecho da envoltória convexa de $f(C)$, compacto pelo teorema de Mazur, que admitimos). A compacidade vem, tipicamente, do teorema de Arzelà–Ascoli (@thm-mat-m07-arzela): um operador que leva funções limitadas em funções uniformemente lipschitzianas tem imagem relativamente compacta em $C[a, b]$. É assim que se prova o teorema de existência de Peano para equações diferenciais (@sec-mat-m06) e a existência de equilíbrios recursivos em modelos com heterogeneidade.
+
+## O teorema de Tarski {#sec-mat-m05-tarski}
+
+Os teoremas anteriores exigem convexidade e continuidade. Quando o problema tem uma estrutura de **complementaridade** — a melhor resposta de cada agente aumenta quando os outros aumentam suas ações —, a monotonicidade basta.
+
+Um **reticulado completo** é um conjunto parcialmente ordenado $(L, \leq)$ em que todo subconjunto tem supremo e ínfimo em $L$. Exemplos: uma caixa $[\vb a, \vb b] \subseteq \R^n$ com a ordem coordenada a coordenada; um conjunto finito totalmente ordenado; o conjunto das funções $[0, 1] \to [0, 1]$ com a ordem pontual.
+
+::: {#thm-mat-m05-tarski}
+## Teorema do ponto fixo de Tarski
+Seja $L$ um reticulado completo e $f: L \to L$ não decrescente ($x \leq y \Rightarrow f(x) \leq f(y)$). Então $f$ tem um maior ponto fixo, $\bar x = \sup\{x : x \leq f(x)\}$, e um menor ponto fixo, $\underline x = \inf\{x : f(x) \leq x\}$. (Mais ainda: o conjunto dos pontos fixos é um reticulado completo.)
+:::
+
+::: {.proof}
+Seja $A = \{x \in L : x \leq f(x)\}$, não vazio (contém o menor elemento de $L$, $\inf L$), e $\bar x = \sup A$. Para $x \in A$, $x \leq \bar x$, logo $x \leq f(x) \leq f(\bar x)$: $f(\bar x)$ é uma cota superior de $A$, e $\bar x \leq f(\bar x)$. Aplicando $f$, $f(\bar x) \leq f(f(\bar x))$, isto é, $f(\bar x) \in A$, e então $f(\bar x) \leq \bar x$. Logo $f(\bar x) = \bar x$. Todo ponto fixo está em $A$, logo é $\leq \bar x$: $\bar x$ é o maior. O argumento para $\underline x$ é simétrico. A última afirmação, que admitimos, aplica o mesmo raciocínio aos intervalos $\{y : y \geq z\}$ de $L$.
+:::
+
+O teorema não pede continuidade: $f$ pode ter saltos, desde que seja monótona. Num **jogo supermodular** — estratégias em reticulados e payoffs com diferenças crescentes entre a própria estratégia e as dos outros —, as melhores respostas são não decrescentes (@thm-mat-m04-topkis), e o teorema de Tarski dá a existência de equilíbrios de Nash em estratégias **puras**, com um maior e um menor equilíbrio. Combinado com o teorema de Topkis, ele dá ainda estática comparativa monótona dos equilíbrios extremos: se um parâmetro desloca todas as melhores respostas para cima, os equilíbrios extremos sobem (@exr-mat-m05-supermodular). Quando $f$ é contínua "por cima" (por exemplo, numa caixa de $\R^n$), as iterações $f^k(\sup L)$ decrescem e convergem para $\bar x$, e $f^k(\inf L)$ crescem para $\underline x$ — um método de cálculo.
+
+## Existência de equilíbrio {#sec-mat-m05-equilibrio}
+
+Num jogo finito, o jogador $i = 1, \dots, I$ tem estratégias puras $s_i \in S_i$ (conjunto finito) e payoff $u_i(s_1, \dots, s_I)$. Uma estratégia mista $\sigma_i \in \Delta(S_i)$ é uma distribuição de probabilidade sobre $S_i$, e o payoff esperado de um perfil misto $\sigma = (\sigma_1, \dots, \sigma_I)$ é $U_i(\sigma) = \sum_su_i(s)\prod_j\sigma_j(s_j)$. Um equilíbrio de Nash é um perfil em que nenhum jogador ganha desviando unilateralmente (@def-mic-g05-nash).
+
+::: {#thm-mat-m05-nash}
+## Teorema de Nash
+Todo jogo finito tem pelo menos um equilíbrio de Nash em estratégias mistas.
+:::
+
+::: {.proof}
+O conjunto $\Sigma = \prod_i\Delta(S_i)$ é um produto de simplexos: convexo, compacto e não vazio. Para $\sigma \in \Sigma$, seja $B_i(\sigma_{-i}) = \arg\max_{\tau_i \in \Delta(S_i)}U_i(\tau_i, \sigma_{-i})$ e $B(\sigma) = \prod_iB_i(\sigma_{-i})$. Verificamos as hipóteses do @thm-mat-m05-kakutani. (i) $B_i(\sigma_{-i})$ é não vazio: $U_i$ é contínua (polinomial) e $\Delta(S_i)$ é compacto. (ii) $B_i(\sigma_{-i})$ é convexo: $U_i(\tau_i, \sigma_{-i})$ é linear em $\tau_i$, e o conjunto dos maximizadores de uma função linear num convexo é convexo (é a interseção do convexo com um hiperplano suporte). (iii) $B$ tem gráfico fechado: pelo teorema do máximo (@thm-mat-m04-berge), aplicado com a correspondência constante $\Delta(S_i)$, cada $B_i$ é h.c.s. com valores compactos, logo tem gráfico fechado (@prp-mat-m04-sequencial (c)), e o produto de gráficos fechados é fechado. Um ponto fixo $\sigma^* \in B(\sigma^*)$ é um perfil em que cada $\sigma_i^*$ é melhor resposta a $\sigma_{-i}^*$: um equilíbrio de Nash.
+:::
+
+A prova se estende sem mudança a jogos com espaços de estratégias convexos e compactos em $\R^n$, payoffs contínuos e quase-côncavos na própria estratégia (teorema de Debreu–Glicksberg–Fan), o que cobre os oligopólios de Cournot e Bertrand com produtos diferenciados.
+
+Para o equilíbrio walrasiano, considere uma economia com $n + 1$ bens e uma função **excesso de demanda** $\vb z: \Delta_n \to \R^{n+1}$ definida sobre os preços normalizados.
+
+::: {#lem-mat-m05-gale-nikaido}
+## Lema de Gale–Nikaido–Debreu
+Seja $\vb z: \Delta_n \to \R^{n+1}$ contínua e satisfazendo a **lei de Walras fraca**: $\vb p\T\vb z(\vb p) \leq 0$ para todo $\vb p \in \Delta_n$. Então existe $\vb p^* \in \Delta_n$ com $\vb z(\vb p^*) \leq \vb 0$.
+:::
+
+::: {.proof}
+Defina $f: \Delta_n \to \Delta_n$ por
+$$
+f_i(\vb p) = \frac{p_i + z_i^+(\vb p)}{1 + \sum_jz_j^+(\vb p)}, \qquad z_j^+ = \max\{z_j, 0\},
+$$
+contínua, com $f(\vb p) \in \Delta_n$: o mapa aumenta o preço relativo dos bens em excesso de demanda. Pelo teorema de Brouwer, existe $\vb p^* = f(\vb p^*)$, isto é, $p_i^*\sum_jz_j^+(\vb p^*) = z_i^+(\vb p^*)$ para todo $i$. Multiplicando por $z_i(\vb p^*)$ e somando em $i$,
+$$
+\Big(\sum_jz_j^+(\vb p^*)\Big)\,\vb p^{*\top}\vb z(\vb p^*) = \sum_iz_i(\vb p^*)z_i^+(\vb p^*) = \sum_i\big(z_i^+(\vb p^*)\big)^2 .
+$$
+O lado esquerdo é $\leq 0$ pela lei de Walras fraca; o direito é $\geq 0$. Logo $z_i^+(\vb p^*) = 0$ para todo $i$: $\vb z(\vb p^*) \leq \vb 0$.
+:::
+
+::: {#thm-mat-m05-walras}
+## Existência do equilíbrio walrasiano
+Seja $\vb z: \Delta_n \to \R^{n+1}$ contínua, satisfazendo a **lei de Walras** $\vb p\T\vb z(\vb p) = 0$. Então existe $\vb p^*$ com $\vb z(\vb p^*) \leq \vb 0$ e $z_i(\vb p^*) = 0$ para todo $i$ com $p_i^* > 0$. Se, além disso, $z_i(\vb p) > 0$ sempre que $p_i = 0$ (bens desejáveis), então $\vb p^* > \vb 0$ e $\vb z(\vb p^*) = \vb 0$: todos os mercados se equilibram.
+:::
+
+::: {.proof}
+O lema dá $\vb p^*$ com $\vb z(\vb p^*) \leq \vb 0$. Pela lei de Walras, $\sum_ip_i^*z_i(\vb p^*) = 0$, uma soma de termos $\leq 0$; logo cada termo é nulo, e $z_i(\vb p^*) = 0$ quando $p_i^* > 0$. Se algum $p_i^* = 0$, a desejabilidade daria $z_i(\vb p^*) > 0$, contradizendo $\vb z(\vb p^*) \leq \vb 0$.
+:::
+
+As funções excesso de demanda de consumidores com preferências estritamente monótonas não estão definidas (explodem) quando algum preço se anula, de modo que a hipótese de continuidade em todo $\Delta_n$ não vale diretamente; a prova completa, no @sec-mic-m03, trunca o problema e passa ao limite. A versão com correspondências (demandas com valores convexos, sem unicidade) usa o teorema de Kakutani no lugar do de Brouwer.
+
+## Pontes {#sec-mat-m05-pontes}
+
+- **Microeconomia (@sec-mic-g05, @sec-mic-m03, @sec-mic-m05).** Existência de equilíbrio de Nash em estratégias mistas e em jogos contínuos; existência do equilíbrio walrasiano; jogos supermodulares.
+- **Correspondências (@sec-mat-m04).** Hemicontinuidade e o teorema do máximo, que produzem as hipóteses de Kakutani; estática comparativa monótona dos equilíbrios.
+- **Convexidade (@sec-mat-m08).** Simplexos, envoltórias convexas e projeções nas provas de Brouwer e Kakutani.
+- **Espaços de funções (@sec-mat-m07, @sec-mat-d04).** Banach para operadores de Bellman; Schauder com Arzelà–Ascoli; existência de equilíbrios recursivos.
+- **Sistemas dinâmicos (@sec-mat-m06).** Picard–Lindelöf por Banach e Peano por Schauder; pontos fixos de mapas como estados estacionários.
+- **Computação (@sec-cmp-m01, @sec-cmp-d03).** Algoritmos simpliciais e de homotopia para calcular equilíbrios; iteração de ponto fixo em modelos de agentes heterogêneos.
+
+## Interativo {#sec-mat-m05-interativo}
+
+::: {.content-visible when-format="html"}
+**Sperner e Brouwer no triângulo.** O triângulo é o simplex $\Delta_2$, e $f$ é uma função contínua do triângulo em si mesmo (escolha uma, e a intensidade). Cada vértice $\vb p$ da subdivisão em $k^2$ triângulos recebe o rótulo $i$ de uma coordenada com $p_i > 0$ e $f_i(\vb p) \leq p_i$ — uma rotulação de Sperner, como na prova do @thm-mat-m05-brouwer. Os triângulos completamente rotulados (em destaque) são sempre em número ímpar, e se concentram em torno do ponto fixo (estrela) quando $k$ cresce.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+import {controle, alternador, seletor} from "/ojs/controles.js"
+viewof mapaM05 = seletor("função f", ["redistribuição (softmax)", "rotação com contração"])
+viewof intM05 = controle("intensidade", [0.5, 6], {valor: 3, passo: 0.1, casas: 1})
+viewof kM05 = controle("subdivisões k", [2, 40], {valor: 12, passo: 1, casas: 0})
+```
+
+```{ojs}
+//| echo: false
+md`Triângulos completamente rotulados: **${spM05.completos.length}** (ímpar, como garante o lema de Sperner). Ponto fixo de f (por iteração amortecida): p* = (${spM05.pf.map(v => v.toFixed(3).replace(".", ",")).join("; ")}). Centro do primeiro triângulo completamente rotulado: (${spM05.centro.map(v => v.toFixed(3).replace(".", ",")).join("; ")}).`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 600, height: 540, x: {axis: null, domain: [-0.05, 1.05]}, y: {axis: null, domain: [-0.05, 0.92]},
+  color: {domain: ["rótulo 0", "rótulo 1", "rótulo 2"], range: ["#2F5D8A", "#8C2F39", "#3A7D44"], legend: true},
+  marks: [
+    Plot.line(spM05.arestas, {x: "x", y: "y", z: "id", stroke: "#9AA5B1", strokeWidth: 0.6}),
+    Plot.line(spM05.completos.flatMap((t, j) => t.map(v => ({...v, id: j}))), {x: "x", y: "y", z: "id", fill: "#C98B2B", fillOpacity: 0.55, stroke: "#C98B2B"}),
+    Plot.dot(spM05.vertices, {x: "x", y: "y", fill: "rot", r: kM05 > 25 ? 1.8 : 3}),
+    Plot.dot([spM05.xy(spM05.pf)], {x: "x", y: "y", symbol: "star", r: 9, fill: "#000"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+spM05 = {
+  const a = intM05, k = kM05
+  const f = mapaM05.startsWith("redistribuição")
+    ? (p => { const z = [a * p[1] * p[1], a * p[2] * p[2] + 0.3, a * p[0] * p[0] + 0.6].map(Math.exp); const s = z[0] + z[1] + z[2]; return z.map(v => v / s) })
+    : (p => { const c = 1 / 3, t = Math.min(0.95, 0.12 * a); const r = [p[2], p[0], p[1]]; return r.map((v, i) => (1 - t) * v + t * (i === 0 ? 0.6 : i === 1 ? 0.3 : 0.1)) })
+  const xy = p => ({x: p[1] + 0.5 * p[2], y: 0.866 * p[2]})
+  const rot = p => { const fp = f(p); for (let i = 0; i < 3; i++) if (p[i] > 1e-12 && fp[i] <= p[i] + 1e-15) return i; return 0 }
+  const lab = new Map(), vertices = []
+  for (let i = 0; i <= k; i++) for (let j = 0; j <= k - i; j++) {
+    const p = [(k - i - j) / k, i / k, j / k], r = rot(p)
+    lab.set(i + "," + j, r); vertices.push({...xy(p), rot: "rótulo " + r})
+  }
+  const tri = []
+  for (let i = 0; i < k; i++) for (let j = 0; j < k - i; j++) {
+    tri.push([[i, j], [i + 1, j], [i, j + 1]])
+    if (i + j < k - 1) tri.push([[i + 1, j], [i, j + 1], [i + 1, j + 1]])
+  }
+  const P = ([i, j]) => [(k - i - j) / k, i / k, j / k]
+  const arestas = tri.flatMap((t, id) => [...t, t[0]].map(v => ({...xy(P(v)), id})))
+  const completos = tri.filter(t => new Set(t.map(([i, j]) => lab.get(i + "," + j))).size === 3)
+    .map(t => [...t, t[0]].map(v => xy(P(v))))
+  let p = [1 / 3, 1 / 3, 1 / 3]
+  for (let it = 0; it < 4000; it++) { const q = f(p); p = p.map((v, i) => 0.9 * v + 0.1 * q[i]) }
+  const c0 = completos.length ? completos[0].slice(0, 3) : [{x: 0, y: 0}]
+  const cx = d3.mean(c0, d => d.x), cy = d3.mean(c0, d => d.y)
+  const centro = [1 - cx - cy / 1.732, cx - cy / 1.732, cy / 0.866]
+  return {vertices, arestas, completos, pf: p, xy, centro}
+}
+```
+:::
+
+**Melhores respostas e equilíbrios de Nash em jogos $2 \times 2$.** O jogador 1 escolhe a primeira linha com probabilidade $p$; o jogador 2, a primeira coluna com probabilidade $q$. As curvas mostram as correspondências de melhor resposta de cada jogador — com valores convexos (segmentos inteiros quando o jogador é indiferente) e gráfico fechado — e suas interseções são os equilíbrios de Nash, cuja existência o teorema de Kakutani garante. O parâmetro $a$ altera o payoff do jogador 1 na primeira célula.
+
+::: {.interativo}
+```{ojs}
+//| echo: false
+viewof jogoM05 = seletor("jogo", ["par ou ímpar", "batalha dos sexos", "coordenação", "dilema dos prisioneiros"])
+viewof aM05 = controle("payoff a do jogador 1 em (linha 1, coluna 1)", [-3, 5], {valor: 1, passo: 0.1, casas: 1})
+```
+
+```{ojs}
+//| echo: false
+md`Payoffs (jogador 1, jogador 2): ${nashM05.tabela}. Equilíbrios de Nash: **${nashM05.eqs.map(e => `(p, q) = (${e[0].toFixed(2).replace(".", ",")}; ${e[1].toFixed(2).replace(".", ",")})`).join(", ")}**.`
+```
+
+```{ojs}
+//| echo: false
+Plot.plot({
+  width: 520, height: 480, grid: true,
+  x: {label: "q (jogador 2 joga coluna 1)", domain: [-0.03, 1.03]}, y: {label: "p (jogador 1 joga linha 1)", domain: [-0.03, 1.03]},
+  color: {domain: ["melhor resposta do jogador 1", "melhor resposta do jogador 2"], range: ["#2F5D8A", "#8C2F39"], legend: true},
+  marks: [
+    Plot.line(nashM05.br1, {x: "q", y: "p", stroke: () => "melhor resposta do jogador 1", strokeWidth: 3}),
+    Plot.line(nashM05.br2, {x: "q", y: "p", stroke: () => "melhor resposta do jogador 2", strokeWidth: 3, strokeDasharray: "6,4"}),
+    Plot.dot(nashM05.eqs.map(e => ({p: e[0], q: e[1]})), {x: "q", y: "p", r: 8, fill: "#C98B2B", stroke: "#000"})
+  ]
+})
+```
+
+```{ojs}
+//| echo: false
+nashM05 = {
+  const jogos = {
+    "par ou ímpar": [[[1, -1], [-1, 1]], [[-1, 1], [1, -1]]],
+    "batalha dos sexos": [[[2, 1], [0, 0]], [[0, 0], [1, 2]]],
+    "coordenação": [[[2, 2], [0, 0]], [[0, 0], [1, 1]]],
+    "dilema dos prisioneiros": [[[3, 3], [0, 5]], [[5, 0], [1, 1]]]
+  }
+  const M = jogos[jogoM05].map(l => l.map(c => c.slice()))
+  M[0][0][0] = aM05
+  const u1 = (r, c) => M[r][c][0], u2 = (r, c) => M[r][c][1]
+  const d1 = q => q * (u1(0, 0) - u1(1, 0)) + (1 - q) * (u1(0, 1) - u1(1, 1))
+  const d2 = p => p * (u2(0, 0) - u2(0, 1)) + (1 - p) * (u2(1, 0) - u2(1, 1))
+  const br1 = [], br2 = [], N = 400
+  for (let i = 0; i <= N; i++) {
+    const q = i / N, d = d1(q)
+    if (Math.abs(d) < 1e-9) { br1.push({q, p: 0}, {q, p: 1}) } else br1.push({q, p: d > 0 ? 1 : 0})
+    const p = i / N, e = d2(p)
+    if (Math.abs(e) < 1e-9) { br2.push({p, q: 0}, {p, q: 1}) } else br2.push({p, q: e > 0 ? 1 : 0})
+  }
+  br2.sort((a, b) => a.p - b.p || a.q - b.q)
+  const eqs = []
+  for (const p of [0, 1]) for (const q of [0, 1]) {
+    const ok1 = p === 1 ? d1(q) >= -1e-9 : d1(q) <= 1e-9, ok2 = q === 1 ? d2(p) >= -1e-9 : d2(p) <= 1e-9
+    if (ok1 && ok2) eqs.push([p, q])
+  }
+  const A1 = (u1(0, 0) - u1(1, 0)) - (u1(0, 1) - u1(1, 1)), B1 = u1(0, 1) - u1(1, 1)
+  const A2 = (u2(0, 0) - u2(0, 1)) - (u2(1, 0) - u2(1, 1)), B2 = u2(1, 0) - u2(1, 1)
+  if (Math.abs(A1) > 1e-9 && Math.abs(A2) > 1e-9) {
+    const qs = -B1 / A1, ps = -B2 / A2
+    if (qs > 1e-9 && qs < 1 - 1e-9 && ps > 1e-9 && ps < 1 - 1e-9) eqs.push([ps, qs])
+  }
+  const tabela = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([r, c]) => `(L${r + 1}, C${c + 1}) → (${u1(r, c).toFixed(1).replace(".", ",")}; ${u2(r, c).toFixed(1).replace(".", ",")})`).join("; ")
+  return {br1, br2, eqs, tabela}
+}
+```
+:::
+:::
+
+::: {.content-visible unless-format="html"}
+*Os interativos desta seção — a rotulação de Sperner de uma subdivisão do triângulo e os triângulos completamente rotulados em torno do ponto fixo de Brouwer, e as correspondências de melhor resposta e os equilíbrios de Nash de jogos $2 \times 2$ — estão disponíveis na versão web do livro. O laboratório a seguir reproduz os principais cálculos em Python.*
+:::
+
+## Laboratório computacional {#sec-mat-m05-laboratorio}
+
+### Banach com parâmetros
+
+O operador $T(x, \theta) = \theta + 0{,}5\cos x$ é uma contração de módulo $0{,}5$ para todo $\theta$; o ponto fixo $x^*(\theta)$ varia continuamente, e a cota da @prp-mat-m05-banach (b) controla a variação.
+
+```{python}
+import numpy as np
+from scipy import optimize
+
+
+def ponto_fixo(theta, tol=1e-14):
+    x = 0.0
+    for k in range(200):
+        x_novo = theta + 0.5 * np.cos(x)
+        if abs(x_novo - x) < tol:
+            return x_novo, k
+        x = x_novo
+    return x, k
+
+
+for theta in [0.0, 0.5, 1.0, 1.001]:
+    x, k = ponto_fixo(theta)
+    print(f"theta = {theta:.3f}: x* = {x:.10f} ({k} iteracoes)")
+x1, _ = ponto_fixo(1.0)
+x2, _ = ponto_fixo(1.001)
+print(f"|x*(1.001) - x*(1)| = {abs(x2 - x1):.2e} <= "
+      f"cota 0.001 / (1 - 0.5) = {0.001 / 0.5:.2e}")
+```
+
+### Um algoritmo simplicial: Brouwer por Sperner
+
+Implementamos a prova do @thm-mat-m05-brouwer para $f: \Delta_2 \to \Delta_2$: rotulamos os vértices de subdivisões cada vez mais finas e localizamos os triângulos completamente rotulados. O número deles é sempre ímpar, e o centro de qualquer um deles aproxima o ponto fixo com erro da ordem do diâmetro $1/k$.
+
+```{python}
+def f(p, a=3.0):
+    z = np.exp([a * p[1] ** 2, a * p[2] ** 2 + 0.3,
+                a * p[0] ** 2 + 0.6])
+    return z / z.sum()
+
+
+def rotulo(p):
+    fp = f(p)
+    return next(i for i in range(3) if p[i] > 1e-12 and fp[i] <= p[i])
+
+
+p = np.ones(3) / 3
+for _ in range(5000):
+    p = 0.9 * p + 0.1 * f(p)
+p_fixo = p
+for k in [5, 20, 80, 320]:
+    rot = {(i, j): rotulo(np.array([k - i - j, i, j]) / k)
+           for i in range(k + 1) for j in range(k + 1 - i)}
+    completos = []
+    for i in range(k):
+        for j in range(k - i):
+            tris = [((i, j), (i + 1, j), (i, j + 1))]
+            if i + j < k - 1:
+                tris.append(((i + 1, j), (i, j + 1), (i + 1, j + 1)))
+            for t in tris:
+                if {rot[v] for v in t} == {0, 1, 2}:
+                    completos.append(t)
+    i, j = np.mean(completos[0], axis=0)
+    centro = np.array([k - i - j, i, j]) / k
+    print(f"k = {k:>3}: {len(completos)} completamente rotulados; "
+          f"erro do centro {np.abs(centro - p_fixo).max():.4f}")
+print(f"ponto fixo: {np.round(p_fixo, 4)}")
+```
+
+### Equilíbrio walrasiano pelo mapa de Gale–Nikaido
+
+Numa economia de trocas com três bens e dois consumidores Cobb–Douglas, o excesso de demanda é contínuo no interior do simplex e satisfaz a lei de Walras. Encontramos o equilíbrio resolvendo $\vb z(\vb p) = \vb 0$ e verificamos que é um ponto fixo do mapa da prova do @lem-mat-m05-gale-nikaido. A iteração ingênua desse mapa, porém, não converge: partindo de perto do centro do simplex, ela se afasta do equilíbrio e é atraída para a fronteira do simplex, onde o excesso de demanda explode. A existência do ponto fixo não garante que um processo de ajuste o encontre.
+
+```{python}
+alfa = np.array([[0.5, 0.3, 0.2],          # pesos do consumidor 1
+                 [0.2, 0.2, 0.6]])         # pesos do consumidor 2
+omega = np.array([[1.0, 0.0, 2.0],         # dotacoes
+                  [1.0, 3.0, 0.0]])
+
+
+def z(p):
+    renda = omega @ p
+    demanda = alfa * renda[:, None] / p[None, :]
+    return demanda.sum(axis=0) - omega.sum(axis=0)
+
+
+def gale_nikaido(p):
+    zp = np.maximum(z(p), 0)
+    return (p + zp) / (1 + zp.sum())
+
+
+sol = optimize.fsolve(lambda q: z(np.append(q, 1 - q.sum()))[:2],
+                      [0.3, 0.3])
+p_eq = np.append(sol, 1 - sol.sum())
+print(f"p* = {np.round(p_eq, 5)}; z(p*) = {np.round(z(p_eq), 10)}")
+print(f"lei de Walras em ponto qualquer: p'z(p) = "
+      f"{np.array([0.2, 0.5, 0.3]) @ z(np.array([0.2, 0.5, 0.3])):.1e}")
+desvio = np.abs(gale_nikaido(p_eq) - p_eq).max()
+print(f"|GN(p*) - p*| = {desvio:.1e}")
+p = np.array([0.34, 0.33, 0.33])
+for it in range(1, 401):
+    p = gale_nikaido(p)
+    if it in (1, 10, 50, 100, 400):
+        print(f"iteracao {it:>3}: p = {np.round(p, 4)}; "
+              f"max |z| = {np.abs(z(p)).max():.1e}")
+```
+
+### Tarski: equilíbrios extremos de um jogo de complementaridades
+
+Em um jogo de investimento com complementaridades estratégicas — o retorno de investir aumenta com o investimento dos outros —, as melhores respostas são não decrescentes e podem ter saltos. Iterando a partir da menor e da maior ação, encontramos o menor e o maior equilíbrio, como na prova do @thm-mat-m05-tarski.
+
+```{python}
+grade = np.linspace(0, 1, 1001)
+
+
+def melhor_resposta(media_outros, custo=0.6):
+    beneficio = (0.2 + 1.2 * media_outros ** 2) * grade
+    retorno = beneficio - custo * grade ** 2
+    return grade[np.argmax(retorno)]
+
+
+for inicio in [0.0, 1.0]:
+    x = inicio
+    for _ in range(200):
+        x = melhor_resposta(x)
+    print(f"iteracao a partir de {inicio}: equilibrio simetrico "
+          f"x = {x:.3f}")
+```
+
+## Aplicação: calculando um equilíbrio geral calibrado pelo IPCA {#sec-mat-m05-aplicacao}
+
+Montamos uma economia de trocas com três bens — **alimentação e bebidas**, **habitação e transportes** e **demais bens e serviços** — e dois tipos de família. As famílias do tipo 1 têm preferências CES com pesos iguais aos pesos dos grupos no IPCA (tabela 7060 do SIDRA, último mês disponível); as do tipo 2, de forma ilustrativa, têm um peso dos alimentos 50% maior (como nas famílias de renda mais baixa, cujo índice é o INPC), e são dotadas de uma parcela maior dos alimentos — uma economia estilizada com um setor "rural" e um "urbano". A elasticidade de substituição entre os grupos é $\sigma = 0{,}5$ (complementares). Todos esses números de preferências e dotações, exceto os pesos do IPCA, são ilustrativos.
+
+Calculamos o equilíbrio com um **algoritmo simplicial**: rotulamos os vértices de uma subdivisão fina do simplex de preços pelo mapa de Gale–Nikaido, como na prova do teorema de Brouwer, e localizamos um triângulo completamente rotulado; seu centro é uma aproximação do equilíbrio, que refinamos resolvendo $\vb z(\vb p) = \vb 0$. Depois, simulamos um **choque de oferta de alimentos** — uma redução de 15% da dotação de alimentos, como numa quebra de safra — e calculamos o novo preço relativo dos alimentos. Como referência, o preço relativo efetivo dos alimentos no IPCA desde janeiro de 2020 é calculado com os mesmos dados.
+
+```{python}
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from formacao import dados, graficos
+
+graficos.estilo()
+CAMINHO = ("t/7060/n1/all/v/63,66/p/all/c315/"
+           "7169,7170,7445,7486,7558,7625,7660,7712,7766,7786")
+try:
+    tab = dados.sidra(CAMINHO)
+    disponivel = True
+except dados.DadosIndisponiveis as erro:
+    disponivel = False
+    print(f"Dados indisponiveis ({erro}).")
+    print("Renderize com acesso a internet para preencher a cache.")
+
+if disponivel:
+    col_g = [c for c in tab if c.startswith("Geral, grupo")
+             and c.endswith("(Código)")][0]
+    tab["mes"] = pd.to_datetime(tab["Mês (Código)"], format="%Y%m")
+
+    def painel(v):
+        sel = tab[tab["Variável (Código)"] == v]
+        return sel.pivot(index="mes", columns=col_g, values="Valor")
+
+    var, peso = painel("63").dropna(), painel("66")
+    peso = peso.loc[var.index]
+    w_ult = peso.iloc[-1] / 100
+    w1 = np.array([w_ult["7170"], w_ult["7445"] + w_ult["7625"], 0.0])
+    w1[2] = 1 - w1[:2].sum()
+    w2 = np.array([1.5 * w1[0], w1[1], w1[2]])
+    w2[1:] *= (1 - w2[0]) / w2[1:].sum()
+    sigma = 0.5
+    omega = np.array([[0.4, 1.0, 1.0],     # tipo 1 (urbano)
+                      [0.6, 0.0, 0.0]])    # tipo 2 (rural)
+    pesos = np.vstack([w1, w2])
+
+    def demanda(p, w, renda):
+        a = w ** sigma * p ** (1 - sigma)
+        return renda * w ** sigma * p ** (-sigma) / a.sum()
+
+    def z(p, om):
+        renda = om @ p
+        return sum(demanda(p, pesos[h], renda[h])
+                   for h in range(2)) - om.sum(axis=0)
+
+    def equilibrio(om, k=150, eps=1e-6):
+        rot = {}
+        for i in range(k + 1):
+            for j in range(k + 1 - i):
+                p = np.array([k - i - j, i, j]) / k
+                pz = (p + eps) / (1 + 3 * eps)
+                zp = np.maximum(z(pz, om), 0)
+                fp = (p + zp) / (1 + zp.sum())
+                rot[i, j] = next(r for r in range(3)
+                                 if p[r] > 0 and fp[r] <= p[r])
+        for i in range(k):
+            for j in range(k - i):
+                t = ((i, j), (i + 1, j), (i, j + 1))
+                if {rot[v] for v in t} == {0, 1, 2}:
+                    ii, jj = np.mean(t, axis=0)
+                    p0 = np.array([k - ii - jj, ii, jj]) / k
+                    sol = optimize.fsolve(
+                        lambda q: z(np.append(q, 1 - q.sum()), om)[:2],
+                        p0[:2], xtol=1e-12)
+                    return p0, np.append(sol, 1 - sol.sum())
+
+    p0_base, p_base = equilibrio(omega)
+    om_choque = omega.copy()
+    om_choque[:, 0] *= 0.85
+    p0_ch, p_ch = equilibrio(om_choque)
+    rel = lambda p: p[0] / (p[1:] @ omega.sum(axis=0)[1:]
+                            / omega.sum(axis=0)[1:].sum())
+    alta = rel(p_ch) / rel(p_base) - 1
+    pi_a = var["7170"] / 100
+    om_a = peso["7170"] / 100
+    pi_r = (var["7169"] / 100 - om_a * pi_a) / (1 - om_a)
+    rel_obs = ((1 + pi_a).cumprod() / (1 + pi_r).cumprod())
+    print("pesos do IPCA (alimentos, hab.+transp., demais):",
+          np.round(w1, 3))
+    print(f"aproximacao simplicial: {np.round(p0_base, 4)}")
+    print(f"equilibrio base:        {np.round(p_base, 4)}; "
+          f"|z| = {np.abs(z(p_base, omega)).max():.1e}")
+    print(f"equilibrio com choque:  {np.round(p_ch, 4)}")
+    print(f"alta do preco relativo dos alimentos: {100 * alta:.1f}%")
+```
+
+```{python}
+if disponivel:
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.4))
+    choques = np.linspace(0, 0.3, 13)
+    altas = []
+    for c in choques:
+        om = omega.copy()
+        om[:, 0] *= 1 - c
+        altas.append(rel(equilibrio(om, k=60)[1]) / rel(p_base) - 1)
+    axs[0].plot(100 * choques, 100 * np.array(altas), "o-",
+                color=graficos.PALETA["azul"])
+    axs[0].set_xlabel("redução da dotação de alimentos (%)")
+    axs[0].set_ylabel("alta do preço relativo (%)")
+    axs[1].plot(100 * (rel_obs - 1), color=graficos.PALETA["vinho"])
+    axs[1].axhline(0, color=graficos.PALETA["cinza"], lw=0.8)
+    axs[1].set_ylabel("preço relativo dos alimentos (%)")
+    axs[1].tick_params(axis="x", rotation=30)
+    graficos.fonte(axs[1], "IBGE, SIDRA, tabela 7060 (desde 01/2020).")
+    fig.tight_layout()
+    plt.show()
+
+    br = lambda v, c=1: f"{v:.{c}f}".replace(".", ",")
+    resumo = (f"Com os pesos do IPCA de {var.index[-1]:%m/%Y}, o "
+              f"algoritmo simplicial localiza o equilíbrio com erro da "
+              f"ordem do diâmetro da subdivisão, e o refinamento "
+              f"numérico dá excesso de demanda praticamente nulo. Uma "
+              f"quebra de 15% na oferta de alimentos eleva seu preço "
+              f"relativo em {br(100 * alta)}%; com "
+              f"$\\sigma = 0{{,}}5$, "
+              f"a alta é mais que proporcional ao choque, porque os "
+              f"consumidores substituem pouco os alimentos por outros "
+              f"bens. No IPCA, o preço relativo dos alimentos variou "
+              f"{br(100 * (rel_obs.iloc[-1] - 1))}% de janeiro de "
+              f"2020 a "
+              f"{var.index[-1]:%m/%Y}.")
+else:
+    resumo = ("*(Os resultados aparecem quando o capítulo é "
+              "renderizado com acesso aos dados.)*")
+Markdown(resumo)
+```
+
+O exercício ilustra duas coisas. Primeiro, a prova do teorema de Brouwer é, em essência, um algoritmo: a rotulação de Sperner localiza um equilíbrio sem nenhuma hipótese de estabilidade, ao contrário do tâtonnement, que pode ciclar. Esse é o princípio dos algoritmos de Scarf que, nos anos 1970, deram origem aos **modelos de equilíbrio geral computável** usados até hoje para avaliar reformas tributárias e comerciais. Segundo, as magnitudes dependem de parâmetros que os pesos do IPCA não determinam — a elasticidade de substituição, as dotações, a heterogeneidade das famílias —, e um modelo aplicado os calibraria com contas nacionais e matrizes de insumo-produto. A comparação com o preço relativo observado é apenas um ponto de referência: a alta dos alimentos desde 2020 combinou choques de oferta, câmbio e demanda externa, que este modelo não distingue.
+
+## Exercícios resolvidos {#sec-mat-m05-exercicios}
+
+::: {#exr-mat-m05-contraexemplos}
+Mostre que cada hipótese do teorema de Brouwer é necessária: dê funções contínuas sem ponto fixo em (a) $\R$; (b) $(0, 1]$; (c) a coroa $\{\vb x \in \R^2 : 1 \leq \norm{\vb x} \leq 2\}$. Mostre também que a conclusão vale, mas a unicidade falha, para a identidade em $[0, 1]$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+(a) $f(x) = x + 1$: $f(x) - x = 1 \neq 0$ ($\R$ não é limitado). (b) $f(x) = x/2$ leva $(0, 1]$ em $(0, 1/2] \subseteq (0, 1]$, e $f(x) = x$ só em $x = 0$, fora do conjunto ($(0, 1]$ não é fechado). (c) A rotação de um ângulo $\theta \in (0, 2\pi)$ leva a coroa em si mesma e só fixa a origem, que não pertence à coroa (não convexa). A identidade fixa todos os pontos: Brouwer não dá unicidade, e nenhuma hipótese adicional de natureza topológica a dá — é preciso algo como uma contração ou monotonicidade estrita.
+:::
+
+::: {#exr-mat-m05-sperner-1d}
+Prove o lema de Sperner em dimensão 1 diretamente e deduza o teorema de Brouwer em $[0, 1]$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Subdivida $[0, 1]$ em pontos $0 = t_0 < t_1 < \cdots < t_m = 1$, rotulados com 0 ou 1, com $\ell(t_0) = 0$ e $\ell(t_m) = 1$. Ao percorrer a sequência de rótulos de 0 a 1, o número de trocas de rótulo entre pontos consecutivos é ímpar, porque o rótulo começa em 0 e termina em 1; cada troca é um subintervalo completamente rotulado. Para Brouwer, dada $f: [0, 1] \to [0, 1]$, rotule $t$ com 0 se $f(t) > t$ (ou $t = 0$) e com 1 se $f(t) \leq t$ e $t > 0$ — a regra da prova, com $p = (1 - t, t)$. Os subintervalos completamente rotulados $[t_j, t_{j+1}]$ têm $f(t_j) \geq t_j$ e $f(t_{j+1}) \leq t_{j+1}$, e, refinando, convergem para um ponto com $f(t^*) = t^*$ — o argumento do valor intermediário.
+:::
+
+::: {#exr-mat-m05-perron}
+Use o teorema de Brouwer para mostrar que toda matriz $\vb A$ com entradas positivas tem um autovetor com entradas positivas associado a um autovalor positivo.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Em $\Delta_{n-1} = \{\vb x \geq \vb 0 : \sum_ix_i = 1\}$, defina $f(\vb x) = \vb A\vb x/(\mathbf 1\T\vb A\vb x)$. Como $\vb A > \vb 0$ e $\vb x \geq \vb 0$ é não nulo, $\vb A\vb x > \vb 0$ e o denominador é positivo: $f$ é contínua e leva $\Delta_{n-1}$ em si mesmo. Um ponto fixo satisfaz $\vb A\vb x = \lambda\vb x$ com $\lambda = \mathbf 1\T\vb A\vb x > 0$, e $\vb x = \vb A\vb x/\lambda > \vb 0$. É a parte de existência do teorema de Perron–Frobenius (@thm-mat-m02-perron); a unicidade e a dominância do autovalor exigem argumentos adicionais.
+:::
+
+::: {#exr-mat-m05-convexidade}
+Mostre que a correspondência $\Gamma: [0, 1] \rightrightarrows [0, 1]$ com $\Gamma(x) = \{1\}$ para $x < 1/2$, $\Gamma(1/2) = \{0, 1\}$ e $\Gamma(x) = \{0\}$ para $x > 1/2$ tem gráfico fechado e nenhum ponto fixo. Qual hipótese do teorema de Kakutani falha? O que acontece se $\Gamma(1/2) = [0, 1]$?
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+O gráfico é $[0, 1/2] \times \{1\} \cup [1/2, 1] \times \{0\}$ (com os dois pontos sobre $x = 1/2$), uma união de dois segmentos fechados: fechado. Um ponto fixo exigiria $x = 1$ com $x < 1/2$, ou $x = 0$ com $x > 1/2$, ou $1/2 \in \{0, 1\}$ — impossível. Falha a convexidade de $\Gamma(1/2)$. Com $\Gamma(1/2) = [0, 1]$, o gráfico continua fechado, os valores são convexos, e $x = 1/2 \in \Gamma(1/2)$ é ponto fixo. Em jogos, é a passagem de estratégias puras (sem equilíbrio no par ou ímpar) para mistas: no ponto de indiferença, a melhor resposta mista é todo o intervalo.
+:::
+
+::: {#exr-mat-m05-batalha}
+Encontre todos os equilíbrios de Nash da batalha dos sexos, com payoffs $(2, 1)$ em (L1, C1), $(1, 2)$ em (L2, C2) e $(0, 0)$ nas demais células.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+Há dois equilíbrios puros: (L1, C1) e (L2, C2). Para o misto, o jogador 1 deve ser indiferente entre as linhas: $2q = 1 - q$, isto é, $q = 1/3$; o jogador 2 deve ser indiferente entre as colunas: $p = 2(1 - p)$, isto é, $p = 2/3$. Os payoffs esperados no equilíbrio misto são $2/3$ para ambos, menores que em qualquer equilíbrio puro. As correspondências de melhor resposta se cruzam em três pontos — um número ímpar, como é genérico (teorema de Wilson) e como sugere o lema de Sperner.
+:::
+
+::: {#exr-mat-m05-supermodular}
+Num jogo simétrico com $I$ jogadores, ações $x_i \in [0, 1]$ e payoff $u_i = (\theta + b\bar x_{-i})x_i - \frac c2x_i^2$, com $\bar x_{-i}$ a média das ações dos outros e $b, c > 0$, mostre que o jogo é supermodular, encontre os equilíbrios simétricos e mostre que os equilíbrios extremos são não decrescentes em $\theta$.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\partial^2u_i/\partial x_i\partial x_j = b/(I - 1) > 0$: diferenças crescentes entre a própria ação e a de cada outro jogador, e a melhor resposta $BR(\bar x_{-i}) = \min\{1, \max\{0, (\theta + b\bar x_{-i})/c\}\}$ é não decrescente. Num equilíbrio simétrico, $x = \min\{1, \max\{0, (\theta + bx)/c\}\}$. O ponto $x = 0$ é equilíbrio se, e somente se, $\theta \leq 0$; o ponto $x = 1$, se, e somente se, $\theta + b \geq c$; e um ponto interior deve ser $x = \theta/(c - b)$. Se $b < c$, há um único equilíbrio simétrico, $x^* = \min\{1, \max\{0, \theta/(c - b)\}\}$. Se $b > c$ e $c - b \leq \theta \leq 0$, há três: $0$, $1$ e o interior $\theta/(c - b)$ — as complementaridades fortes geram equilíbrios múltiplos, de "pessimismo" e de "otimismo". Os extremos são o menor e o maior ponto fixo de Tarski, $\inf\{x : BR(x; \theta) \leq x\}$ e $\sup\{x : x \leq BR(x; \theta)\}$; como $BR(x; \theta)$ é não decrescente em $\theta$, esses conjuntos se deslocam para cima com $\theta$, e os equilíbrios extremos são não decrescentes em $\theta$ — sem nenhum cálculo de derivadas.
+:::
+
+::: {#exr-mat-m05-cobb-douglas}
+Numa economia de trocas com dois bens e dois consumidores Cobb–Douglas, com pesos $a_h$ no bem 1 e dotações $\vb\omega^h$, encontre o preço de equilíbrio $p = p_1/p_2$ e verifique a lei de Walras.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+A renda de $h$ é $m_h = p\omega_1^h + \omega_2^h$ (com $p_2 = 1$), e sua demanda pelo bem 1 é $a_hm_h/p$. O mercado do bem 1 se equilibra se $\sum_ha_h(p\omega_1^h + \omega_2^h)/p = \omega_1^1 + \omega_1^2$, isto é,
+$$
+p^* = \frac{a_1\omega_2^1 + a_2\omega_2^2}{(1 - a_1)\omega_1^1 + (1 - a_2)\omega_1^2} .
+$$
+Pela lei de Walras, $p z_1 + z_2 = \sum_h[a_hm_h + (1 - a_h)m_h] - \sum_hm_h = 0$ para todo $p$, de modo que o mercado do bem 2 se equilibra automaticamente. O preço relativo do bem 1 sobe com a preferência por ele (pesos $a_h$) e cai com sua oferta — exatamente o mecanismo do choque de alimentos da aplicação.
+:::
+
+::: {#exr-mat-m05-iterada}
+Seja $T: C[0, 1] \to C[0, 1]$, $(Tx)(t) = 1 + \int_0^tx(s)\,\dd s$. Mostre que $T$ não é uma contração na norma do supremo, mas que $T^N$ é, para $N$ grande, e identifique o ponto fixo.
+:::
+
+::: {.callout-tip collapse="true" title="Solução"}
+$\abs{(Tx)(t) - (Ty)(t)} \leq \int_0^t\abs{x - y} \leq t\norm{x - y}_\infty$, e com $x - y = 1$ constante a cota $1$ é atingida em $t = 1$: o módulo é 1. Por indução, $\abs{(T^Nx)(t) - (T^Ny)(t)} \leq \frac{t^N}{N!}\norm{x - y}_\infty$, de modo que $T^N$ tem módulo $1/N! < 1$ para $N \geq 2$. Pela @prp-mat-m05-banach (a), $T$ tem um único ponto fixo, que resolve $x(t) = 1 + \int_0^tx$, isto é, $x' = x$, $x(0) = 1$: $x(t) = e^t$. As iterações a partir de $x_0 = 1$ são os polinômios de Taylor $\sum_{k \leq n}t^k/k!$ — o método de Picard, usado no @sec-mat-m06 para provar a existência e unicidade de soluções de equações diferenciais.
+:::
+
+## Flashcards {#sec-mat-m05-flashcards}
+
+::: {.callout-note .flashcard collapse="true"}
+## O que acrescentam as contrações iteradas e com parâmetros ao teorema de Banach?
+Se $T^N$ é contração, $T$ tem um único ponto fixo e as iterações convergem. Com módulo uniforme em $\theta$ e continuidade em $\theta$, o ponto fixo é contínuo em $\theta$: $d(x^*(\theta), x^*(\theta')) \leq d(T(x^*, \theta), T(x^*, \theta'))/(1 - \beta)$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que é uma rotulação de Sperner?
+Rótulos $\{0, \dots, n\}$ nos vértices de uma subdivisão do simplex, com rótulo $i$ só onde a coordenada baricêntrica $\lambda_i > 0$: os vértices do simplex têm rótulos distintos e cada face usa só os rótulos de seus vértices.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o lema de Sperner e como se prova?
+Há um número ímpar de células completamente rotuladas. Prova: contar pares (célula, porta com rótulos $0..n-1$); portas interiores contam duas vezes; as de fronteira são as células completas da face oposta, em número ímpar por indução.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como Sperner implica Brouwer?
+Rotule $\vb p$ com $i$ tal que $p_i > 0$ e $f_i(\vb p) \leq p_i$ (existe porque $\sum f_i = \sum p_i$). Células completas com diâmetro $\to 0$ convergem a $\vb p^*$ com $f_i(\vb p^*) \leq p_i^*$ para todo $i$, logo igualdade.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Brouwer e quais hipóteses são essenciais?
+Toda $f$ contínua de um convexo compacto não vazio de $\R^n$ em si mesmo tem ponto fixo. Compacidade (translação em $\R$), fecho ($x/2$ em $(0, 1]$) e convexidade (rotação da coroa) são essenciais. Sem unicidade.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Kakutani?
+$\Gamma: K \rightrightarrows K$, $K$ convexo compacto, valores não vazios e convexos, gráfico fechado: existe $\vb x \in \Gamma(\vb x)$. Prova: interpolação afim de seleções nos vértices + Brouwer + passagem ao limite.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Por que a convexidade dos valores é necessária em Kakutani?
+Sem ela, uma correspondência que salta de $\{1\}$ para $\{0\}$ com $\Gamma(1/2) = \{0, 1\}$ tem gráfico fechado e nenhum ponto fixo; com $\Gamma(1/2) = [0, 1]$, $1/2$ é fixo. Estratégias mistas convexificam.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Schauder?
+Toda $f$ contínua de um convexo compacto não vazio de um espaço normado em si mesmo tem ponto fixo. Prova: projeção de Schauder sobre uma $\varepsilon$-rede reduz a Brouwer em dimensão finita. Compacidade via Arzelà–Ascoli.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## O que diz o teorema de Tarski?
+Em reticulado completo, $f$ não decrescente tem maior ponto fixo $\sup\{x : x \leq f(x)\}$ e menor $\inf\{x : f(x) \leq x\}$. Sem continuidade. Jogos supermodulares: equilíbrios puros extremos, monótonos nos parâmetros.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Como se prova o teorema de Nash?
+Kakutani na correspondência de melhores respostas em $\prod_i\Delta(S_i)$: valores não vazios (Weierstrass), convexos (payoff linear na própria mista), gráfico fechado (teorema do máximo).
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## Qual o mapa de Gale–Nikaido e o que ele prova?
+$f_i(\vb p) = (p_i + z_i^+)/(1 + \sum_jz_j^+)$. Ponto fixo + lei de Walras ($\vb p\T\vb z \leq 0$) $\Rightarrow$ $\sum(z_i^+)^2 \leq 0$, logo $\vb z(\vb p^*) \leq \vb 0$; com Walras e desejabilidade, $\vb z(\vb p^*) = \vb 0$.
+:::
+
+::: {.callout-note .flashcard collapse="true"}
+## A existência de equilíbrio garante que o tâtonnement converge?
+Não. Brouwer não dá estabilidade nem método iterativo; o ajuste de preços pode ciclar (exemplos de Scarf). Algoritmos simpliciais (Sperner) calculam equilíbrios sem estabilidade.
+:::
+
+## Ficha-resumo {#sec-mat-m05-ficha}
+
+::: {.ficha-resumo}
+**Banach (complementos).** $T^N$ contração $\Rightarrow$ ponto fixo único de $T$. Contração uniforme com parâmetro contínuo $\Rightarrow$ $x^*(\theta)$ contínuo.
+
+**Sperner.** Simplex, coordenadas baricêntricas, subdivisão (diâmetro $\to 0$; faces internas em duas células). Rotulação de Sperner: rótulo $i$ só se $\lambda_i > 0$. Número ímpar de células completas (contagem de portas, indução).
+
+**Brouwer.** $f: K \to K$ contínua, $K \subseteq \R^n$ convexo compacto não vazio $\Rightarrow$ ponto fixo. Prova: rótulo $i$ com $p_i > 0$, $f_i \leq p_i$; limites. Geral: retração $P_K$. Contraexemplos: $\R$, $(0, 1]$, coroa.
+
+**Kakutani.** $\Gamma: K \rightrightarrows K$, valores não vazios convexos, gráfico fechado (= h.c.s. com valores fechados) $\Rightarrow$ $\vb x \in \Gamma(\vb x)$. Prova: interpolação afim + Brouwer + gráfico fechado + convexidade.
+
+**Schauder.** Convexo compacto num espaço normado; projeção de Schauder $P_\varepsilon$ e Brouwer. Variante: $f(C)$ relativamente compacto. Arzelà–Ascoli fornece compacidade.
+
+**Tarski.** Reticulado completo, $f$ monótona: maior $\sup\{x \leq f(x)\}$ e menor $\inf\{f(x) \leq x\}$ pontos fixos. Jogos supermodulares; estática comparativa dos equilíbrios extremos.
+
+**Equilíbrio.** Nash: Kakutani nas melhores respostas (Berge). Walras: mapa de Gale–Nikaido $f_i = (p_i + z_i^+)/(1 + \sum z_j^+)$, Brouwer, $\sum(z_i^+)^2 \leq 0$. Existência $\neq$ estabilidade; algoritmos simpliciais.
+:::
+
+## Notas bibliográficas {#sec-mat-m05-notas}
+
+@ok2007 apresenta os teoremas de Banach, Brouwer, Kakutani, Schauder e Tarski com demonstrações completas e as aplicações à existência de equilíbrios, num nível adequado a este capítulo. @sundaram1996 (capítulo 9 e apêndices) trata o teorema do máximo e o de Kakutani com vistas à existência do equilíbrio de Nash. A demonstração de Brouwer pelo lema de Sperner remonta a Knaster, Kuratowski e Mazurkiewicz; a de Kakutani por interpolação afim e a de Schauder pela projeção de Schauder são as clássicas. Os algoritmos simpliciais para calcular equilíbrios são de Scarf (1967, 1973); o teorema de Tarski é de 1955, e sua aplicação a jogos supermodulares, de Topkis e de Milgrom e Roberts (@topkis1998).
