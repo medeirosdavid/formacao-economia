@@ -2,6 +2,61 @@
 
 Registro curto de cada sessão: o que foi feito, decisões e pendências. Entradas mais recentes no topo.
 
+## 26/12/2026 — MAT-M02 a MAT-M09 (fim do mestrado de Matemática)
+
+**Feito** (oito capítulos, status rascunho, escritos na ordem dos pré-requisitos: M07, M02, M08, M09, M03, M04, M05, M06; leituras padrão mais referências novas: Horn–Johnson, Golub–Van Loan, Trefethen–Bau, Magnus–Neudecker, Stock–Watson (2002), Topkis, Milgrom–Shannon, Milgrom–Segal). Com eles, o nível de mestrado da Parte 1 está inteiro escrito (MAT-M01 a MAT-M10), e todas as promessas feitas pelos capítulos anteriores (Sylvester, Lagrange geral, função implícita, envelope, Berge, Kakutani, Picard–Lindelöf, teoria espectral) foram cumpridas.
+
+- **MAT-M07** *Sequências de funções: convergência uniforme e equicontinuidade*:
+  - convergência pontual × uniforme e os três contraexemplos; continuidade, integração e derivação no limite; teste M e séries de potências (derivação e integração termo a termo);
+  - $C_b(S)$ como espaço de Banach e o teorema do ponto fixo de Banach (com as duas cotas); Dini; equicontinuidade e Arzelà–Ascoli (prova diagonal completa, as duas direções); Weierstrass por polinômios de Bernstein;
+  - condições de Blackwell e o operador de Bellman como contração; continuidade da função valor via subconjunto fechado.
+  - Aplicação: iteração da função valor no modelo de crescimento com $\beta$ calibrado pelo juro real ex post (meta Selic 432 e IPCA 433, desde 2004). Interativos: pontual × uniforme (cinco sequências) e iteração de Bellman com a cota de Banach.
+- **MAT-M02** *Álgebra linear II: autovalores, decomposições e formas quadráticas*:
+  - autovalores, traço e determinante, diagonalização (multiplicidades); Schur, Cayley–Hamilton, raio espectral (norma adaptada, Gelfand, série de Neumann), Jordan (admitida);
+  - teorema espectral, Rayleigh e Ky Fan; definição por autovalores, **critério de Sylvester com prova** (paga a promessa do MAT-G07), semidefinição por todos os menores principais;
+  - Cholesky, QR (unicidade via Cholesky), SVD, normas e Eckart–Young (norma 2 provada); matrizes de projeção; cálculo matricial (inclui $\partial\log\det$); matrizes estocásticas e Perron–Frobenius (admitido).
+  - Aplicação: componentes principais dos nove grupos do IPCA (SIDRA 7060) e reconstrução do índice com um e dois componentes como medida de núcleo. Interativos: o que uma matriz $2 \times 2$ faz com o plano (com crescimento transitório) e componentes principais em 2D.
+- **MAT-M08** *Conjuntos convexos e separação*:
+  - variedades afins, operações, Carathéodory (e o caso cônico: cones finitamente gerados são fechados), interior relativo e princípio do segmento;
+  - projeção não expansiva; separação de ponto e convexo fechado, hiperplano suporte, separação de convexos (estrita com compacto);
+  - Farkas, Gordan, Stiemke; teorema fundamental da precificação de ativos com estados finitos; segundo teorema do bem-estar (prova completa por separação).
+  - Aplicação: preços de estado e intervalo de preços sem arbitragem de uma opção de dólar (PTAX 1 e Selic 432), binomial × trinomial, por programação linear. Interativos: separação disco–polígono e arbitragem com três ativos.
+- **MAT-M09** *Funções convexas e subdiferencial*:
+  - valores estendidos, epígrafo, Jensen; operações (supremo, composição, minimização parcial; lucro convexo, dispêndio côncavo); lipschitzianidade local (prova completa);
+  - monotonia do gradiente e convexidade forte; quase-concavidade (com a caracterização diferencial provada);
+  - derivada direcional, subdiferencial (não vazio, compacto, fórmula do máximo), Jensen probabilístico (paga a promessa do EST-G03), regra da soma, cone normal e condições de otimalidade $\vb 0 \in \partial f + N_C$; limiar suave.
+  - Aplicação: custo de bem-estar das flutuações à la Lucas com o PIB trimestral (SGS 22109, filtro HP), fórmula lognormal × distribuição empírica. Interativos: subgradientes e Jensen/equivalente certo.
+- **MAT-M03** *Otimização com restrições de desigualdade e dualidade*:
+  - Fritz John **por penalização (McShane)** — sem função implícita, o que dá também uma prova do Lagrange geral do MAT-G07; KKT sob MFCQ/LICQ; a cúspide de Kuhn–Tucker;
+  - suficiência (concavidade e Arrow–Enthoven, provado); condição suficiente de segunda ordem com prova;
+  - dual lagrangiano, dualidade fraca, forte com Slater (separação), pontos de sela, sensibilidade (multiplicador como supergradiente da função perturbação); dualidade de programação linear por Farkas.
+  - Aplicação: consumo no ciclo de vida com restrição de crédito, juro real médio (432/433), multiplicadores recuperados pela equação de Euler com desigualdade. Interativos: demanda com racionamento (decomposição do gradiente) e folga de dualidade.
+- **MAT-M04** *Estática comparativa: função implícita, envelope e teorema do máximo*:
+  - função inversa **pelo ponto fixo de Banach** (método das cordas), função implícita, espaço tangente e condição de segunda ordem necessária (fecha a pendência do MAT-M03);
+  - envelope de Milgrom–Segal e versão com restrições (jacobiano do sistema KKT invertível); Hotelling, Shephard, Roy;
+  - hemicontinuidade (caracterizações sequenciais provadas), teorema do máximo de Berge; estática comparativa monótona (Topkis, caso escalar).
+  - Aplicação: fração ótima em dólar de uma carteira Selic × dólar (PTAX 1, Selic 432), com $\dd\theta^*/\dd\gamma$ pela função implícita e $V'(\gamma)$ pelo envelope conferidos por diferenças finitas. Interativos: dobra de um conjunto de nível e custos de curto e longo prazo.
+- **MAT-M05** *Correspondências e teoremas de ponto fixo*:
+  - contrações iteradas e com parâmetros; lema de Sperner (contagem de portas), Brouwer (por Sperner, e para convexos compactos via projeção), Kakutani (interpolação afim), Schauder (projeção de Schauder), Tarski;
+  - existência do equilíbrio de Nash (prova completa; o MIC-G05 enunciava como admitido) e do equilíbrio walrasiano (lema de Gale–Nikaido–Debreu).
+  - Aplicação: equilíbrio geral de trocas com três bens calibrado pelos pesos do IPCA (SIDRA 7060), calculado por um algoritmo simplicial (rotulação de Sperner), e choque de oferta de alimentos. Interativos: rotulação de Sperner no triângulo e melhores respostas em jogos $2 \times 2$.
+- **MAT-M06** *Sistemas dinâmicos: estabilidade, linearização e diagramas de fase*:
+  - Picard–Lindelöf por Banach (paga as promessas do MAT-G08 e do EST-D04), Gronwall, dependência contínua, Peano (esboço por Schauder);
+  - exponencial de matrizes, retratos de fase planos; estabilidade pela linearização (discreto: norma adaptada; contínuo: equação de Lyapunov), Hartman–Grobman e variedade estável (admitidos), método direto de Lyapunov;
+  - Ramsey e o braço estável; condições de Blanchard–Kahn (caso diagonalizável provado); princípio de Taylor como exercício.
+  - Aplicação: VAR(1) de inflação em 12 meses e Selic (433/432): raio espectral, meia-vida, estado estacionário implícito, diagrama de fase e respostas a impulso de forma reduzida. Interativos: retratos de fase com o plano traço–determinante e diagrama de Ramsey.
+- Cada capítulo tem laboratório, 7 a 9 exercícios resolvidos e 12 a 15 flashcards.
+- Admitidos: Stone–Weierstrass e a derivação no limite sem $C^1$ (M07); teorema fundamental da álgebra, Jordan, matrizes normais, Eckart–Young em Frobenius, Perron–Frobenius (M02); separação própria (Rockafellar 11.3) e Hahn–Banach (M08); diferenciabilidade quando o subdiferencial é unitário e Rademacher (M09); equivalência hessiana orlada × hessiana no tangente e o teorema completo da PL (M03); Topkis multidimensional (M04); existência de subdivisões finas, teorema de Mazur, completude do reticulado de pontos fixos de Tarski (M05); Hartman–Grobman, variedade estável, intervalo maximal (M06).
+- Infraestrutura: oito referências novas no `referencias.bib`; o verificador headless passou a aceitar `|` dentro do valor das ações.
+
+**Pendências**
+
+- [ ] David conferir no site as aplicações com dados reais, testadas aqui só com dados sintéticos: SIDRA 7060 (M02 e M05 — os pesos e as variações dos grupos), PTAX 1 (M08 e M04 — o retorno em excesso do dólar sobre a Selic tem sinal e magnitude razoáveis?), PIB 22109 (M09) e Selic/IPCA 432/433 (M07, M03, M06 — os autovalores do VAR são complexos com oscilação visível?).
+- [ ] David revisar MAT-M02 a MAT-M09, em especial as provas de Arzelà–Ascoli, Sylvester, Fritz John por penalização, função inversa por Banach, Kakutani e Schauder, linearização por Lyapunov e Blanchard–Kahn, e a lista do que foi admitido.
+- [ ] O MIC-G05 ainda enuncia o teorema de Nash como "admitido"; agora ele está provado no MAT-M05 — atualizar a frase quando o MIC-G05 for revisado.
+- [ ] Pendências anteriores continuam (aplicações com dados reais de micro, macro e estatística; revisões; trilha "Base quantitativa"; fonte dos sumários).
+- [ ] Próximos capítulos naturais: o doutorado de Matemática (MAT-D01 *Cálculo das variações e controle ótimo*, MAT-D02 *Programação dinâmica determinística*, que agora tem o MAT-M07 e o MAT-M04), ou os capítulos de mestrado de Micro (MIC-M02 a MIC-M06), cujas ferramentas matemáticas estão todas escritas.
+
 ## 26/12/2026 — EST-D01 a EST-D04 (doutorado de Probabilidade e Estatística)
 
 **Feito** (quatro capítulos, status rascunho; leituras padrão mais referências novas: Norris, Levin–Peres, Meyn–Tweedie, Hamilton (1989), Diaconis–Freedman, Brockwell–Davis, White (2001), Hodrick–Prescott, Hall–Heyde, McLeish, Lo–MacKinlay, Hall (1978), Karatzas–Shreve, Mörters–Peres, Achdou et al.). Com eles, a Parte 2 está inteira escrita (16 de 16 capítulos).
